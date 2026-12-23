@@ -26,6 +26,8 @@ function parseRoute(hash: string): Route {
   if (packMatch?.[1]) return { name: "pack", id: packMatch[1] };
   const gameMatch = path.match(/^\/games\/([a-z0-9-]+)$/);
   if (gameMatch?.[1]) return { name: "game", id: gameMatch[1] };
+  const playMatch = path.match(/^\\/play\\/([a-z0-9-]+)$/);
+  if (playMatch?.[1]) return { name: "play", id: playMatch[1] };
   return { name: "not-found" };
 }
 
