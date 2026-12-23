@@ -51,16 +51,19 @@ interface StrategyGameFrameProps<State> {
   readonly copy: StrategyCopy;
   readonly scoreByPlayer?: Readonly<Record<string, number>>;
   readonly scoreLabel?: string;
+  readonly isRestoring?: boolean;
+  readonly persistenceError?: boolean;
   readonly children?: ReactNode;
 }
 
 export function StrategyGameFrame<State>({
   gameId, title, subtitle, rules, players, names, updateName, snapshot,
-  onStart, onRematch, copy, scoreByPlayer, scoreLabel, children,
+  onStart, onRematch, copy, scoreByPlayer, scoreLabel, isRestoring = false, persistenceError = false, children,
 }: StrategyGameFrameProps<State>) {
-  const currentPlayer = players.find((player) => player.id === snapshot.currentPlayerId);
+  const visiblePlayers = snapshot.players.length > 0 ? snapshot.players : players;
+  const currentPlayer = visiblePlayers.find((player) => player.id === snapshot.currentPlayerId);
   const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
-  const winner = players.find((player) => player.id === winnerId);
+  const winner = visiblePlayers.find((player) => player.id === winnerId);
   return (
     <div className="strategy-game-page page-stack">
       <a className="strategy-back-link" href="#/library"><ArrowLeft size={16} aria-hidden="true" />{copy.back}</a>
@@ -70,7 +73,7 @@ export function StrategyGameFrame<State>({
         <p>{subtitle}</p>
       </header>
       <section className="strategy-player-strip" aria-label={copy.turn}>
-        {players.map((player, index) => (
+        {visiblePlayers.map((player, index) => (
           <Card key={player.id} className={`strategy-player-card ${snapshot.currentPlayerId === player.id ? "is-active" : ""}`}>
             <div className="strategy-player-card-top">
               <span className="strategy-player-label">{index === 0 ? copy.playerOne : copy.playerTwo}</span>
@@ -81,7 +84,7 @@ export function StrategyGameFrame<State>({
                 className="strategy-player-name"
                 aria-label={`${copy.playerName} ${index + 1}`}
                 maxLength={24}
-                value={names[index] ?? ""}
+                value={visiblePlayers[index]?.name ?? names[index] ?? ""}
                 onChange={(event) => updateName(index as 0 | 1, event.target.value)}
               />
             ) : (
@@ -92,14 +95,15 @@ export function StrategyGameFrame<State>({
         ))}
       </section>
       <Card className="strategy-board-card">
-        {snapshot.status === "ready" && (
+        {isRestoring && <div className="strategy-restoring" role="status">{copy.restoring}</div>}
+        {!isRestoring && snapshot.status === "ready" && (
           <div className="strategy-ready-panel">
             <span className="eyebrow">{copy.rules}</span>
             <p>{rules}</p>
             <Button size="lg" onClick={onStart}>{copy.start}</Button>
           </div>
         )}
-        {(snapshot.status === "playing" || snapshot.status === "paused") && (
+        {!isRestoring && (snapshot.status === "playing" || snapshot.status === "paused") && (
           <div className="strategy-active-panel">
             <div className="strategy-turn-banner" aria-live="polite">
               <span>{copy.turn}</span>
@@ -108,7 +112,7 @@ export function StrategyGameFrame<State>({
             {children}
           </div>
         )}
-        {snapshot.status === "finished" && (
+        {!isRestoring && snapshot.status === "finished" && (
           <div className="strategy-result-panel" role="status">
             <Crown size={28} aria-hidden="true" />
             <span className="eyebrow">{copy.completed}</span>
@@ -116,6 +120,7 @@ export function StrategyGameFrame<State>({
             <Button size="lg" onClick={onRematch}><RotateCcw size={16} aria-hidden="true" />{copy.rematch}</Button>
           </div>
         )}
+        {persistenceError && <p className="strategy-persistence-warning" role="status">{copy.persistenceUnavailable}</p>}
       </Card>
     </div>
   );
