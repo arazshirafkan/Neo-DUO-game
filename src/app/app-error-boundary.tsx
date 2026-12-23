@@ -9,17 +9,17 @@ interface AppErrorBoundaryState {
 }
 
 export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorBoundaryState> {
-  state: AppErrorBoundaryState = { hasError: false };
+  override state: AppErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): AppErrorBoundaryState {
     return { hasError: true };
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo): void {
+  override componentDidCatch(_error: Error, _info: ErrorInfo): void {
     // Errors stay local in v1; do not transmit player data or stack traces.
   }
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
     const isPersian = document.documentElement.lang === "fa";
     return (
