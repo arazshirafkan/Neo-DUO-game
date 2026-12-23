@@ -37,7 +37,8 @@ describe("Party and Couples content packs", () => {
     expect(screen.queryByText(firstAnswer)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /continue/i }));
     const secondInput = screen.getByRole("textbox") as HTMLInputElement;
-    const secondChoice = screen.getAllByRole("button").find((button) => !/submit private answer|skip|end game/i.test(button.textContent ?? ""));
+    const secondChoices = screen.getAllByRole("button").filter((button) => !/submit private answer|skip|end game/i.test(button.textContent ?? ""));
+    const secondChoice = secondChoices[secondChoices.length - 1];
     let secondAnswer = "answer two";
     if (secondChoice) {
       fireEvent.click(secondChoice);
@@ -49,6 +50,15 @@ describe("Party and Couples content packs", () => {
     expect(screen.getByRole("heading", { name: /answers revealed/i })).toBeInTheDocument();
     expect(screen.getByText(firstAnswer)).toBeInTheDocument();
     expect(screen.getByText(secondAnswer)).toBeInTheDocument();
+  });
+
+
+  it("filters Truth or Dare to the selected deck", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="truth-or-dare" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.queryByText(/act out a creative 20-second advert/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/tell a short story in a dramatic documentary voice/i)).not.toBeInTheDocument();
   });
 
   it("allows a player to stop and start a clean session without retaining answers", () => {
