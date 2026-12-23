@@ -33,9 +33,9 @@ describe("Memory Flash engine", () => {
     const engine = createMemoryFlashEngine(() => 0);
     const initial = engine.createInitialState(players);
     const first = engine.applyAction(initial, "p1", complete(correctSequence(3)));
-    const firstPair = engine.applyAction(first, "p2", complete(["square"]));
-    const second = engine.applyAction(firstPair, "p1", complete(["square"]));
-    const secondPair = engine.applyAction(second, "p2", complete(["square"]));
+    const firstPair = engine.applyAction(first, "p2", complete(["square", "circle", "circle"]));
+    const second = engine.applyAction(firstPair, "p1", complete(["square", "circle", "circle", "circle"]));
+    const secondPair = engine.applyAction(second, "p2", complete(["square", "circle", "circle", "circle"]));
     const third = engine.applyAction(secondPair, "p1", complete(correctSequence(5)));
     expect(initial.scores["p1"]).toBe(0);
     expect(first.scores["p1"]).toBe(3);
@@ -48,10 +48,19 @@ describe("Memory Flash engine", () => {
     const engine = createMemoryFlashEngine(() => 0);
     const state = engine.createInitialState(players);
     expect(engine.isActionLegal(state, "p1", complete([]))).toBe(false);
+    expect(engine.isActionLegal(state, "p1", complete(["circle"]))).toBe(false);
     expect(engine.isActionLegal(state, "p1", complete(["circle", "circle", "circle", "circle"]))).toBe(false);
     expect(engine.isActionLegal(state, "p1", complete(["unknown"] as never))).toBe(false);
     expect(engine.isActionLegal(state, "missing", complete(["circle"]))).toBe(false);
     expect(engine.validateState?.({ ...state, sequence: ["circle"] })).toBe(false);
+  });
+
+  it("enumerates every possible complete sequence as a legal guess", () => {
+    const engine = createMemoryFlashEngine(() => 0);
+    const state = engine.createInitialState(players);
+    const actions = engine.getLegalActions(state, "p1");
+    expect(actions).toHaveLength(4 ** 3);
+    expect(actions).toContainEqual(complete(correctSequence(3)));
   });
 
   it("determines a result after both players complete three rounds", () => {
@@ -59,7 +68,7 @@ describe("Memory Flash engine", () => {
     let state = engine.createInitialState(players);
     for (const length of [3, 4, 5]) {
       state = engine.applyAction(state, "p1", complete(correctSequence(length)));
-      state = engine.applyAction(state, "p2", complete(["square"]));
+      state = engine.applyAction(state, "p2", complete(["square", ...correctSequence(length - 1)]));
     }
     expect(engine.getResult(state)).toEqual({ type: "win", winnerId: "p1", reason: "highest-memory-score" });
   });
