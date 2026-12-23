@@ -1,20 +1,13 @@
 import { useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Globe2, Search,
-  Settings2, Volume2, VolumeX, Users, Timer, Sparkles,
+  Settings2, Volume2, VolumeX, Users, Timer,
 } from "lucide-react";
 import { GAME_CATALOG, GAME_PACK_CATALOG, getGame, getGamesByPack, getPack } from "../catalog/game-catalog";
 import { gameLibraryCopy } from "../platform/localization/game-library-copy";
 import type { AppLocale, MotionPreference, ThemePreference } from "../platform/settings/app-settings";
 import { useAppSettings } from "./providers/use-app-settings";
 import { Button, Card, SectionHeading } from "../shared/ui";
-
-const symbols: Record<string, string> = {
-  reflex: "↯", strategy: "⌘", party: "✳", coop: "◉", chaos: "✦", couples: "♡", "board-games": "♟",
-};
-const accents: Record<string, string> = {
-  reflex: "lime", strategy: "violet", party: "pink", coop: "blue", chaos: "orange", couples: "rose", "board-games": "gold",
-};
 
 export function GameGlyph({ name, size = 25 }: { readonly name: string; readonly size?: number }) {
   const glyphs: Record<string, string> = {
