@@ -89,3 +89,14 @@ test("Our Memories keeps custom entries editable and local", async ({ page }) =>
   await page.getByRole("button", { name: /update memory/i }).click();
   await expect(page.getByRole("heading", { name: "A memorable afternoon" })).toBeVisible();
 });
+
+test("Truth or Dare alternates players and lets them skip", async ({ page }) => {
+  await page.goto("/#/play/truth-or-dare");
+  await page.getByRole("button", { name: /start game/i }).click();
+  await page.getByRole("button", { name: /^truth$/i }).click();
+  await page.getByRole("button", { name: /completed/i }).click();
+  await expect(page.getByText(/turn: player 2/i)).toBeVisible();
+  await page.getByRole("button", { name: /^dare$/i }).click();
+  await page.getByRole("button", { name: /^skip$/i }).click();
+  await expect(page.getByText(/turn: player 1/i)).toBeVisible();
+});
