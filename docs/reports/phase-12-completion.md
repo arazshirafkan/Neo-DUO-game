@@ -19,7 +19,8 @@
 ## Verification
 - Phase 11 PR #50 merged into `feat/phase-10-coop-chaos` after CI run [51444611343](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51444611343) passed both quality and browser jobs.
 - Phase 12 initial final-code CI run [51446693209](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51446693209): TypeScript, ESLint, dependency audit, unit tests and production build passed. Its browser job was still running when the documentation closeout commits were added.
-- The final documentation-updated head must receive its own complete green CI run before Phase 12 PR merge.
+- PR #51 was merged into `feat/phase-11-release-stability` as merge commit `c6a17d9924c756744857e4352ccd2526e640d235`.
+- Final documentation-updated head quality job in run [51447247501](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51447247501) passed TypeScript, ESLint, dependency audit, unit tests and production build. The Playwright desktop/tablet/mobile job remained queued at the last verification and is not claimed as passed.
 
 ## Explicit non-deliverables
 No production backend, real identity provider, cross-device multiplayer, actual cloud transfer, authoritative competition/rating system, or payment processing is enabled. Those features need provisioned infrastructure, credentials, legal/privacy decisions, server-side authorization and staging verification. The UI clearly labels the current implementation as a local demo.
