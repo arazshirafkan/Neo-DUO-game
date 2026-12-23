@@ -27,7 +27,7 @@ test.describe("ARAZ DUO accessibility foundations", () => {
 
   test("skip navigation focuses main content without changing the application route", async ({ page }) => {
     await page.goto("/");
-    const initialHash = await page.evaluate(() => window.location.hash);
+    const initialUrl = page.url();
     const skipLink = page.getByRole("link", { name: /skip to main content/i });
     await skipLink.focus();
     await expect(skipLink).toBeFocused();
