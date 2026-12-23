@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { GameSession } from "../../platform/session/game-session";
 import { battleshipEngine, BATTLESHIP_FLEET, type BattleshipAction } from "./battleship/engine";
-import { connectFourModule, connectFourEngine } from "./connect-four/engine";
+import { connectFourEngine } from "./connect-four/engine";
 import { dotsAndBoxesModule, dotsAndBoxesEngine } from "./dots-and-boxes/engine";
 import { nimEngine } from "./nim/engine";
 import { reversiEngine } from "./reversi/engine";
-import { ticTacToeModule, ticTacToeEngine } from "./tic-tac-toe/engine";
+import { ticTacToeEngine } from "./tic-tac-toe/engine";
 
 const players = [
   { id: "p1", name: "Player One" },
