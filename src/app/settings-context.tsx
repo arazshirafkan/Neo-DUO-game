@@ -46,6 +46,7 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
   useEffect(() => {
     const root = document.documentElement;
     root.lang = settings.locale;
+    document.title = settings.locale === "fa" ? "ARAZ DUO | آرکید دونفره" : "ARAZ DUO | Two-player arcade";
     root.dir = settings.locale === "fa" ? "rtl" : "ltr";
 
     const media = typeof window.matchMedia === "function"
