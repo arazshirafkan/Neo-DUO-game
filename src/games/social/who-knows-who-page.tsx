@@ -4,10 +4,10 @@ import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import { createSocialSession, reduceSocialSession } from "./shared/session";
 import { WHO_KNOWS_WHO_CARDS } from "./who-knows-who-content";
+import { normalizeSocialAnswer } from "./shared/normalize-answer";
 import "./social-game.css";
 
 const initialSession = () => createSocialSession("who-knows-who", 5);
-const normalizeAnswer = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
 
 export function WhoKnowsWhoPage() {
   const { settings } = useAppSettings();
@@ -48,7 +48,7 @@ export function WhoKnowsWhoPage() {
   const subject = predictor === "player-1" ? "player-2" : "player-1";
   const activeName = session.activePlayer === "player-1" ? playerNames["player-1"] : playerNames["player-2"];
   const visibleAnswers = session.answers;
-  const isMatch = session.phase === "revealed" && normalizeAnswer(session.answers[predictor] ?? "") === normalizeAnswer(session.answers[subject] ?? "");
+  const isMatch = session.phase === "revealed" && normalizeSocialAnswer(session.answers[predictor] ?? "") === normalizeAnswer(session.answers[subject] ?? "");
 
   const start = () => {
     setScores({ "player-1": 0, "player-2": 0 });
