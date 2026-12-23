@@ -123,7 +123,7 @@ export function BackgammonPage() {
   };
   const resultReason = snapshot.result?.reason ?? "";
   const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
-  const winner = players.find((player) => player.id === winnerId);
+  const winner = displayPlayers.find((player) => player.id === winnerId);
   const resultSummary = formatBackgammonResult(resultReason, copy);
 
   return (
