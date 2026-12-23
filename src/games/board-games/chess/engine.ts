@@ -178,9 +178,11 @@ function applyAction(state: Readonly<ChessState>, playerId: string, action: Ches
   return createState(chess, state.playerIds, state.initialFen);
 }
 
-function getNextPlayerId(state: Readonly<ChessState>, _currentPlayerId: string): string {
+function getNextPlayerId(state: Readonly<ChessState>, currentPlayerId: string): string {
   const chess = loadChess(state);
-  return playerForColor(state, chess.turn());
+  const nextPlayerId = playerForColor(state, chess.turn());
+  if (nextPlayerId === currentPlayerId) throw new Error("Chess move did not advance the active side.");
+  return nextPlayerId;
 }
 
 function validateState(value: unknown): value is ChessState {
