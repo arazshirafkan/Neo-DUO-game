@@ -91,7 +91,7 @@ export function App() {
 
   return (
     <div className={isPersian ? "app app--rtl" : "app"} dir={isPersian ? "rtl" : "ltr"} data-storage-available={storageAvailable}>
-      <a className="skip-link" href="#main-content">{copy.skipToContent}</a>
+      <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>{copy.skipToContent}</a>
       <header className="topbar">
         <a className="brand" href="#/" aria-label={t("brand") + " home"}>
           <span className="brand-mark">A<span>+</span></span><span>ARAZ <strong>DUO</strong></span>
