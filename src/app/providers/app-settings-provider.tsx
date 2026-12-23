@@ -51,6 +51,7 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
       const resolved = resolveTheme(settings.theme, media?.matches ?? true);
       root.dataset["theme"] = resolved;
       root.style.colorScheme = resolved;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#101014" : "#f4f3ef");
     };
     applyTheme();
     if (settings.theme !== "system" || !media) return;
