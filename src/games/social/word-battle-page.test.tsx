@@ -10,6 +10,15 @@ function renderPage() {
 afterEach(() => vi.useRealTimers());
 
 describe("Word Battle gameplay", () => {
+
+  it("allows players to configure word difficulty and turn duration", () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText(/word difficulty/i), { target: { value: "hard" } });
+    fireEvent.change(screen.getByLabelText(/turn timer/i), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: /start round/i }));
+    expect(screen.getByRole("heading", { name: /10 seconds/i })).toBeInTheDocument();
+  });
+
   it("alternates turns and awards a repeated word to the other player", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start round/i }));
