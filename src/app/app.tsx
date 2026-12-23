@@ -6,6 +6,7 @@ import { gameLibraryCopy } from "../platform/localization/game-library-copy";
 import { getGame, getPack } from "../catalog/game-catalog";
 import { Button, IconButton } from "../shared/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
+import { ReactionDuelPage } from "../features/reflex/reaction-duel/reaction-duel-page";
 
 type Route =
   | { readonly name: "home" }
@@ -13,6 +14,7 @@ type Route =
   | { readonly name: "settings" }
   | { readonly name: "pack"; readonly id: string }
   | { readonly name: "game"; readonly id: string }
+  | { readonly name: "play"; readonly id: string }
   | { readonly name: "not-found" };
 
 function parseRoute(hash: string): Route {
@@ -48,7 +50,7 @@ export function App() {
     if (route.name === "library") pageTitle = copy.allGames;
     if (route.name === "settings") pageTitle = copy.navSettings;
     if (route.name === "pack") pageTitle = getPack(route.id)?.title[settings.locale] ?? pageTitle;
-    if (route.name === "game") pageTitle = getGame(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "game" || route.name === "play") pageTitle = getGame(route.id)?.title[settings.locale] ?? pageTitle;
     if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
     document.title = `${pageTitle} | ARAZ DUO`;
     document.getElementById("main-content")?.scrollIntoView?.({
@@ -59,7 +61,7 @@ export function App() {
 
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
-    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || (route.name === "game" && !["backgammon", "ludo", "chess"].includes(route.id)) },
+    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || ((route.name === "game" || route.name === "play") && !["backgammon", "ludo", "chess"].includes(route.id)) },
     { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: route.name === "pack" && route.id === "board-games" },
     { href: "#/settings", label: copy.navSettings, icon: Settings, active: route.name === "settings" },
   ];
@@ -93,6 +95,7 @@ export function App() {
         {route.name === "settings" && <SettingsPage />}
         {route.name === "pack" && <PackPage packId={route.id} />}
         {route.name === "game" && <GameDetailPage gameId={route.id} />}
+        {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : <NotFoundPage />)}
         {route.name === "not-found" && <NotFoundPage />}
       </main>
 
