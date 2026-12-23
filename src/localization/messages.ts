@@ -18,6 +18,8 @@ export interface UiMessages {
   readonly allPacks: string;
   readonly searchPlaceholder: string;
   readonly searchLabel: string;
+  readonly clearSearch: string;
+  readonly minuteShort: string;
   readonly noResults: string;
   readonly gamesCount: string;
   readonly boardEyebrow: string;
@@ -66,7 +68,7 @@ export const messages: Record<AppLocale, UiMessages> = {
     collectionEyebrow: "PICK YOUR PLAYSTYLE", collectionTitle: "Find your next favourite.",
     collectionDescription: "Seven worlds of play, built around two people and one shared screen.",
     allGames: "All games", allPacks: "All packs", searchPlaceholder: "Search games, packs, or ideas…",
-    searchLabel: "Search the collection", noResults: "No games match that search. Try another name or pack.",
+    searchLabel: "Search the collection", clearSearch: "Clear search", minuteShort: "MIN", noResults: "No games match that search. Try another name or pack.",
     gamesCount: "games", boardEyebrow: "THE CLASSICS, REIMAGINED", boardTitle: "Make the board your own.",
     boardDescription: "Backgammon, Ludo, and Chess with independent board, piece, and environment themes.",
     comingSoon: "Coming soon", inDevelopment: "In development", viewDetails: "View details",
@@ -91,7 +93,7 @@ export const messages: Record<AppLocale, UiMessages> = {
     collectionEyebrow: "سبک بازی‌ات را انتخاب کن", collectionTitle: "بازی بعدی‌ات را پیدا کن.",
     collectionDescription: "هفت دنیای متفاوت برای بازی دونفره روی یک صفحه مشترک.",
     allGames: "همه بازی‌ها", allPacks: "همه پک‌ها", searchPlaceholder: "نام بازی، پک یا ایده را جست‌وجو کن…",
-    searchLabel: "جست‌وجو در مجموعه", noResults: "بازی‌ای با این جست‌وجو پیدا نشد. نام یا پک دیگری را امتحان کن.",
+    searchLabel: "جست‌وجو در مجموعه", clearSearch: "پاک کردن جست‌وجو", minuteShort: "دقیقه", noResults: "بازی‌ای با این جست‌وجو پیدا نشد. نام یا پک دیگری را امتحان کن.",
     gamesCount: "بازی", boardEyebrow: "کلاسیک‌ها با ظاهری تازه", boardTitle: "تخته را به سلیقه خودت بساز.",
     boardDescription: "تخته‌نرد، منچ و شطرنج با تم‌های مستقل برای تخته، مهره‌ها و محیط.",
     comingSoon: "به‌زودی", inDevelopment: "در حال توسعه", viewDetails: "جزئیات بازی",
