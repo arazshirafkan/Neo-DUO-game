@@ -18,10 +18,13 @@ test.beforeEach(async ({ page }) => {
 
 async function openChess(page: Page) {
   await page.goto("/");
-  await page.getByRole("link", { name: /board games/i }).click();
-  await page.getByRole("link", { name: /chess/i }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Chess" })).toBeVisible();
-  await page.getByRole("link", { name: /play now/i }).click();
+  await page.getByRole("link", { name: /explore the collection/i }).click();
+  const search = page.getByRole("textbox", { name: /search the collection/i });
+  await search.fill("Chess");
+  await expect(page.locator(".result-count")).toContainText("1");
+  await page.locator('a[href="#/games/chess"]').click();
+  await expect(page.locator("main h1")).toHaveText("Chess");
+  await page.locator('a[href="#/play/chess"]').click();
   await page.getByRole("button", { name: /start game/i }).click();
   return page.getByRole("grid", { name: "Chess board" });
 }
