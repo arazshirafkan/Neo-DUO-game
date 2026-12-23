@@ -38,6 +38,12 @@ const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
   "memory-flash",
   "quick-math-duel",
   "pattern-race",
+  "tic-tac-toe-pro",
+  "connect-four",
+  "dots-and-boxes",
+  "reversi",
+  "battleship",
+  "nim",
 ]);
 const game = (
   id: string,
