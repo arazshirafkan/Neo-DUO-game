@@ -63,7 +63,7 @@ const persian: Record<keyof typeof english,string> = {
   targetColor:"رنگ هدف",answerNow:"رنگ همسان را انتخاب کن",correctAnswer:"درست بود!",wrongAnswer:"این یکی نبود.",
   colorRed:"قرمز",colorBlue:"آبی",colorGreen:"سبز",colorYellow:"زرد",colorPurple:"بنفش",colorOrange:"نارنجی",fiveRounds:"پنج دور برای هر نفر",
   bestRound:"بهترین دور",clicks:"کلیک",readyToClick:"آماده‌ای کلیک کنی؟",speedClickRules:"بازیکن‌ها به نوبت بازی می‌کنند. هر بازیکن سه دور ده‌ثانیه‌ای دارد. تا می‌توانی سریع روی صفحه بزن. بازیکنی که کلیک بیشتری ثبت کند برنده است.",
-  startRound:"شروع دور",clickFast:"سریع کلیک کن!",timeLeft:"زمان باقی‌مانده",roundRecorded:"نتیجه دور ثبت شد.",threeRounds:"سه دور برای هر نفر",waitingRound:"برای دور بعدی آماده‌ای؟"
+  startRound:"شروع دور",clickFast:"سریع کلیک کن!",timeLeft:"زمان باقی‌مانده",roundRecorded:"نتیجه دور ثبت شد.",threeRounds:"سه دور برای هر نفر",waitingRound:"برای دور بعدی آماده‌ای؟",
   reactionDuel:"دوئل واکنش",reactionDuelSubtitle:"منتظر علامت بمان و تا می‌توانی سریع واکنش نشان بده.",
   score:"امتیاز",attempts:"تلاش‌ها",bestTime:"بهترین زمان",milliseconds:"میلی‌ثانیه",
   readyToReact:"آماده واکنشی؟",reactionRules:"بازیکن‌ها به نوبت بازی می‌کنند. تا روشن شدن علامت سبز صبر کن و بعد ضربه بزن. ضربه زودهنگام خطا محسوب می‌شود. هر بازیکن پنج تلاش دارد.",
