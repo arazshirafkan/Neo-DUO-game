@@ -10,35 +10,45 @@ import { VersionedJsonStore } from "../../../platform/storage/versioned-json-sto
 
 export function useBoardGameTheme(gameId: string) {
   const [selection, setSelection] = useState<BoardGameThemeSelection>(DEFAULT_BOARD_GAME_THEME);
-  const [repository, setRepository] = useState<BoardGameThemeRepository | null>(null);
+  const repository = useMemo(() => {
+    try {
+      return new BoardGameThemeRepository(new VersionedJsonStore(new LocalStorageAdapter()));
+    } catch {
+      return null;
+    }
+  }, []);
   const [isLoaded, setIsLoaded] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const resolved = useMemo(() => resolveBoardGameTheme(selection), [selection]);
 
   useEffect(() => {
     let active = true;
-    try {
-      const store = new VersionedJsonStore(new LocalStorageAdapter());
-      const nextRepository = new BoardGameThemeRepository(store);
-      setRepository(nextRepository);
-      void nextRepository.load(gameId).then(async (result) => {
+    const load = async () => {
+      await Promise.resolve();
+      if (!repository) {
+        if (active) {
+          setStorageError(true);
+          setIsLoaded(true);
+        }
+        return;
+      }
+      try {
+        const result = await repository.load(gameId);
         if (!active) return;
         if (result.status === "found") setSelection(result.value);
         if (result.status === "invalid") {
-          await nextRepository.reset(gameId);
-          setStorageError(true);
+          await repository.reset(gameId);
+          if (active) setStorageError(true);
         }
-      }).catch(() => {
+      } catch {
         if (active) setStorageError(true);
-      }).finally(() => {
+      } finally {
         if (active) setIsLoaded(true);
-      });
-    } catch {
-      setStorageError(true);
-      setIsLoaded(true);
-    }
+      }
+    };
+    void load();
     return () => { active = false; };
-  }, [gameId]);
+  }, [gameId, repository]);
 
   useEffect(() => {
     if (!isLoaded || !repository) return;
