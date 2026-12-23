@@ -9,6 +9,7 @@ function renderApp() {
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = "#/";
   document.documentElement.lang = "en";
   document.documentElement.dir = "ltr";
   delete document.documentElement.dataset["theme"];
@@ -22,6 +23,13 @@ describe("ARAZ DUO application shell", () => {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     await waitFor(() => expect(document.documentElement.lang).toBe("en"));
+  });
+
+  it("opens the first playable game from the Reflex pack", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /play reaction duel/i }));
+    expect(await screen.findByRole("heading", { name: /reaction duel/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
   });
 
   it("switches the interface language and document direction to Persian", async () => {
@@ -47,6 +55,7 @@ describe("ARAZ DUO application shell", () => {
     fireEvent.click(screen.getByRole("button", { name: /فارسی/i }));
     await waitFor(() => expect(document.documentElement.lang).toBe("fa"));
     firstRender.unmount();
+    window.location.hash = "#/";
     renderApp();
     await waitFor(() => {
       expect(document.documentElement.lang).toBe("fa");

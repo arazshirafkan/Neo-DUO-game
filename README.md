@@ -15,6 +15,7 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 
 ## Technology
 - React + TypeScript (strict mode)
+- React Router (hash-based routes for static-host compatibility)
 - Vite
 - Tailwind CSS and a custom design system
 - Vitest + Testing Library
@@ -25,7 +26,7 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 Requirements: Node.js 22.12+ and npm 10.9+.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -35,6 +36,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run test:e2e
 ```
 
 Run browser tests after installing the Playwright browser:
@@ -54,6 +56,8 @@ No backend is required for the initial local two-player experience. Future onlin
 ## Project documentation
 - [Full phase plan](./فاز.md)
 - [Architecture overview](./docs/architecture/overview.md)
+- [Routing strategy](./docs/architecture/routing.md)
+- [Reaction Duel engine](./docs/architecture/reaction-duel.md)
 - [Frontend platform decision](./docs/architecture/decisions/0001-frontend-platform.md)
 - [Engineering quality gates](./docs/quality/quality-gates.md)
 

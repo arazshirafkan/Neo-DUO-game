@@ -6,6 +6,8 @@ describe("localization catalog", () => {
     expect(translate("en", "packReflex")).toBe("Reflex & Speed");
     expect(translate("fa", "packReflex")).toBe("سرعت و واکنش");
     expect(translate("fa", "boardChess")).toBe("شطرنج");
+    expect(translate("en", "reactionDuel")).toBe("Reaction Duel");
+    expect(translate("fa", "reactionDuel")).toBe("دوئل واکنش");
   });
 
   it("returns the correct text direction", () => {
