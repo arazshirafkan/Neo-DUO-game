@@ -1,7 +1,7 @@
 import type { SocialContentCard, SocialGameId } from "./shared/content";
 
-const card = (id: string, gameId: SocialGameId, fa: string, en: string, intensity: "light" | "medium" | "deep" = "light", type: SocialContentCard["type"] = "question", choices?: SocialContentCard["choices"]): SocialContentCard => ({
-  id, gameId, prompt: { fa, en }, type, category: "general", intensity, choices,
+const card = (id: string, gameId: SocialGameId, fa: string, en: string, intensity: "light" | "medium" | "deep" = "light", type: SocialContentCard["type"] = "question", choices?: SocialContentCard["choices"], category = "general"): SocialContentCard => ({
+  id, gameId, prompt: { fa, en }, type, category, intensity, choices,
   safetyTags: ["skip-allowed", "stop-allowed", "local-only"], contentVersion: 1, reviewStatus: "reviewed",
 });
 const choice = (id: string, fa: string, en: string) => ({ id, label: { fa, en } });
@@ -9,10 +9,10 @@ const choice = (id: string, fa: string, en: string) => ({ id, label: { fa, en } 
 export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialContentCard[]>> = {
   "who-knows-who": [],
   "truth-or-dare": [
-    card("tod-truth-1","truth-or-dare","یک عادت کوچک و بامزه‌ات که کمتر کسی می‌داند چیست؟","What is a small, funny habit of yours that few people know?","light"),
-    card("tod-truth-2","truth-or-dare","کدام مهارت را دوست داری یاد بگیری؟","What skill would you love to learn?","light"),
-    card("tod-dare-1","truth-or-dare","در ۲۰ ثانیه یک تبلیغ خلاقانه برای یک وسیله معمولی اجرا کن.","Act out a creative 20-second advert for an ordinary object.","light","challenge"),
-    card("tod-dare-2","truth-or-dare","یک داستان کوتاه را با صدای گوینده مستند تعریف کن.","Tell a short story in a dramatic documentary voice.","light","challenge"),
+    card("tod-truth-1","truth-or-dare","یک عادت کوچک و بامزه‌ات که کمتر کسی می‌داند چیست؟","What is a small, funny habit of yours that few people know?","light","question",undefined,"truth"),
+    card("tod-truth-2","truth-or-dare","کدام مهارت را دوست داری یاد بگیری؟","What skill would you love to learn?","light","question",undefined,"truth"),
+    card("tod-dare-1","truth-or-dare","در ۲۰ ثانیه یک تبلیغ خلاقانه برای یک وسیله معمولی اجرا کن.","Act out a creative 20-second advert for an ordinary object.","light","challenge",undefined,"dare"),
+    card("tod-dare-2","truth-or-dare","یک داستان کوتاه را با صدای گوینده مستند تعریف کن.","Tell a short story in a dramatic documentary voice.","light","challenge",undefined,"dare"),
   ],
   "word-battle": [
     card("word-food","word-battle","در نوبت خود یک خوراکی با حرف «م» نام ببر؛ تکرار ممنوع.","Name a food beginning with M on your turn. No repeats."),
