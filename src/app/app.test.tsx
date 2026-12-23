@@ -59,6 +59,9 @@ describe("ARAZ DUO product experience", () => {
 
   it("launches the first fully playable Reflex game", async () => {
     renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "reaction duel" } });
     fireEvent.click(screen.getByRole("link", { name: /reaction duel/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Reaction Duel" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
@@ -68,6 +71,9 @@ describe("ARAZ DUO product experience", () => {
 
   it("launches Speed Click and exposes the round controls", async () => {
     renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "speed click" } });
     fireEvent.click(screen.getByRole("link", { name: /speed click/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
