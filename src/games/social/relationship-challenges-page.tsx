@@ -88,7 +88,7 @@ export function RelationshipChallengesPage() {
     {phase === "ready" && <div className="social-game-panel"><p>{fa ? "پنج چالش کوتاه؛ بدون امتیاز منفی و بدون اجبار." : "Five short challenges, no penalties, and no pressure."}</p><button className="button button-primary" type="button" onClick={start}>{copy.start}</button></div>}
     {(phase === "active" || phase === "expired") && challenge && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round} / 5</span><span aria-live="off">{copy.remaining}: {time}</span></div>
-      <h2>{challenge.prompt[locale]}</h2>
+      <h2 aria-live="polite">{challenge.prompt[locale]}</h2>
       <div className="social-memory-card"><div><strong>{copy.criteria}</strong><p>{challenge.completionCriteria[locale]}</p></div></div>
       {phase === "expired" && <p role="status">{copy.expired}</p>}
       <div className="social-game-actions">
