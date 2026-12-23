@@ -76,3 +76,16 @@ test("Two Truths and a Lie hides author input until the guesser takes over", asy
   await expect(page.getByRole("radio")).toHaveCount(3);
   await expect(page.getByRole("button", { name: /lock in guess/i })).toBeDisabled();
 });
+
+test("Our Memories keeps custom entries editable and local", async ({ page }) => {
+  await page.goto("/#/play/our-memories");
+  await page.getByLabel(/memory title/i).fill("A shared afternoon");
+  await page.getByLabel(/memory details/i).fill("We explored the old town together.");
+  await page.getByRole("button", { name: /save memory/i }).click();
+  await expect(page.getByRole("heading", { name: "A shared afternoon" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("araz-duo:our-memories:v1"))).toContain("A shared afternoon");
+  await page.getByRole("button", { name: /edit/i }).click();
+  await page.getByLabel(/memory title/i).fill("A memorable afternoon");
+  await page.getByRole("button", { name: /update memory/i }).click();
+  await expect(page.getByRole("heading", { name: "A memorable afternoon" })).toBeVisible();
+});
