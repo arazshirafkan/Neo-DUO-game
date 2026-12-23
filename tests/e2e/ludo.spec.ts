@@ -3,14 +3,21 @@ import { expect, test, type Page } from "@playwright/test";
 async function installLudoContext(page: Page, diceValues: readonly number[], locale: "en" | "fa" = "en") {
   await page.addInitScript(({ values, language }) => {
     localStorage.setItem("araz-duo:settings", JSON.stringify({
-      schemaVersion: 1,
-      data: { locale: language, soundEnabled: false, reducedMotion: true },
+      schemaVersion: 2,
+      data: {
+        locale: language,
+        theme: "system",
+        soundEnabled: false,
+        motion: "reduced",
+        favoriteGameIds: [],
+        onboardingCompleted: true,
+      },
     }));
     const sequence = values.map((value) => value - 1);
     let index = 0;
     Object.defineProperty(globalThis.crypto, "getRandomValues", {
       configurable: true,
-      value: <T extends ArrayBufferView>(array: T): T => {
+      value: (array: Uint32Array) => {
         if (array instanceof Uint32Array) {
           array[0] = sequence[Math.min(index, sequence.length - 1)] ?? 0;
           index += 1;
@@ -56,9 +63,10 @@ test("supports Persian RTL setup and persisted board themes", async ({ page }) =
   await page.locator(".ludo-theme-panel summary").click();
   const boardTheme = page.locator(".ludo-theme-grid select").nth(0);
   await boardTheme.selectOption({ index: 1 });
+  const selectedTheme = await boardTheme.inputValue();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("araz-duo:board-theme:ludo"))).not.toBeNull();
 
   await page.reload();
   await page.locator(".ludo-theme-panel summary").click();
-  await expect(page.locator(".ludo-theme-grid select").nth(0)).toHaveValue(await boardTheme.inputValue().catch(() => ""));
+  await expect(page.locator(".ludo-theme-grid select").nth(0)).toHaveValue(selectedTheme);
 });
