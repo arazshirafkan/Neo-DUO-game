@@ -17,3 +17,23 @@ test("opens Reaction Duel from the Reflex pack", async ({ page }) => {
   await expect(page.getByRole("button", { name: /start game/i })).toBeVisible();
   await expect(page.getByLabel("Player 1")).toBeVisible();
 });
+
+test("records an early tap as a false start and passes the turn", async ({ page }) => {
+  await page.goto("/#/play/reaction-duel");
+  await page.getByRole("button", { name: /start game/i }).click();
+  await page.getByRole("button", { name: /wait for the signal/i }).click();
+  await expect(page.getByText("Too early! False start recorded.")).toBeVisible();
+  await expect(page.locator(".current-turn")).toContainText("Player 2");
+  await expect(page.locator(".game-player-card").first()).toContainText("0/5");
+});
+
+test("records a valid reaction after the signal", async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.goto("/#/play/reaction-duel");
+  await page.getByRole("button", { name: /start game/i }).click();
+  const reactionButton = page.getByRole("button", { name: /tap now/i });
+  await expect(reactionButton).toBeVisible({ timeout: 5000 });
+  await reactionButton.click();
+  await expect(page.getByText("Reaction recorded.")).toBeVisible();
+  await expect(page.locator(".current-turn")).toContainText("Player 2");
+});
