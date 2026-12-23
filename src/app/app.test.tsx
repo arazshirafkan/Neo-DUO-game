@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./app";
 import { AppSettingsProvider } from "./providers/app-settings-provider";
@@ -86,8 +86,8 @@ describe("ARAZ DUO product experience", () => {
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
     fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
     fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
-    const colorChoice = await screen.findByRole("button", { name: /red/i });
-    fireEvent.click(colorChoice);
+    const colorChoices = await screen.findByRole("group", { name: /choose the matching color/i });
+    fireEvent.click(within(colorChoices).getAllByRole("button")[0]!);
     expect(await screen.findByRole("button", { name: /start round/i })).toBeInTheDocument();
   });
 
