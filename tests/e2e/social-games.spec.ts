@@ -96,6 +96,7 @@ test("Our Memories keeps custom entries editable and local", async ({ page }) =>
 
 test("Truth or Dare alternates players and lets them skip", async ({ page }) => {
   await page.goto("/#/play/truth-or-dare");
+  await page.getByRole("button", { name: /^light$/i }).click();
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /^truth$/i }).click();
   await page.getByRole("button", { name: /completed/i }).click();
