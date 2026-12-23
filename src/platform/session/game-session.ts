@@ -157,10 +157,11 @@ export class GameSession<State, Action> {
     this.assertValidState(saved.state);
     const derivedResult = this.game.engine.getResult(cloneData(saved.state));
     this.assertValidResult(derivedResult);
-    const resultsMatch = derivedResult?.type === saved.result?.type &&
-      (derivedResult?.type === "win"
+    const resultsMatch = derivedResult === null
+      ? saved.result === null
+      : derivedResult.type === "win"
         ? saved.result?.type === "win" && derivedResult.winnerId === saved.result.winnerId && derivedResult.reason === saved.result.reason
-        : derivedResult?.type === "draw" && saved.result?.type === "draw" && derivedResult.reason === saved.result.reason);
+        : saved.result?.type === "draw" && derivedResult.reason === saved.result.reason;
     if (!resultsMatch) throw new TypeError("Saved session result does not match its game state.");
 
     if (saved.status === "finished") {
