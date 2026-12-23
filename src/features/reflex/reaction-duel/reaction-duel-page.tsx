@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
@@ -11,15 +11,41 @@ type FeedbackState = "tooEarly" | "reactionRecorded" | null;
 
 export function ReactionDuelPage() {
   const { settings } = useAppSettings();
-  const t = (key: MessageKey) => translate(settings.locale, key);
-  const persian = settings.locale === "fa";
+  const t = useCallback((key: MessageKey) => translate(settings.locale, key), [settings.locale]);
   const [playerNames, setPlayerNames] = useState(() => [t("playerOne"), t("playerTwo")]);
+  const playerOneLabel = t("playerOne");
+  const playerTwoLabel = t("playerTwo");
   const players = useMemo(() => [
-    { id: "player-1", name: playerNames[0]!.trim() || t("playerOne") },
-    { id: "player-2", name: playerNames[1]!.trim() || t("playerTwo") },
-  ], [playerNames]);
-  const session = useMemo(() => new GameSession<ReactionDuelState, ReactionDuelAction>(reactionDuelModule, players), [players]);
-  const [snapshot, setSnapshot] = useState(() => session.snapshot());
+    { id: "player-1", name: playerNames[0]!.trim() || playerOneLabel },
+    { id: "player-2", name: playerNames[1]!.trim() || playerTwoLabel },
+  ], [playerNames, playerOneLabel, playerTwoLabel]);
+  const session = useMemo(
+    () => new GameSession<ReactionDuelState, ReactionDuelAction>(reactionDuelModule, players),
+    [players],
+  );
+
+  return <ReactionDuelSession
+    session={session}
+    players={players}
+    playerNames={playerNames}
+    setPlayerNames={setPlayerNames}
+    t={t}
+    persian={settings.locale === "fa"}
+  />;
+}
+
+function ReactionDuelSession({
+  session, players, playerNames, setPlayerNames, t, persian,
+}: {
+  readonly session: GameSession<ReactionDuelState, ReactionDuelAction>;
+  readonly players: readonly { readonly id: string; readonly name: string }[];
+  readonly playerNames: readonly string[];
+  readonly setPlayerNames: React.Dispatch<React.SetStateAction<string[]>>;
+  readonly t: (key: MessageKey) => string;
+  readonly persian: boolean;
+}) {
+  const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
+  const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
   const [signal, setSignal] = useState<SignalState>("waiting");
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const signalAt = useRef<number | null>(null);
@@ -28,16 +54,13 @@ export function ReactionDuelPage() {
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
 
-  useEffect(() => {
-    setSnapshot(session.snapshot());
-    setSignal("waiting");
-    setFeedback(null);
-    signalAt.current = null;
-  }, [session]);
+  useEffect(
+    () => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })),
+    [session],
+  );
 
   useEffect(() => {
     if (!isPlaying || !snapshot.currentPlayerId) return;
-    setSignal("waiting");
     signalAt.current = null;
     const delay = 1100 + Math.floor(Math.random() * 1900);
     const timeout = window.setTimeout(() => {
@@ -49,8 +72,11 @@ export function ReactionDuelPage() {
   }, [isPlaying, snapshot.currentPlayerId, snapshot.revision]);
 
   const startGame = () => {
+    if (session.snapshot().status !== "ready") return;
+    setSignal("waiting");
     setFeedback(null);
-    setSnapshot(session.start());
+    signalAt.current = null;
+    session.start();
   };
 
   const react = () => {
@@ -60,16 +86,17 @@ export function ReactionDuelPage() {
     const action: ReactionDuelAction = { type: "record-reaction", milliseconds, falseStart };
     const result = session.applyAction(snapshot.currentPlayerId, action);
     if (!result.ok) return;
-    setSnapshot(result.snapshot);
     setFeedback(falseStart ? "tooEarly" : "reactionRecorded");
     setSignal("waiting");
     signalAt.current = null;
   };
 
   const rematch = () => {
-    session.reset();
+    setSignal("waiting");
     setFeedback(null);
-    setSnapshot(session.start());
+    signalAt.current = null;
+    session.reset();
+    session.start();
   };
 
   const gameResult = snapshot.result;
