@@ -294,6 +294,7 @@ describe("Backgammon engine", () => {
     readonly gameNumber: number;
     readonly crawfordPlayed: boolean;
     readonly crawfordActive: boolean;
+    readonly legacyCompatibility: boolean;
     readonly history: readonly MatchRecordForTests[];
   };
   const matchRecord = (
@@ -312,7 +313,7 @@ describe("Backgammon engine", () => {
     crawfordPlayed = false,
     crawfordActive = false,
     history: readonly MatchRecordForTests[] = [],
-  ): MatchStateForTests => ({ target, scores, gameNumber, crawfordPlayed, crawfordActive, history });
+  ): MatchStateForTests => ({ target, scores, gameNumber, crawfordPlayed, crawfordActive, legacyCompatibility: false, history });
   const withMatch = (state: BackgammonState, match: MatchStateForTests): BackgammonState =>
     ({ ...state, match }) as BackgammonState;
 
