@@ -14,7 +14,7 @@ Two local players identify the rule in a short visual sequence and select the ne
 - Highest total score wins; equal scores draw.
 
 ## Engine boundary
-The engine validates correctness and response time only. Pattern generation, prompt rendering, accessible option labels, and timer behavior remain in the UI.
+The engine generates and stores the visual pattern, four unique options and the correct answer ID. Both players receive the same challenge in a paired round. The UI submits the selected `optionId` and response time; the engine validates the choice and calculates the score. Prompt rendering, countdown and accessible labels remain UI responsibilities.
 
 ## UX
 Show the full sequence with a clear missing next position, four large options, a countdown, active player, score, and round progress. Support keyboard, touch, Persian RTL, and English LTR.
