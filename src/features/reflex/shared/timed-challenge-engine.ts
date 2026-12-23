@@ -173,13 +173,7 @@ export function createTimedChallengeModule(
         reason: "highest-timed-challenge-score",
       };
     },
-    validateState(value) {
-      if (!isRecord(value) || value.maxRounds !== 5 || !Number.isSafeInteger(value.challengeIndex) ||
-          (value.challengeIndex as number) < 0 || (value.challengeIndex as number) > 5 ||
-          !isTimedChallenge(value.challenge) || !hasTwoPlayerMaps(value)) return false;
-      const rounds = value.rounds as Record<string, number>;
-      return value.challengeIndex === Math.min(...Object.values(rounds));
-    },
+    validateState,
   };
 
   return {
