@@ -269,7 +269,7 @@ function withMatchState(state: Readonly<BackgammonState>): BackgammonState {
 
 function canOfferDouble(state: Readonly<BackgammonState>, playerId: string): boolean {
   const match = getMatchState(state);
-  if (match.legacyCompatibility) {
+  if (match.legacyCompatibility || match.target === 1) {
     return state.cubeValue < BACKGAMMON_MAX_CUBE &&
       (state.cubeOwnerId === null || state.cubeOwnerId === playerId);
   }
