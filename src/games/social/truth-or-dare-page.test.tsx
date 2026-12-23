@@ -1,0 +1,33 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { AppSettingsProvider } from "../../app/providers/app-settings-provider";
+import { TruthOrDarePage } from "./truth-or-dare-page";
+
+function renderPage() {
+  return render(<AppSettingsProvider><TruthOrDarePage /></AppSettingsProvider>);
+}
+
+describe("Truth or Dare gameplay", () => {
+  it("lets each active player choose a deck and complete or skip a prompt", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/turn: player 1/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
+    expect(screen.getByText(/small, funny habit|skill would you love to learn/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /completed/i }));
+    expect(screen.getByText(/turn: player 2/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^dare$/i }));
+    expect(screen.getByText(/creative 20-second advert|dramatic documentary voice/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
+    expect(screen.getByText(/turn: player 1/i)).toBeInTheDocument();
+  });
+
+  it("keeps end-game results local and supports a clean rematch", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^end game$/i }));
+    expect(screen.getByText(/game results/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /play again/i }));
+    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
+  });
+});
