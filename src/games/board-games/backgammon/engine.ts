@@ -464,9 +464,12 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
           : rolled;
       }
       if (action.type === "move") {
-        const moved = { ...applyMoveToState(state, playerId, action), openingPlayerId: null };
+        const moved = { ...applyMoveToState(current, playerId, action), openingPlayerId: null };
         if (moved.borneOff[playerId] === BACKGAMMON_CHECKERS_PER_PLAYER) {
-          return { ...moved, phase: "finished", remainingDice: [], turnEnded: true };
+          const multiplier = getWinMultiplier(moved, playerId);
+          const points = moved.cubeValue * multiplier;
+          const reason = "bear-off:" + points + ":" + multiplier + "x";
+          return completeBackgammonGame(moved, playerId, points, reason);
         }
         const remainingDice = removeOneDie(current.remainingDice, action.die);
         const canContinue = remainingDice.length > 0 &&
