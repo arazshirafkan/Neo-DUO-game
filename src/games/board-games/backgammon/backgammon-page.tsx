@@ -9,7 +9,7 @@ import {
   BOARD_PIECE_THEMES,
   BOARD_SURFACE_THEMES,
 } from "../../../platform/themes/board-game-theme";
-import { backgammonCopy } from "./copy";
+import { backgammonCopy, formatBackgammonResult } from "./copy";
 import {
   backgammonEngine,
   backgammonModule,
@@ -124,12 +124,7 @@ export function BackgammonPage() {
   const resultReason = snapshot.result?.reason ?? "";
   const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
   const winner = players.find((player) => player.id === winnerId);
-  const scoreParts = resultReason.split(":");
-  const resultSummary = resultReason.startsWith("double-drop")
-    ? `${copy.doubleDrop} ${scoreParts[1] ?? "1"}×`
-    : resultReason.startsWith("bear-off")
-      ? `${scoreParts[1] ?? "1"} points · ${scoreParts[2] ?? "1x"}`
-      : "";
+  const resultSummary = formatBackgammonResult(resultReason, copy);
 
   return (
     <main className="backgammon-page" style={themeStyle} dir={settings.locale === "fa" ? "rtl" : "ltr"}>
