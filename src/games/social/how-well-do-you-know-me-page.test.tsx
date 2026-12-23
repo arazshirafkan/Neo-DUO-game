@@ -32,6 +32,20 @@ describe("How Well Do You Know Me gameplay", () => {
   });
 
 
+
+  it("supports no-score conversation mode in How Well Do You Know Me", () => {
+    render(<AppSettingsProvider><HowWellDoYouKnowMePage gameId="how-well-do-you-know-me" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /no-score conversation/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "A favorite answer" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "A favorite answer" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    expect(screen.getByText(/your answers matched/i)).toBeInTheDocument();
+    expect(screen.queryByText(/player 1: 1/i)).not.toBeInTheDocument();
+  });
+
   it("supports a no-score Couple Quiz conversation mode", () => {
     render(<AppSettingsProvider><HowWellDoYouKnowMePage gameId="couple-quiz" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /no-score conversation/i }));
