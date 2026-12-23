@@ -59,7 +59,8 @@ export function StrategyGameFrame<State>({
   onStart, onRematch, copy, scoreByPlayer, scoreLabel, children,
 }: StrategyGameFrameProps<State>) {
   const currentPlayer = players.find((player) => player.id === snapshot.currentPlayerId);
-  const winner = players.find((player) => player.id === snapshot.result?.winnerId);
+  const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
+  const winner = players.find((player) => player.id === winnerId);
   return (
     <div className="strategy-game-page page-stack">
       <a className="strategy-back-link" href="#/library"><ArrowLeft size={16} aria-hidden="true" />{copy.back}</a>
