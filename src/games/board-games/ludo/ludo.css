@@ -2,7 +2,7 @@
 .ludo-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
 .ludo-topbar>span i{padding:0 6px;color:var(--lime);font-style:normal}
 .ludo-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:0;text-transform:none}
-.ludo-back:hover{color:var(--text)}
+.ludo-back:hover{color:var(--text)}.ludo-page[dir="rtl"] .ludo-back svg{transform:rotate(180deg)}
 .ludo-heading{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:20px}
 .ludo-kicker{margin:0 0 7px;color:var(--lime);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
 .ludo-heading h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-1.8px}
