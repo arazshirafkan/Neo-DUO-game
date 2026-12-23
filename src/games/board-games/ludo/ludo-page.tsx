@@ -117,7 +117,7 @@ export function LudoPage() {
   );
 
   return (
-    <main className="ludo-page" style={themeStyle} dir={settings.locale === "fa" ? "rtl" : "ltr"}>
+    <main className="ludo-page" style={themeStyle} dir={settings.locale === "fa" ? "rtl" : "ltr"} data-motion={settings.motion}>
       <header className="ludo-topbar">
         <a className="ludo-back" href="#/games"><ArrowLeft size={16} />{copy.back}</a>
         <span>ARAZ DUO <i>/</i> BOARD GAMES</span>
