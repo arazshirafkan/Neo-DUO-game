@@ -1,5 +1,6 @@
 export type WordBattleCategory = "animals" | "cities" | "food" | "objects";
 export type WordBattleLocale = "fa" | "en";
+export type WordBattleDifficulty = "easy" | "hard";
 export type WordValidation = { valid: true; normalized: string } | { valid: false; reason: "empty" | "too-long" | "unknown" | "duplicate" };
 
 const WORD_BANK: Readonly<Record<WordBattleLocale, Readonly<Record<WordBattleCategory, readonly string[]>>>> = {
@@ -23,8 +24,9 @@ export function normalizeWord(value: string, locale: WordBattleLocale): string {
   return normalized.replace(/[\u200c\u200f\u200e]/g, "").replace(/\s+/g, " ");
 }
 
-export function getWordBank(locale: WordBattleLocale, category: WordBattleCategory): readonly string[] {
-  return WORD_BANK[locale][category];
+export function getWordBank(locale: WordBattleLocale, category: WordBattleCategory, difficulty: WordBattleDifficulty = "easy"): readonly string[] {
+  const bank = WORD_BANK[locale][category];
+  return difficulty === "hard" ? bank.filter((word) => normalizeWord(word, locale).length >= 4) : bank;
 }
 
 export function validateWordEntry(
@@ -32,11 +34,12 @@ export function validateWordEntry(
   locale: WordBattleLocale,
   category: WordBattleCategory,
   usedWords: readonly string[],
+  difficulty: WordBattleDifficulty = "easy",
 ): WordValidation {
   const normalized = normalizeWord(value, locale);
   if (!normalized) return { valid: false, reason: "empty" };
   if (normalized.length > 32) return { valid: false, reason: "too-long" };
-  const bank = WORD_BANK[locale][category].map((word) => normalizeWord(word, locale));
+  const bank = getWordBank(locale, category, difficulty).map((word) => normalizeWord(word, locale));
   if (!bank.includes(normalized)) return { valid: false, reason: "unknown" };
   if (usedWords.some((word) => normalizeWord(word, locale) === normalized)) return { valid: false, reason: "duplicate" };
   return { valid: true, normalized };
