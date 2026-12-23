@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSocialSession, getVisibleSessionAnswers, isValidSocialSessionSnapshot, reduceSocialSession } from "./session";
+import { createSocialSession, getSocialSessionSnapshot, getVisibleSessionAnswers, isValidSocialSessionSnapshot, reduceSocialSession } from "./session";
 import type { SocialContentCard } from "./content";
 
 const cards: SocialContentCard[] = [
@@ -77,6 +77,13 @@ describe("social session lifecycle", () => {
     expect(isValidSocialSessionSnapshot(state)).toBe(true);
     expect(isValidSocialSessionSnapshot({ ...state, round: -1 })).toBe(false);
     expect(isValidSocialSessionSnapshot({ ...state, answers: { "player-3": "leak" } })).toBe(false);
+  });
+
+
+  it("redacts private free-text answers from persisted session snapshots", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who"), { type: "start", cards });
+    const answered = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "a private disclosure" });
+    expect(getSocialSessionSnapshot(answered).answers).toEqual({});
   });
 
   it("does not allow actions after the session is finished", () => {
