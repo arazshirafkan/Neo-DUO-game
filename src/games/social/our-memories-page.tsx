@@ -17,14 +17,15 @@ function loadMemories(): MemoryEntry[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is MemoryEntry =>
-      typeof item === "object" && item !== null &&
-      typeof (item as MemoryEntry).id === "string" &&
-      typeof (item as MemoryEntry).title === "string" &&
-      typeof (item as MemoryEntry).detail === "string" &&
-      typeof (item as MemoryEntry).createdAt === "string" &&
-      typeof (item as MemoryEntry).updatedAt === "string"
-    );
+    return parsed.filter((item): item is MemoryEntry => {
+      if (typeof item !== "object" || item === null) return false;
+      const memory = item as MemoryEntry;
+      return typeof memory.id === "string" && memory.id.length <= 100 &&
+        typeof memory.title === "string" && memory.title.length > 0 && memory.title.length <= 80 &&
+        typeof memory.detail === "string" && memory.detail.length > 0 && memory.detail.length <= 1200 &&
+        typeof memory.createdAt === "string" && Number.isFinite(Date.parse(memory.createdAt)) &&
+        typeof memory.updatedAt === "string" && Number.isFinite(Date.parse(memory.updatedAt));
+    });
   } catch {
     return [];
   }
