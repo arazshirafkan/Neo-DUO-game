@@ -25,7 +25,7 @@ function cloneData<Value>(value: Value): Value {
 }
 
 export class GameSession<State, Action> {
-  private readonly players: readonly Player[];
+  private players: readonly Player[];
   private readonly turns: TurnManager;
   private status: GameStatus = "ready";
   private state: State | null = null;
@@ -133,9 +133,15 @@ export class GameSession<State, Action> {
     if (this.status !== "ready") throw new Error("Only a ready session can restore saved state.");
     if (saved.gameId !== this.game.definition.id) throw new TypeError("Saved session belongs to a different game.");
     if (
+      !Array.isArray(saved.players) ||
       saved.players.length !== this.players.length ||
-      saved.players.some((player, index) => player.id !== this.players[index]!.id || player.name !== this.players[index]!.name)
+      saved.players.some((player, index) =>
+        !player || typeof player.id !== "string" || !player.id.trim() ||
+        typeof player.name !== "string" || !player.name.trim() ||
+        player.id !== this.players[index]!.id
+      )
     ) throw new TypeError("Saved session players do not match this session.");
+    this.players = Object.freeze(saved.players.map((player) => Object.freeze({ ...player })));
     if (!Number.isSafeInteger(saved.revision) || saved.revision < 0) throw new TypeError("Saved session revision is invalid.");
 
     if (saved.status === "ready") {
