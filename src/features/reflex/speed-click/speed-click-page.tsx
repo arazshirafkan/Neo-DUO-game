@@ -49,6 +49,7 @@ function SpeedClickSession({
   const [roundRecorded, setRoundRecorded] = useState(false);
   const clicksRef = useRef(0);
   const deadlineRef = useRef(0);
+  const roundActiveRef = useRef(false);
   const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const gameState = snapshot.state;
   const isPlaying = snapshot.status === "playing";
@@ -59,21 +60,24 @@ function SpeedClickSession({
     [session],
   );
 
+  const finishRound = useCallback(() => {
+    if (!roundActiveRef.current) return;
+    roundActiveRef.current = false;
+    setRoundActive(false);
+    const playerId = session.snapshot().currentPlayerId;
+    if (playerId) session.applyAction(playerId, { type: "record-round", clicks: clicksRef.current });
+    setRoundRecorded(true);
+  }, [session]);
+
   useEffect(() => {
     if (!roundActive) return;
     const interval = window.setInterval(() => {
       const remaining = Math.max(0, deadlineRef.current - performance.now());
       setRemainingMs(remaining);
-      if (remaining <= 0) {
-        window.clearInterval(interval);
-        setRoundActive(false);
-        const playerId = session.snapshot().currentPlayerId;
-        if (playerId) session.applyAction(playerId, { type: "record-round", clicks: clicksRef.current });
-        setRoundRecorded(true);
-      }
+      if (remaining <= 0) finishRound();
     }, 50);
     return () => window.clearInterval(interval);
-  }, [roundActive, session]);
+  }, [roundActive, finishRound]);
 
   const startGame = () => {
     if (session.snapshot().status !== "ready") return;
@@ -88,16 +92,23 @@ function SpeedClickSession({
     setRemainingMs(ROUND_DURATION_MS);
     setRoundRecorded(false);
     deadlineRef.current = performance.now() + ROUND_DURATION_MS;
+    roundActiveRef.current = true;
     setRoundActive(true);
   };
 
   const clickPad = () => {
-    if (!roundActive || clicksRef.current >= 1000) return;
+    if (!roundActiveRef.current) return;
+    if (performance.now() >= deadlineRef.current) {
+      finishRound();
+      return;
+    }
+    if (clicksRef.current >= 1000) return;
     clicksRef.current += 1;
     setClicks(clicksRef.current);
   };
 
   const rematch = () => {
+    roundActiveRef.current = false;
     setRoundActive(false);
     setClicks(0);
     clicksRef.current = 0;
