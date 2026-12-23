@@ -16,7 +16,7 @@ export function WhoKnowsWhoPage() {
   const [session, dispatch] = useReducer(reduceSocialSession, undefined, initialSession);
   const [answer, setAnswer] = useState("");
   const [lastSubmitted, setLastSubmitted] = useState("");
-  const [roundCount, setRoundCount] = useState(5);
+  const [roundCount] = useState(5);
   const [handoffReady, setHandoffReady] = useState(false);
   const [scores, setScores] = useState({ "player-1": 0, "player-2": 0 });
   const [playerNames, setPlayerNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
