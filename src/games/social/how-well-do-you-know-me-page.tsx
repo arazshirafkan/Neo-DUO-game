@@ -18,6 +18,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
   const game = getGame(gameId);
   const cards = SOCIAL_GAME_CONTENT[gameId];
   const [category, setCategory] = useState<QuizCategory>("all");
+  const [scoreMode, setScoreMode] = useState<"score" | "conversation">("score");
   const sessionCards = gameId === "couple-quiz" && category !== "all" ? cards.filter((card) => card.category === category) : cards;
   const [session, dispatch] = useReducer(reduceSocialSession, gameId, (id) => createSocialSession(id, 5));
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
@@ -47,6 +48,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     result: fa ? "نتیجه نهایی" : "Final results",
     rematch: fa ? "بازی دوباره" : "Play again",
     category: fa ? "دسته سؤال‌ها" : "Question category", all: fa ? "همه" : "All", preferences: fa ? "سلیقه‌ها" : "Preferences", travel: fa ? "سفر" : "Travel", habits: fa ? "عادت‌ها" : "Habits", planning: fa ? "برنامه‌ریزی" : "Planning",
+    scoreMode: fa ? "حالت بازی" : "Game mode", scored: fa ? "امتیازدهی" : "Scored quiz", conversation: fa ? "گفت‌وگوی بدون امتیاز" : "No-score conversation", matchConversation: fa ? "پاسخ‌ها هماهنگ بود؛ درباره دلیل انتخاب‌ها صحبت کنید." : "Your answers matched. Talk about why you chose them.",
   };
   const submit = () => {
     if (!answer.trim() || !session.currentCard) return;
@@ -54,7 +56,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     const isSecond = session.answers[session.activePlayer === "player-1" ? "player-2" : "player-1"] !== undefined;
     const firstValue = session.answers[author];
     dispatch({ type: "submit", player: session.activePlayer, answer });
-    if (isSecond && firstValue !== undefined && normalizeSocialAnswer(firstValue) === normalizeSocialAnswer(answer)) {
+    if (scoreMode === "score" && isSecond && firstValue !== undefined && normalizeSocialAnswer(firstValue) === normalizeSocialAnswer(answer)) {
       setScores((value) => ({ ...value, [guesser]: value[guesser] + 1 }));
     }
     setAnswer("");
@@ -76,6 +78,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
         <label>{fa ? "بازیکن اول" : "Player 1"}<input maxLength={24} value={names["player-1"]} onChange={(e)=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
+      {gameId === "couple-quiz" && <fieldset className="social-game-actions"><legend>{copy.scoreMode}</legend><button type="button" className={scoreMode==="score"?"button button-primary":"button button-secondary"} onClick={()=>setScoreMode("score")}>{copy.scored}</button><button type="button" className={scoreMode==="conversation"?"button button-primary":"button button-secondary"} onClick={()=>setScoreMode("conversation")}>{copy.conversation}</button></fieldset>}
       {gameId === "couple-quiz" && <fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","preferences","travel","habits","planning"] as const).map((value)=><button key={value} type="button" className={category===value?"button button-primary":"button button-secondary"} onClick={()=>setCategory(value)}>{copy[value]}</button>)}</fieldset>}
       <p>{fa ? "پاسخ‌ها فقط در همین دستگاه پردازش می‌شوند و پس از پایان بازی پاک می‌شوند." : "Answers stay on this device and are cleared when the game ends."}</p>
       <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards,rounds:gameId==="couple-quiz"?Math.min(5,sessionCards.length):5})}>{copy.start}</button>
@@ -94,9 +97,9 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     </div>}
     {session.phase === "revealed" && <div className="social-game-panel">
       <span className="eyebrow">{copy.reveal}</span><div className="social-answer-reveal"><div><small>{copy.author} · {names[author]}</small><strong>{session.answers[author]}</strong></div><div><small>{copy.guesser} · {names[guesser]}</small><strong>{session.answers[guesser]}</strong></div></div>
-      <p role="status">{isMatch?copy.match:copy.miss}</p><div className="social-game-topline"><span>{names["player-1"]}: {scores["player-1"]}</span><span>{names["player-2"]}: {scores["player-2"]}</span></div>
+      <p role="status">{isMatch?(gameId==="couple-quiz"&&scoreMode==="conversation"?copy.matchConversation:copy.match):copy.miss}</p>{scoreMode==="score" && <div className="social-game-topline"><span>{names["player-1"]}: {scores["player-1"]}</span><span>{names["player-2"]}: {scores["player-2"]}</span></div>}
       <button className="button button-primary" type="button" onClick={()=>dispatch({type:"next",cards:sessionCards})}>{copy.next}</button>
     </div>}
-    {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.result}</span><div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"]}</strong><strong>{names["player-2"]}: {scores["player-2"]}</strong></div><button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.rematch}</button></div>}
+    {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.result}</span>{scoreMode==="score" ? <div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"]}</strong><strong>{names["player-2"]}: {scores["player-2"]}</strong></div> : <p>{copy.conversation}</p>}<button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.rematch}</button></div>}
   </section>;
 }
