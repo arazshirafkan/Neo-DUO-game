@@ -174,7 +174,7 @@ function SpeedClickSession({
               <span className="reaction-icon"><MousePointerClick size={25} aria-hidden="true" /></span>
               <h2>{t("readyToClick")}</h2>
               <p>{t("speedClickRules")}</p>
-              <Button size="lg" onClick={startGame}>{t("startGame")}</Button>
+              <Button size="lg" disabled={persistenceStatus === "loading"} onClick={startGame}>{t("startGame")}</Button>
             </div>
           ) : null}
 
