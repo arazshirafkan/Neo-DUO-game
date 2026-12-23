@@ -1,7 +1,7 @@
 import type { SocialContentCard, SocialGameId } from "./shared/content";
 
-const card = (id: string, gameId: SocialGameId, fa: string, en: string, intensity: "light" | "medium" | "deep" = "light", type: SocialContentCard["type"] = "question", choices?: SocialContentCard["choices"]): SocialContentCard => ({
-  id, gameId, prompt: { fa, en }, type, category: "general", intensity, choices,
+const card = (id: string, gameId: SocialGameId, fa: string, en: string, intensity: "light" | "medium" | "deep" = "light", type: SocialContentCard["type"] = "question", choices?: SocialContentCard["choices"], category = "general"): SocialContentCard => ({
+  id, gameId, prompt: { fa, en }, type, category, intensity, choices,
   safetyTags: ["skip-allowed", "stop-allowed", "local-only"], contentVersion: 1, reviewStatus: "reviewed",
 });
 const choice = (id: string, fa: string, en: string) => ({ id, label: { fa, en } });
@@ -51,10 +51,10 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("memory-proud","our-memories","کدام تجربه مشترک باعث شد به خودتان افتخار کنید؟","Which shared experience made you feel proud?","medium"),
   ],
   "couple-quiz": [
-    card("quiz-drink","couple-quiz","نوشیدنی انتخابی من برای یک عصر آرام چیست؟","What drink would I choose for a quiet evening?"),
-    card("quiz-travel","couple-quiz","برای تعطیلات، طبیعت را ترجیح می‌دهم یا شهر؟","For a holiday, would I prefer nature or a city?"),
-    card("quiz-morning","couple-quiz","من صبح زود را ترجیح می‌دهم یا شب‌زنده‌داری؟","Do I prefer early mornings or late nights?"),
-    card("quiz-plan","couple-quiz","برای برنامه‌ریزی، جزئیات دقیق را دوست دارم یا انعطاف؟","Do I prefer detailed plans or flexibility?"),
+    card("quiz-drink","couple-quiz","نوشیدنی انتخابی من برای یک عصر آرام چیست؟","What drink would I choose for a quiet evening?","light","question",undefined,"preferences"),
+    card("quiz-travel","couple-quiz","برای تعطیلات، طبیعت را ترجیح می‌دهم یا شهر؟","For a holiday, would I prefer nature or a city?","light","question",undefined,"travel"),
+    card("quiz-morning","couple-quiz","من صبح زود را ترجیح می‌دهم یا شب‌زنده‌داری؟","Do I prefer early mornings or late nights?","light","question",undefined,"habits"),
+    card("quiz-plan","couple-quiz","برای برنامه‌ریزی، جزئیات دقیق را دوست دارم یا انعطاف؟","Do I prefer detailed plans or flexibility?","light","question",undefined,"planning"),
   ],
   "this-or-that": [
     card("tot-tea","this-or-that","چای یا قهوه؟","Tea or coffee?","light","choice",[choice("a","چای","Tea"),choice("b","قهوه","Coffee")]),
