@@ -92,7 +92,53 @@ describe("GameSession", () => {
     });
   });
 
-  it("notifies subscribers after committed session transitions and supports unsubscribe", () => {
+  it("restores a playing session with its current player, state and turn number", () => {
+    const original = new GameSession(counterGame, [{ id: "p1", name: "Araz" }, { id: "p2", name: "Kimia" }]);
+    original.start();
+    original.applyAction("p1", increment);
+    const saved = original.snapshot();
+    const restored = new GameSession(counterGame, players);
+    expect(restored.restore(saved)).toMatchObject({
+      status: "playing", currentPlayerId: "p2", turnNumber: 2,
+      players: [{ id: "p1", name: "Araz" }, { id: "p2", name: "Kimia" }],
+      state: { count: 1, lastPlayerId: "p1" },
+    });
+    expect(restored.applyAction("p2", increment).ok).toBe(true);
+    expect(restored.snapshot().result).toEqual({ type: "win", winnerId: "p2" });
+  });
+
+  it("restores a paused session without changing its turn", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    original.pause();
+    const restored = new GameSession(counterGame, players);
+    expect(restored.restore(original.snapshot())).toMatchObject({
+      status: "paused", currentPlayerId: "p2", turnNumber: 2,
+    });
+    expect(restored.resume()).toBe(true);
+    expect(restored.snapshot().status).toBe("playing");
+  });
+
+  it("restores finished sessions and rejects inconsistent snapshots", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    original.applyAction("p2", increment);
+    const saved = original.snapshot();
+    const restored = new GameSession(counterGame, players);
+    expect(restored.restore(saved)).toMatchObject({ status: "finished", result: { type: "win", winnerId: "p2" } });
+    const invalid = new GameSession(counterGame, players);
+    expect(() => invalid.restore({ ...saved, currentPlayerId: "outsider" })).toThrow(TypeError);
+    const atomic = new GameSession(counterGame, players);
+    const malformed = { ...saved, players: [{ id: "p1", name: "Changed" }, { id: "p2", name: "Names" }], state: { count: "invalid" } } as unknown as typeof saved;
+    expect(() => atomic.restore(malformed)).toThrow(TypeError);
+    expect(atomic.snapshot()).toMatchObject({ status: "ready", players });
+    const wrongGame = new GameSession({ ...counterGame, definition: { ...counterGame.definition, id: "another-game" } }, players);
+    expect(() => wrongGame.restore(saved)).toThrow(TypeError);
+  });
+
+  it("notifies subscribers only after committed state changes", () => {
     const session = new GameSession(counterGame, players);
     let notifications = 0;
     const unsubscribe = session.subscribe(() => { notifications += 1; });
