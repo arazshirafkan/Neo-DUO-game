@@ -134,13 +134,13 @@ test("Relationship Challenges shows a shared completion criterion", async ({ pag
 test("Would You Rather privately compares both players' choices", async ({ page }) => {
   await page.goto("/#/play/would-you-rather");
   await page.getByRole("button", { name: /start game/i }).click();
-  const options = page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i });
+  const options = page.locator(".social-game-actions").first().getByRole("button");
   await options.first().click();
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await page.getByRole("button", { name: /continue/i }).click();
-  await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).first().click();
+  await page.locator(".social-game-actions").first().getByRole("button").first().click();
   await page.getByRole("button", { name: /submit private answer/i }).click();
-  await expect(page.getByRole("status")).toContainText(/you both chose the same option/i);
+  await expect(page.getByRole("status").filter({ hasText: /you both chose the same option/i })).toBeVisible();
 });
 
 test("This or That compares two private preference choices", async ({ page }) => {
@@ -149,9 +149,9 @@ test("This or That compares two private preference choices", async ({ page }) =>
   await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).first().click();
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await page.getByRole("button", { name: /continue/i }).click();
-  await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).last().click();
+  await page.locator(".social-game-actions").first().getByRole("button").last().click();
   await page.getByRole("button", { name: /submit private answer/i }).click();
-  await expect(page.getByRole("status")).toContainText(/you chose differently|you both chose the same option/i);
+  await expect(page.getByRole("status").filter({ hasText: /you chose differently|you both chose the same option/i })).toBeVisible();
 });
 
 test("Deep Questions filters by intensity and keeps answers private", async ({ page }) => {
