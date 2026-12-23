@@ -2,7 +2,6 @@ import type { Player } from "../../../platform/games/game-types";
 import {
   LUDO_FINISH_PROGRESS,
   LUDO_HOME_LANE_START,
-  LUDO_MAIN_TRACK_LAST_PROGRESS,
   LUDO_START_INDICES,
   LUDO_TRACK_LENGTH,
   type LudoState,
