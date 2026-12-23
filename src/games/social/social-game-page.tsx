@@ -8,7 +8,7 @@ import type { SocialGameId } from "./shared/content";
 import "./social-game.css";
 
 interface Props { gameId: SocialGameId }
-type ChoiceCategory = "all" | "travel" | "lifestyle" | "time" | "learning" | "food" | "entertainment" | "habits";
+type ChoiceCategory = "all" | "travel" | "lifestyle" | "time" | "learning" | "food" | "entertainment" | "habits" | "daily" | "hobbies" | "future";
 export function SocialGamePage({ gameId }: Props) {
   const { settings } = useAppSettings();
   const fa = settings.locale === "fa";
@@ -37,11 +37,11 @@ export function SocialGamePage({ gameId }: Props) {
     deckMode: fa ? "نوع کارت" : "Prompt type", truth: fa ? "حقیقت" : "Truth", dare: fa ? "جرئت" : "Dare", mixed: fa ? "ترکیبی" : "Mixed",
     matched: fa ? "هر دو یک گزینه را انتخاب کردید." : "You both chose the same option.", different: fa ? "انتخاب‌ها متفاوت بود؛ هر دو پاسخ معتبرند." : "You chose differently. Both answers are valid.",
     intensity: fa ? "عمق پرسش" : "Question depth", all: fa ? "همه" : "All", light: fa ? "سبک" : "Light", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
-    category: fa ? "دسته‌بندی" : "Category", travel: fa ? "سفر" : "Travel", lifestyle: fa ? "سبک زندگی" : "Lifestyle", time: fa ? "زمان" : "Time", learning: fa ? "یادگیری" : "Learning", food: fa ? "خوراکی" : "Food", entertainment: fa ? "سرگرمی" : "Entertainment", habits: fa ? "عادت‌ها" : "Habits",
+    category: fa ? "دسته‌بندی" : "Category", travel: fa ? "سفر" : "Travel", lifestyle: fa ? "سبک زندگی" : "Lifestyle", time: fa ? "زمان" : "Time", learning: fa ? "یادگیری" : "Learning", food: fa ? "خوراکی" : "Food", entertainment: fa ? "سرگرمی" : "Entertainment", habits: fa ? "عادت‌ها" : "Habits", daily: fa ? "زندگی روزمره" : "Daily life", hobbies: fa ? "سرگرمی‌ها" : "Hobbies", future: fa ? "برنامه‌های آینده" : "Future plans",
   };
   if (!game || !cards.length) return null;
   const choiceGame = gameId === "would-you-rather" || gameId === "this-or-that";
-  const choiceCategories: readonly ChoiceCategory[] = gameId === "would-you-rather" ? ["all","travel","lifestyle","time","learning"] : ["all","food","travel","entertainment","habits"];
+  const choiceCategories: readonly ChoiceCategory[] = gameId === "would-you-rather" ? ["all","travel","lifestyle","time","learning"] : ["all","food","travel","entertainment","daily","hobbies","future"];
   const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : gameId === "deep-questions" && deepFilter !== "all" ? cards.filter((item) => item.intensity === deepFilter) : choiceGame ? cards.filter((item) => (choiceCategory === "all" || item.category === choiceCategory) && (choiceIntensity === "all" || item.intensity === choiceIntensity)) : cards;
   const activeName = session.activePlayer === "player-1" ? names["player-1"] : names["player-2"];
   const submit = (value: string) => {
