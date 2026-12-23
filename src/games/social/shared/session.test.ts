@@ -41,8 +41,8 @@ describe("social session lifecycle", () => {
     const skipped = reduceSocialSession(started, { type: "skip", cards, random: () => 0 });
     expect(skipped.skipped).toBe(1);
     expect(skipped.currentCard?.id).toBe("q2");
-    const first = reduceSocialSession(skipped, { type: "submit", player: "player-1", answer: "A" });
-    const second = reduceSocialSession(first, { type: "submit", player: "player-2", answer: "B" });
+    const first = reduceSocialSession(skipped, { type: "submit", player: "player-2", answer: "A" });
+    const second = reduceSocialSession(first, { type: "submit", player: "player-1", answer: "B" });
     const finished = reduceSocialSession(second, { type: "next", cards });
     expect(finished.phase).toBe("finished");
     expect(finished.currentCard).toBeNull();
