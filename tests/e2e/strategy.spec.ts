@@ -51,3 +51,36 @@ test("Tic Tac Toe restores a saved move after reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: "Cell 1" })).toContainText("×");
 });
+
+
+test("all six strategy games launch and render their playable boards", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("araz-duo:settings", JSON.stringify({
+      schemaVersion: 2,
+      data: {
+        locale: "en",
+        theme: "system",
+        soundEnabled: true,
+        motion: "system",
+        favoriteGameIds: [],
+        onboardingCompleted: true,
+      },
+    }));
+  });
+
+  const games = [
+    { id: "tic-tac-toe-pro", title: /tic tac toe pro/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /tic tac toe pro/i }) },
+    { id: "connect-four", title: /connect four/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /connect four/i }) },
+    { id: "dots-and-boxes", title: /dots & boxes/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /dots & boxes/i }) },
+    { id: "reversi", title: /reversi/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /reversi/i }) },
+    { id: "battleship", title: /battleship/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: "Your fleet" }) },
+    { id: "nim", title: /nim/i, board: (page: import("@playwright/test").Page) => page.getByRole("button", { name: /take 1/i }).first() },
+  ] as const;
+
+  for (const game of games) {
+    await page.goto(`/#/play/${game.id}`);
+    await expect(page.getByRole("heading", { name: game.title })).toBeVisible();
+    await page.getByRole("button", { name: "Start game" }).click();
+    await expect(game.board(page)).toBeVisible();
+  }
+});
