@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Gamepad2, Grid2X2, Home, Settings, Globe2, ArrowUpRight } from "lucide-react";
+import { Grid2X2, Home, Settings, Globe2 } from "lucide-react";
 import { getMessages } from "../localization/messages";
 import { AppSettingsProvider, useAppSettings } from "./settings-context";
 import { Brand } from "./components/ui";
@@ -27,7 +27,7 @@ function parseRoute(hash: string): Route {
 
 function AppShell() {
   const [hash, setHash] = useState(() => window.location.hash);
-  const { settings, updateSettings } = useAppSettings();
+  const { settings, ready, updateSettings } = useAppSettings();
   const t = getMessages(settings.locale);
   const route = parseRoute(hash);
 
@@ -45,7 +45,7 @@ function AppShell() {
   ];
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-settings-ready={ready ? "true" : "false"}>
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <header className="topbar">
         <Brand />
@@ -55,7 +55,7 @@ function AppShell() {
           </a>)}
         </nav>
         <div className="topbar-actions">
-          <button type="button" className="language-toggle" onClick={() => updateSettings({ locale: settings.locale === "en" ? "fa" : "en" })} aria-label={settings.locale === "en" ? "Switch to Persian" : "Switch to English"}>
+          <button type="button" className="language-toggle" onClick={() => updateSettings({ locale: settings.locale === "en" ? "fa" : "en" })} aria-label={t.language}>
             <Globe2 size={16} aria-hidden="true" /><span>{t.language}</span>
           </button>
           <a className="topbar-settings" href="#/settings" aria-label={t.navSettings}><Settings size={17} /></a>
