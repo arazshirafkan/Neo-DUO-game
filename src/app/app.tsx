@@ -56,8 +56,8 @@ export function App() {
     let pageTitle = isPersian ? "آرکید دونفره" : "Two-player arcade";
     if (route.name === "library") pageTitle = copy.allGames;
     if (route.name === "settings") pageTitle = copy.navSettings;
-    if (route.name === "pack") pageTitle = getPack(route.id)?.title[settings.locale] ?? pageTitle;
-    if (route.name === "game" || route.name === "play") pageTitle = getGame(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "pack") pageTitle = getPack(routeId)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "game" || route.name === "play") pageTitle = getGame(routeId)?.title[settings.locale] ?? pageTitle;
     if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
     document.title = `${pageTitle} | ARAZ DUO`;
     document.getElementById("main-content")?.scrollIntoView?.({
