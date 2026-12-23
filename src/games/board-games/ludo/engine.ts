@@ -1,7 +1,8 @@
-import type { GameModule, Player } from "../../../platform/games/game-types";
+import type { GameModule, GameResult, Player } from "../../../platform/games/game-types";
 
 export const LUDO_TRACK_LENGTH = 52;
 export const LUDO_TOKENS_PER_PLAYER = 4;
+export const LUDO_MAX_CONSECUTIVE_SIXES = 2;
 export const LUDO_MAIN_TRACK_LAST_PROGRESS = 50;
 export const LUDO_HOME_LANE_START = 51;
 export const LUDO_HOME_LANE_LENGTH = 6;
@@ -10,7 +11,7 @@ export const LUDO_START_INDICES = [0, 26] as const;
 export const LUDO_SAFE_TRACK_INDICES = [0, 8, 13, 21, 26, 34, 39, 47] as const;
 
 export type LudoPhase = "awaiting-roll" | "moving" | "finished";
-export type LudoEvent = "roll" | "no-move" | "move" | "capture" | "home" | "win" | null;
+export type LudoEvent = "roll" | "no-move" | "move" | "capture" | "home" | "win" | "three-sixes" | null;
 export type LudoAction =
   | { readonly type: "roll" }
   | { readonly type: "move"; readonly tokenIndex: number };
@@ -25,6 +26,7 @@ export interface LudoState {
   readonly lastDice: number | null;
   /** GameSession uses this to keep or change the active player after an action. */
   readonly turnEnded: boolean;
+  readonly consecutiveSixes: 0 | 1 | 2;
   readonly lastEvent: LudoEvent;
 }
 
@@ -57,15 +59,27 @@ function getNextProgress(progress: number, die: number): number | null {
   return next <= LUDO_FINISH_PROGRESS ? next : null;
 }
 
-function isBlockedByOpponent(state: LudoState, playerId: string, destinationProgress: number): boolean {
-  if (destinationProgress > LUDO_MAIN_TRACK_LAST_PROGRESS) return false;
+function isOpponentBlockadeAt(state: LudoState, playerId: string, trackIndex: number): boolean {
   const opponentId = otherPlayerId(state.playerIds, playerId);
-  const destinationIndex = absoluteTrackIndex(state, playerId, destinationProgress);
-  const opponentsAtDestination = state.tokens[opponentId]!.filter((progress) =>
+  const opponentsAtSquare = state.tokens[opponentId]!.filter((progress) =>
     progress >= 0 && progress <= LUDO_MAIN_TRACK_LAST_PROGRESS &&
-    absoluteTrackIndex(state, opponentId, progress) === destinationIndex,
+    absoluteTrackIndex(state, opponentId, progress) === trackIndex,
   );
-  return opponentsAtDestination.length >= 2;
+  return opponentsAtSquare.length >= 2;
+}
+
+function crossesOpponentBlockade(
+  state: LudoState,
+  playerId: string,
+  fromProgress: number,
+  toProgress: number,
+): boolean {
+  const firstTrackProgress = Math.max(0, fromProgress + 1);
+  const lastTrackProgress = Math.min(toProgress, LUDO_MAIN_TRACK_LAST_PROGRESS);
+  for (let progress = firstTrackProgress; progress <= lastTrackProgress; progress += 1) {
+    if (isOpponentBlockadeAt(state, playerId, absoluteTrackIndex(state, playerId, progress))) return true;
+  }
+  return false;
 }
 
 function getLegalMovesForDie(state: LudoState, playerId: string, die: number): LudoAction[] {
@@ -74,7 +88,7 @@ function getLegalMovesForDie(state: LudoState, playerId: string, die: number): L
   if (!playerTokens) return moves;
   playerTokens.forEach((progress, tokenIndex) => {
     const next = getNextProgress(progress, die);
-    if (next === null || isBlockedByOpponent(state, playerId, next)) return;
+    if (next === null || crossesOpponentBlockade(state, playerId, progress, next)) return;
     moves.push({ type: "move", tokenIndex });
   });
   return moves;
@@ -109,6 +123,7 @@ export function createLudoModule(diceRoller: LudoDiceRoller = secureDie): GameMo
         diceValue: null,
         lastDice: null,
         turnEnded: false,
+        consecutiveSixes: 0,
         lastEvent: null,
       };
     },
@@ -127,55 +142,72 @@ export function createLudoModule(diceRoller: LudoDiceRoller = secureDie): GameMo
     },
 
     applyAction(state: Readonly<LudoState>, playerId: string, action: LudoAction): LudoState {
-      if (!this.isActionLegal(state, playerId, action)) throw new Error("Illegal Ludo action.");
+      const current = state.consecutiveSixes === undefined
+        ? { ...state, consecutiveSixes: state.lastDice === 6 && !state.turnEnded ? 1 as const : 0 as const }
+        : state;
+      if (!this.isActionLegal(current, playerId, action)) throw new Error("Illegal Ludo action.");
 
       if (action.type === "roll") {
         const die = diceRoller();
         if (!Number.isSafeInteger(die) || die < 1 || die > 6) {
           throw new TypeError("Ludo dice roller must return an integer from 1 to 6.");
         }
-        const legalMoves = getLegalMovesForDie(state, playerId, die);
+        if (die === 6 && current.consecutiveSixes === LUDO_MAX_CONSECUTIVE_SIXES) {
+          return {
+            ...current,
+            phase: "awaiting-roll",
+            diceValue: null,
+            lastDice: die,
+            turnEnded: true,
+            consecutiveSixes: 0,
+            lastEvent: "three-sixes",
+          };
+        }
+        const consecutiveSixes = die === 6 ? (current.consecutiveSixes + 1) as 1 | 2 : 0;
+        const legalMoves = getLegalMovesForDie(current, playerId, die);
         if (legalMoves.length === 0) {
           return {
-            ...state,
+            ...current,
             phase: "awaiting-roll",
             diceValue: null,
             lastDice: die,
             turnEnded: die !== 6,
+            consecutiveSixes: die === 6 ? consecutiveSixes : 0,
             lastEvent: "no-move",
           };
         }
         return {
-          ...state,
+          ...current,
           phase: "moving",
           diceValue: die,
           lastDice: die,
           turnEnded: false,
+          consecutiveSixes,
           lastEvent: "roll",
         };
       }
 
-      const die = state.diceValue!;
-      const currentProgress = state.tokens[playerId]![action.tokenIndex]!;
+      const die = current.diceValue!;
+      const currentProgress = current.tokens[playerId]![action.tokenIndex]!;
       const nextProgress = getNextProgress(currentProgress, die);
       if (nextProgress === null) throw new Error("Ludo move exceeds the home position.");
 
       const tokens: Record<string, number[]> = {
-        [state.playerIds[0]]: [...state.tokens[state.playerIds[0]]!],
-        [state.playerIds[1]]: [...state.tokens[state.playerIds[1]]!],
+        [current.playerIds[0]]: [...current.tokens[current.playerIds[0]]!],
+        [current.playerIds[1]]: [...current.tokens[current.playerIds[1]]!],
       };
       tokens[playerId]![action.tokenIndex] = nextProgress;
 
       let captured = false;
       if (nextProgress <= LUDO_MAIN_TRACK_LAST_PROGRESS) {
-        const destinationIndex = absoluteTrackIndex(state, playerId, nextProgress);
+        const destinationIndex = absoluteTrackIndex(current, playerId, nextProgress);
         if (!isSafeTrackIndex(destinationIndex)) {
-          const opponentId = otherPlayerId(state.playerIds, playerId);
+          const opponentId = otherPlayerId(current.playerIds, playerId);
           const opponentTokens = tokens[opponentId]!;
           const opponentAtDestination = opponentTokens
             .map((progress, tokenIndex) => ({ progress, tokenIndex }))
             .filter(({ progress }) => progress >= 0 && progress <= LUDO_MAIN_TRACK_LAST_PROGRESS &&
-              absoluteTrackIndex(state, opponentId, progress) === destinationIndex);
+              absoluteTrackIndex(current, opponentId, progress) === destinationIndex);
           if (opponentAtDestination.length === 1) {
             opponentTokens[opponentAtDestination[0]!.tokenIndex] = -1;
             captured = true;
@@ -188,23 +220,24 @@ export function createLudoModule(diceRoller: LudoDiceRoller = secureDie): GameMo
       const bonusRoll = die === 6 || captured || reachedHome;
 
       return {
-        ...state,
+        ...current,
         tokens,
         phase: playerWon ? "finished" : "awaiting-roll",
         diceValue: null,
         lastDice: die,
         turnEnded: playerWon || !bonusRoll,
+        consecutiveSixes: playerWon || !bonusRoll ? 0 : current.consecutiveSixes,
         lastEvent: playerWon ? "win" : captured ? "capture" : reachedHome ? "home" : "move",
       };
     },
-
-    getResult(state: Readonly<LudoState>) {
+    getResult(state: Readonly<LudoState>): GameResult | null {
+      if (state.phase !== "finished") return null;
       const winnerId = state.playerIds.find((playerId) =>
-        state.tokens[playerId]?.every((progress) => progress === LUDO_FINISH_PROGRESS),
+        state.tokens[playerId]?.length === LUDO_TOKENS_PER_PLAYER &&
+        state.tokens[playerId]!.every((progress) => progress === LUDO_FINISH_PROGRESS),
       );
-      return winnerId ? { type: "win" as const, winnerId, reason: "all-tokens-home" } : null;
+      return winnerId ? { type: "win", winnerId, reason: "all-tokens-home" } : null;
     },
-
     getNextPlayerId(state: Readonly<LudoState>, currentPlayerId: string): string {
       return state.turnEnded ? otherPlayerId(state.playerIds, currentPlayerId) : currentPlayerId;
     },
@@ -217,6 +250,9 @@ export function createLudoModule(diceRoller: LudoDiceRoller = secureDie): GameMo
       const diceValue = value["diceValue"];
       const lastDice = value["lastDice"];
       const lastEvent = value["lastEvent"];
+      const turnEnded = value["turnEnded"];
+      const consecutiveSixes = value["consecutiveSixes"] ??
+        (value["lastDice"] === 6 && turnEnded === false ? 1 : 0);
 
       if (!Array.isArray(playerIds) || playerIds.length !== 2 ||
           typeof playerIds[0] !== "string" || !playerIds[0].trim() ||
@@ -235,17 +271,33 @@ export function createLudoModule(diceRoller: LudoDiceRoller = secureDie): GameMo
       if (!["awaiting-roll", "moving", "finished"].includes(String(phase))) return false;
       if (diceValue !== null && (!Number.isSafeInteger(diceValue) || (diceValue as number) < 1 || (diceValue as number) > 6)) return false;
       if (lastDice !== null && (!Number.isSafeInteger(lastDice) || (lastDice as number) < 1 || (lastDice as number) > 6)) return false;
-      if (typeof value["turnEnded"] !== "boolean") return false;
-      if (![null, "roll", "no-move", "move", "capture", "home", "win"].includes(lastEvent as string | null)) return false;
+      if (typeof turnEnded !== "boolean" || !Number.isSafeInteger(consecutiveSixes) ||
+          (consecutiveSixes as number) < 0 || (consecutiveSixes as number) > LUDO_MAX_CONSECUTIVE_SIXES) return false;
+      if (![null, "roll", "no-move", "move", "capture", "home", "win", "three-sixes"].includes(lastEvent as string | null)) return false;
 
       const winners = ids.filter((id) => (tokens[id] as number[]).every((progress) => progress === LUDO_FINISH_PROGRESS));
       if ((phase === "finished") !== (winners.length === 1)) return false;
       if (winners.length > 1) return false;
 
-      if (phase === "moving" && (diceValue === null || value["turnEnded"] === true || lastDice !== diceValue)) return false;
+      if (phase === "moving" && (diceValue === null || turnEnded === true || lastDice !== diceValue ||
+          lastEvent !== "roll" || (diceValue === 6 ? (consecutiveSixes as number) < 1 : consecutiveSixes !== 0))) return false;
       if (phase !== "moving" && diceValue !== null) return false;
-      if (phase === "finished" && (value["turnEnded"] !== true || lastEvent !== "win")) return false;
-      if (phase === "awaiting-roll" && lastEvent === "win") return false;
+      if (phase === "finished" && (turnEnded !== true || lastEvent !== "win" || consecutiveSixes !== 0 || lastDice === null)) return false;
+      if (phase === "awaiting-roll") {
+        if (lastEvent === "win") return false;
+        if (lastEvent === null && (lastDice !== null || turnEnded || consecutiveSixes !== 0)) return false;
+        if (lastEvent === "three-sixes" && (lastDice !== 6 || !turnEnded || consecutiveSixes !== 0)) return false;
+        if (lastEvent === "no-move" || lastEvent === "move") {
+          if (lastDice === null) return false;
+          if (lastDice === 6 ? (turnEnded || (consecutiveSixes as number) < 1) : (!turnEnded || consecutiveSixes !== 0)) return false;
+        }
+        if (lastEvent === "capture" || lastEvent === "home") {
+          if (lastDice === null || turnEnded) return false;
+          if (lastDice === 6 ? (consecutiveSixes as number) < 1 : consecutiveSixes !== 0) return false;
+        }
+        if (lastEvent === "roll") return false;
+      }
+      if (lastEvent === "three-sixes" && phase !== "awaiting-roll") return false;
 
       return true;
     },

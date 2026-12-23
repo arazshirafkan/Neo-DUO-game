@@ -95,8 +95,15 @@ Board games use a layered theme contract so visual customization does not affect
 - **Pieces:** per-player checker/token/piece appearance and colors.
 - **Environment:** the surrounding table, background and ambient treatment.
 
-Theme presets and supported custom colors are persisted through the shared board-game theme repository. Game engines receive no theme or DOM dependencies; themes are presentation-only. Backgammon is the first shipped consumer of this contract, and Ludo and Chess reuse it.
+Theme presets and supported custom colors are persisted through the shared board-game theme repository. Game engines receive no theme or DOM dependencies; themes are presentation-only. Backgammon is the first shipped consumer; Ludo now consumes the same contract with independent board, field, pieces and environment selectors, and Chess is designed to reuse it.
 
 ## Shipped board-game module: Backgammon
 
 Backgammon is registered in the game catalog and runs locally for two players. Its engine owns opening roll, legal movement, bar entry, hits, doubles, bearing off, end conditions, doubling-cube handoff and per-game single/gammon/backgammon scoring. React renders the board and controls but does not implement rules. The session layer persists validated snapshots through IndexedDB with LocalStorage fallback. See [Backgammon rules and UX](../games/backgammon.md).
+
+
+## Ludo module (Phase 7 implementation)
+
+Ludo is implemented on `feat/phase-7-ludo-clean` and is awaiting merge into `main`. Its pure rules engine validates two-player setup, legal path movement, blockade traversal, safe-square captures, six-to-enter, exact home-lane finish, bonus rolls and third-consecutive-six forfeiture. A shared canonical 52-cell geometry drives both engine-to-board mapping and the accessible SVG board.
+
+The React experience includes two-player setup, legal-token highlighting, current-player and dice feedback, undo/rematch, local session restore, Persian RTL and English copy. Board surface, playing field, pieces and environment themes are selected independently, with custom color overrides. Verification on feature branch CI run `51330108166` passed TypeScript, ESLint, 194 unit tests, production build and 38 Playwright desktop/mobile tests. The live Pages URL must be smoke-tested after the merge deployment.

@@ -27,6 +27,7 @@ function movingState(
     diceValue: die,
     lastDice: die,
     turnEnded: false,
+    consecutiveSixes: die === 6 ? 1 : 0,
     lastEvent: "roll",
   };
 }
@@ -42,6 +43,7 @@ describe("Ludo rules engine", () => {
     expect(state.playerIds).toEqual(["red", "yellow"]);
     expect(state.tokens).toEqual(tokens());
     expect(state.phase).toBe("awaiting-roll");
+    expect(state.consecutiveSixes).toBe(0);
     expect(engine.validateState?.(state)).toBe(true);
   });
 
@@ -84,6 +86,7 @@ describe("Ludo rules engine", () => {
     expect(moved.tokens["red"]).toEqual([0, -1, -1, -1]);
     expect(moved.phase).toBe("awaiting-roll");
     expect(moved.turnEnded).toBe(false);
+    expect(moved.consecutiveSixes).toBe(1);
     expect(engine.getNextPlayerId?.(moved, "red", players)).toBe("red");
   });
 
@@ -98,7 +101,42 @@ describe("Ludo rules engine", () => {
     expect(rolled.phase).toBe("awaiting-roll");
     expect(rolled.turnEnded).toBe(false);
     expect(rolled.lastEvent).toBe("no-move");
+    expect(rolled.consecutiveSixes).toBe(1);
     expect(engine.getNextPlayerId?.(rolled, "red", players)).toBe("red");
+  });
+
+  it("forfeits the third consecutive six and passes the turn without moving a token", () => {
+    const engine = engineWithDie(6);
+    let state = engine.createInitialState(players);
+    state = engine.applyAction(state, "red", { type: "roll" });
+    state = engine.applyAction(state, "red", { type: "move", tokenIndex: 0 });
+    state = engine.applyAction(state, "red", { type: "roll" });
+    state = engine.applyAction(state, "red", { type: "move", tokenIndex: 0 });
+    expect(state.consecutiveSixes).toBe(2);
+    expect(state.tokens["red"]).toEqual([6, -1, -1, -1]);
+
+    const thirdSix = engine.applyAction(state, "red", { type: "roll" });
+    expect(thirdSix.lastEvent).toBe("three-sixes");
+    expect(thirdSix.turnEnded).toBe(true);
+    expect(thirdSix.consecutiveSixes).toBe(0);
+    expect(thirdSix.tokens["red"]).toEqual([6, -1, -1, -1]);
+    expect(engine.getNextPlayerId?.(thirdSix, "red", players)).toBe("yellow");
+  });
+
+  it("resets the consecutive-six counter after a non-six roll", () => {
+    const engine = engineWithDie(4);
+    const state: LudoState = {
+      ...engineWithDie(6).createInitialState(players),
+      phase: "awaiting-roll",
+      tokens: tokens([1, -1, -1, -1]),
+      lastDice: 6,
+      turnEnded: false,
+      consecutiveSixes: 2,
+      lastEvent: "move",
+    };
+    const rolled = engine.applyAction(state, "red", { type: "roll" });
+    expect(rolled.phase).toBe("moving");
+    expect(rolled.consecutiveSixes).toBe(0);
   });
 
   it("passes the turn when a non-six roll has no legal move", () => {
@@ -138,6 +176,20 @@ describe("Ludo rules engine", () => {
     expect(engine.getLegalActions(state, "red")).not.toContainEqual({ type: "move", tokenIndex: 0 });
   });
 
+  it("does not allow a token to pass through an opponent blockade", () => {
+    const engine = engineWithDie(4);
+    const state = movingState(tokens([7, -1, -1, -1], [35, 35, -1, -1]), 4);
+    expect(engine.getLegalActions(state, "red")).not.toContainEqual({ type: "move", tokenIndex: 0 });
+  });
+
+  it("allows a player to pass through and break their own blockade", () => {
+    const engine = engineWithDie(1);
+    const state = movingState(tokens([7, 7, -1, -1]), 1);
+    expect(engine.getLegalActions(state, "red")).toContainEqual({ type: "move", tokenIndex: 0 });
+    const moved = engine.applyAction(state, "red", { type: "move", tokenIndex: 0 });
+    expect(moved.tokens["red"]!.slice(0, 2)).toEqual([8, 7]);
+  });
+
   it("allows a player to stack their own tokens", () => {
     const engine = engineWithDie(2);
     const state = movingState(tokens([7, 9, -1, -1]), 2);
@@ -174,6 +226,24 @@ describe("Ludo rules engine", () => {
     expect(moved.turnEnded).toBe(true);
     expect(engine.getResult(moved)).toEqual({ type: "win", winnerId: "red", reason: "all-tokens-home" });
     expect(engine.getLegalActions(moved, "red")).toEqual([]);
+  });
+
+  it("migrates legacy saves that do not contain a consecutive-six counter", () => {
+    const engine = engineWithDie(6);
+    const initial = engine.createInitialState(players);
+    const legacy = {
+      ...initial,
+      phase: "awaiting-roll" as const,
+      tokens: tokens([1, -1, -1, -1]),
+      lastDice: 6,
+      turnEnded: false,
+      lastEvent: "move" as const,
+    } as Record<string, unknown>;
+    delete legacy["consecutiveSixes"];
+    expect(engine.validateState?.(legacy)).toBe(true);
+    const rolled = engine.applyAction(legacy as unknown as LudoState, "red", { type: "roll" });
+    expect(rolled.consecutiveSixes).toBe(2);
+    expect(rolled.lastEvent).toBe("roll");
   });
 
   it("rejects malformed saved states, extra player keys and invalid dice", () => {
