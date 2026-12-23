@@ -3,7 +3,7 @@ export const SOCIAL_GAME_IDS = [
   "truth-or-dare",
   "word-battle",
   "guess-the-picture",
-  "two-truths-and-a-lie",
+  "two-truths-one-lie",
   "would-you-rather",
   "how-well-do-you-know-me",
   "our-memories",

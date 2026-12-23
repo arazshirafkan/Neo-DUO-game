@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { selectNextCard, validateSocialContentPack, type SocialContentCard } from "./content";
+import { selectNextCard, SOCIAL_GAME_IDS, validateSocialContentPack, type SocialContentCard } from "./content";
+import { GAME_CATALOG } from "../../../catalog/game-catalog";
 
 const card = (id: string): SocialContentCard => ({
   id,
@@ -18,6 +19,10 @@ const card = (id: string): SocialContentCard => ({
 });
 
 describe("social content validation", () => {
+  it("keeps every Party and Couples game ID aligned with the product catalogue", () => {
+    const socialCatalogIds = GAME_CATALOG.filter((game) => game.pack === "party" || game.pack === "couples").map((game) => game.id).sort();
+    expect([...SOCIAL_GAME_IDS].sort()).toEqual(socialCatalogIds);
+  });
   it("accepts reviewed bilingual cards with valid choice references", () => {
     expect(validateSocialContentPack([card("a")], "would-you-rather")).toEqual({ valid: true, cards: [card("a")] });
   });
