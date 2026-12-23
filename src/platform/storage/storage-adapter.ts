@@ -17,7 +17,8 @@ export class StorageAdapterError extends Error {
 export class LocalStorageAdapter implements KeyValueStorage {
   private readonly storage: Storage;
 
-  constructor(storage?: Storage) {
+  constructor(storage?: Storage, private readonly namespace = "araz-duo:") {
+    if (!namespace.trim()) throw new TypeError("Storage namespace must not be empty.");
     let resolvedStorage = storage;
     if (!resolvedStorage) {
       try {
@@ -58,9 +59,14 @@ export class LocalStorageAdapter implements KeyValueStorage {
 
   async clear(): Promise<void> {
     try {
-      this.storage.clear();
+      const ownedKeys: string[] = [];
+      for (let index = 0; index < this.storage.length; index += 1) {
+        const key = this.storage.key(index);
+        if (key?.startsWith(this.namespace)) ownedKeys.push(key);
+      }
+      for (const key of ownedKeys) this.storage.removeItem(key);
     } catch (cause) {
-      throw new StorageAdapterError("clear", "Could not clear local storage.", { cause });
+      throw new StorageAdapterError("clear", `Could not clear local storage namespace "${this.namespace}".`, { cause });
     }
   }
 }
