@@ -28,8 +28,8 @@ async function restoreFromRepository<State, Action>(
   try {
     session.restore(saved.value.snapshot);
     return "restored";
-  } catch {
-    // A corrupt or obsolete engine snapshot must not be retried forever.
+  } catch (error) {
+    console.warn("[ARAZ DUO] Saved session could not be restored; removing invalid snapshot.", error);
     await repository.remove(gameId).catch(() => undefined);
     return "invalid";
   }
@@ -84,7 +84,8 @@ export function usePersistentGameSession<State, Action>(
           selectedRepository = indexedRepository;
           fallbackRequired = result === "missing" || result === "invalid";
           unrecoveredCorruption = result === "invalid";
-        } catch {
+        } catch (error) {
+          console.warn("[ARAZ DUO] IndexedDB session restore failed; trying LocalStorage fallback.", error);
           indexedDbUsable = false;
           fallbackRequired = true;
         }
@@ -113,7 +114,8 @@ export function usePersistentGameSession<State, Action>(
             selectedRepository = indexedDbUsable ? indexedRepository : localRepository;
             if (fallbackResult === "invalid") unrecoveredCorruption = true;
           }
-        } catch {
+        } catch (error) {
+          console.warn("[ARAZ DUO] LocalStorage session fallback failed.", error);
           selectedRepository = indexedDbUsable ? indexedRepository : null;
           unrecoveredCorruption = true;
         }
@@ -125,7 +127,8 @@ export function usePersistentGameSession<State, Action>(
       if (!active) return;
 
       if (selectedRepository) {
-        handle = selectedRepository.attach(session, () => {
+        handle = selectedRepository.attach(session, (error) => {
+          console.warn("[ARAZ DUO] Could not persist game session.", error);
           if (active) setPersistenceError(true);
         });
       } else {
@@ -135,7 +138,8 @@ export function usePersistentGameSession<State, Action>(
       setReadySession(session);
     };
 
-    void restoreAndAttach().catch(() => {
+    void restoreAndAttach().catch((error) => {
+      console.warn("[ARAZ DUO] Session initialization failed.", error);
       if (!active) return;
       setPersistenceError(true);
       setReadySession(session);
