@@ -6,11 +6,11 @@ import { gameLibraryCopy } from "../platform/localization/game-library-copy";
 import { getGame, getPack } from "../catalog/game-catalog";
 import { Button, IconButton } from "../shared/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
-import { ReactionDuelPage } from "../features/reflex/reaction-duel/reaction-duel-page";
-import { SpeedClickPage } from "../features/reflex/speed-click/speed-click-page";
-import { ColorRushPage } from "../features/reflex/color-rush/color-rush-page";
-import { MemoryFlashPage } from "../features/reflex/memory-flash/memory-flash-page";
-import { TimedChallengePage } from "../features/reflex/shared/timed-challenge-page";
+import { ReactionDuelPage } from "../games/reflex/reaction-duel/reaction-duel-page";
+import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
+import { ColorRushPage } from "../games/reflex/color-rush/color-rush-page";
+import { MemoryFlashPage } from "../games/reflex/memory-flash/memory-flash-page";
+import { TimedChallengePage } from "../games/reflex/shared/timed-challenge-page";
 
 type Route =
   | { readonly name: "home" }
