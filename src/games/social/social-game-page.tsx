@@ -57,7 +57,7 @@ export function SocialGamePage({ gameId }: Props) {
         <span className="eyebrow">{session.currentCard.intensity === "deep" ? (fa ? "عمیق" : "DEEP") : session.currentCard.intensity === "medium" ? (fa ? "متوسط" : "MEDIUM") : (fa ? "سبک" : "LIGHT")}</span>
         <h2>{session.currentCard.prompt[settings.locale]}</h2>
         {session.currentCard.choices?.length ? <div className="social-game-actions">{session.currentCard.choices.map(option=><button key={option.id} className={answer===option.id?"button button-primary":"button button-secondary"} type="button" onClick={()=>setAnswer(option.id)}>{option.label[settings.locale]}</button>)}</div> : null}
-        <label className="social-answer-label"><span>{activeName}</span><input autoComplete="off" maxLength={500} value={answer} onChange={e=>setAnswer(e.target.value)} placeholder={copy.placeholder} onKeyDown={e=>{if(e.key==="Enter")submit(answer)}}/></label>
+        <label className="social-answer-label"><span>{activeName}</span><input autoComplete="off" maxLength={500} value={session.currentCard.choices?.find(c=>c.id===answer)?.label[settings.locale] ?? answer} onChange={e=>setAnswer(e.target.value)} placeholder={copy.placeholder} onKeyDown={e=>{if(e.key==="Enter")submit(answer)}}/></label>
         <div className="social-game-actions">
           <button className="button button-primary" type="button" disabled={!answer.trim()} onClick={()=>submit(session.currentCard?.choices?.find(c=>c.id===answer)?.label[settings.locale] ?? answer)}>{copy.submit}</button>
           <button className="button button-secondary" type="button" onClick={()=>{dispatch({type:"skip",cards});setAnswer("");setHandoff(false)}}><SkipForward size={16}/>{copy.skip}</button>
