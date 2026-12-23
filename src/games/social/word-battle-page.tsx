@@ -99,7 +99,7 @@ export function WordBattlePage() {
       return;
     }
     setActive(other);
-    setRemaining(15);
+    setRemaining(turnDuration);
   };
   const nextRound = () => {
     setRound((value) => value + 1);
@@ -114,7 +114,7 @@ export function WordBattlePage() {
     setReason(null);
     setUsed([]);
     setEntry("");
-    setRemaining(15);
+    setRemaining(turnDuration);
   };
   const continueRound = () => {
     if (!winner) return;
