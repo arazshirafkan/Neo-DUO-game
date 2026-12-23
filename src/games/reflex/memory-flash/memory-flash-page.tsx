@@ -137,7 +137,7 @@ function MemoryFlashSession({
           </Card>)}
         </div>
         <Card className="reaction-arena memory-flash-arena">
-          {snapshot.status === "ready" ? <div className="reaction-ready"><span className="reaction-icon"><Brain size={25} /></span><h2>{t("readyToReact")}</h2><p>{t("memoryFlashRules")}</p><Button size="lg" onClick={startGame}>{t("startGame")}</Button></div> : null}
+          {snapshot.status === "ready" ? <div className="reaction-ready"><span className="reaction-icon"><Brain size={25} /></span><h2>{t("readyToReact")}</h2><p>{t("memoryFlashRules")}</p><Button size="lg" disabled={persistenceStatus === "loading"} onClick={startGame}>{t("startGame")}</Button></div> : null}
           {isPlaying ? <div className="reaction-active">
             <div className="current-turn">{t("currentPlayer")}: <strong>{activePlayer?.name}</strong></div>
             {mode === "idle" || mode === "result" ? <div className="speed-round-ready"><span className="reaction-icon"><Zap size={25} /></span><h2>{mode === "result" ? (correct ? t("sequenceCorrect") : t("sequenceWrong")) : t("waitingRound")}</h2><p>{t("sequenceLength")}: {state?.sequence.length ?? 3}</p><Button size="lg" onClick={startRound}>{t("startRound")}</Button></div> : null}
