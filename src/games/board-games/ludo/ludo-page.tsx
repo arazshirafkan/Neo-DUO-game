@@ -200,7 +200,7 @@ export function LudoPage() {
           <aside className="ludo-side-panel">
             <Card className="ludo-turn-card">
               <span>{copy.currentTurn}</span>
-              <strong>{currentPlayer?.name ?? copy.waiting}</strong>
+              <strong aria-live="polite">{currentPlayer?.name ?? copy.waiting}</strong>
               <div className="ludo-die-face" aria-label={`${copy.dice}: ${state.lastDice ?? "—"}`}>
                 {state.lastDice ?? "—"}
               </div>
