@@ -69,6 +69,13 @@ test("supports undo, theme persistence and Persian RTL without mirroring the boa
   await expect(board.getByRole("gridcell", { name: /e7, Black pawn/ })).toBeVisible();
   await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
 
+  await board.getByRole("gridcell", { name: /a8, Black rook/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(board.getByRole("gridcell", { name: /b8, Black knight/ })).toBeFocused();
+  await page.getByRole("button", { name: /flip board/i }).click();
+  await expect(board.locator("button").first()).toHaveAttribute("aria-label", /h1, White rook/);
+  await page.getByRole("button", { name: /flip board/i }).click();
+
   await page.getByLabel("Board surface").selectOption({ index: 1 });
   await page.getByLabel("Pieces").selectOption({ index: 1 });
   await page.getByRole("button", { name: /فارسی/i }).click();
@@ -79,4 +86,25 @@ test("supports undo, theme persistence and Persian RTL without mirroring the boa
   await expect(page.getByRole("heading", { level: 1, name: "شطرنج" })).toBeVisible();
   await expect(page.getByLabel("سطح تخته")).toHaveValue("royal-gold");
   await expect(page.getByLabel("مهره‌ها")).toHaveValue("jade-coral");
+});
+
+
+test("imports a validated PGN after confirming replacement of the current game", async ({ page }) => {
+  const board = await openChess(page);
+  await playMove(board, /e2, White pawn/, /e4, Empty square/);
+  await playMove(board, /e7, Black pawn/, /e5, Empty square/);
+
+  await page.locator(".chess-notation > summary").click();
+  await page.getByLabel("Load PGN").fill("1. d4 d5 2. c4 e6");
+  await page.getByRole("button", { name: "Load PGN" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Importing a PGN replaces the current game.");
+  await dialog.getByRole("button", { name: "Load PGN" }).click();
+
+  await expect(board.getByRole("gridcell", { name: /d4, White pawn/ })).toBeVisible();
+  await expect(board.getByRole("gridcell", { name: /d5, Black pawn/ })).toBeVisible();
+  await expect(board.getByRole("gridcell", { name: /c4, White pawn/ })).toBeVisible();
+  await expect(board.getByRole("gridcell", { name: /e6, Black pawn/ })).toBeVisible();
+  await expect(page.locator(".chess-history-list")).toContainText("d4");
+  await expect(page.locator(".chess-history-list")).toContainText("e6");
 });
