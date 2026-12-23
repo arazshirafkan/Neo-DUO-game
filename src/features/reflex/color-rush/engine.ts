@@ -1,39 +1,83 @@
 import type { GameEngine, GameModule, Player } from "../../../platform/games/game-types";
 
+export const COLOR_IDS = ["red", "blue", "green", "yellow", "purple", "orange"] as const;
+export type ColorId = (typeof COLOR_IDS)[number];
+
+export interface ColorRushChallenge {
+  readonly target: ColorId;
+  readonly options: readonly ColorId[];
+}
+
 export interface ColorRushState {
-  readonly maxRounds: number;
+  readonly maxRounds: 5;
+  readonly challengeIndex: number;
+  readonly challenge: ColorRushChallenge;
   readonly rounds: Readonly<Record<string, number>>;
   readonly scores: Readonly<Record<string, number>>;
   readonly correctAnswers: Readonly<Record<string, number>>;
   readonly bestTimes: Readonly<Record<string, number | null>>;
   readonly totalTimes: Readonly<Record<string, number>>;
 }
+
 export interface ColorRushAction {
   readonly type: "answer";
-  readonly correct: boolean;
+  readonly colorId: ColorId | null;
   readonly responseMs: number;
 }
 
+export type RandomSource = () => number;
+
+function randomIndex(length: number, random: RandomSource): number {
+  const value = random();
+  if (!Number.isFinite(value) || value < 0 || value >= 1) {
+    throw new RangeError("Random source must return a finite number in [0, 1).");
+  }
+  return Math.floor(value * length);
+}
+
+function shuffle<Value>(values: readonly Value[], random: RandomSource): Value[] {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const swapIndex = randomIndex(index + 1, random);
+    [result[index], result[swapIndex]] = [result[swapIndex]!, result[index]!];
+  }
+  return result;
+}
+
+export function createColorRushChallenge(random: RandomSource = Math.random): ColorRushChallenge {
+  const target = COLOR_IDS[randomIndex(COLOR_IDS.length, random)]!;
+  const distractors = shuffle(COLOR_IDS.filter((color) => color !== target), random).slice(0, 3);
+  return { target, options: shuffle([target, ...distractors], random) };
+}
+
 export function scoreColorAnswer(correct: boolean, responseMs: number): number {
-  if (!correct || !Number.isSafeInteger(responseMs) || responseMs <= 0 || responseMs > 5000) return 0;
+  if (!correct || !Number.isSafeInteger(responseMs) || responseMs <= 0 || responseMs > 5_000) return 0;
   if (responseMs <= 500) return 5;
-  if (responseMs <= 1000) return 4;
-  if (responseMs <= 1500) return 3;
-  if (responseMs <= 2500) return 2;
+  if (responseMs <= 1_000) return 4;
+  if (responseMs <= 1_500) return 3;
+  if (responseMs <= 2_500) return 2;
   return 1;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function validateState(value: unknown): value is ColorRushState {
-  if (!isRecord(value) || value["maxRounds"] !== 5) return false;
-  const maps = ["rounds", "scores", "correctAnswers", "bestTimes", "totalTimes"].map((key) => value[key]);
+
+function isColorRushChallenge(value: unknown): value is ColorRushChallenge {
+  if (!isRecord(value) || !COLOR_IDS.includes(value.target as ColorId) ||
+      !Array.isArray(value.options) || value.options.length !== 4) return false;
+  return value.options.every((id): id is ColorId => typeof id === "string" && COLOR_IDS.includes(id as ColorId)) &&
+    new Set(value.options).size === 4 && value.options.includes(value.target);
+}
+
+function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
+  const maps = [state.rounds, state.scores, state.correctAnswers, state.bestTimes, state.totalTimes];
   if (!maps.every(isRecord)) return false;
   const [rounds, scores, correct, best, total] = maps as Record<string, unknown>[];
   const ids = Object.keys(rounds!);
   if (ids.length !== 2 || maps.some((map) => Object.keys(map as object).length !== 2)) return false;
-  return ids.every((id) => {
+  if (!ids.every((id) => maps.every((map) => Object.hasOwn(map as object, id)))) return false;
+  if (!ids.every((id) => {
     const round = rounds![id];
     const score = scores![id];
     const correctCount = correct![id];
@@ -41,12 +85,13 @@ function validateState(value: unknown): value is ColorRushState {
     const totalTime = total![id];
     return Number.isSafeInteger(round) && (round as number) >= 0 && (round as number) <= 5 &&
       Number.isSafeInteger(score) && (score as number) >= 0 && (score as number) <= 25 &&
-      Number.isSafeInteger(correctCount) && (correctCount as number) >= 0 && (correctCount as number) <= 5 &&
-      (bestTime === null || (Number.isSafeInteger(bestTime) && (bestTime as number) > 0 && (bestTime as number) <= 5000)) &&
-      Number.isSafeInteger(totalTime) && (totalTime as number) >= 0 && (totalTime as number) <= (round as number) * 5000 &&
-      (correctCount as number) <= (round as number) && (score as number) <= (correctCount as number) * 5 &&
-      (bestTime === null ? (correctCount as number) === 0 : (correctCount as number) > 0 && (bestTime as number) <= (totalTime as number));
-  });
+      Number.isSafeInteger(correctCount) && (correctCount as number) >= 0 && (correctCount as number) <= (round as number) &&
+      (bestTime === null || (Number.isSafeInteger(bestTime) && (bestTime as number) > 0 && (bestTime as number) <= 5_000)) &&
+      Number.isSafeInteger(totalTime) && (totalTime as number) >= 0 && (totalTime as number) <= (round as number) * 5_000 &&
+      (score as number) <= (correctCount as number) * 5 &&
+      (bestTime === null ? (correctCount as number) === 0 : (correctCount as number) > 0);
+  })) return false;
+  return Math.max(...ids.map((id) => rounds![id] as number)) - Math.min(...ids.map((id) => rounds![id] as number)) <= 1;
 }
 
 export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
@@ -54,6 +99,8 @@ export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
     if (players.length !== 2) throw new RangeError("Color Rush requires exactly two players.");
     return {
       maxRounds: 5,
+      challengeIndex: 0,
+      challenge: createColorRushChallenge(),
       rounds: Object.fromEntries(players.map((player) => [player.id, 0])),
       scores: Object.fromEntries(players.map((player) => [player.id, 0])),
       correctAnswers: Object.fromEntries(players.map((player) => [player.id, 0])),
@@ -63,40 +110,60 @@ export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
   },
   getLegalActions(state, playerId) {
     if (!(playerId in state.rounds) || state.rounds[playerId]! >= state.maxRounds) return [];
-    return [{ type: "answer", correct: false, responseMs: 1 }];
+    return [
+      ...state.challenge.options.map((colorId) => ({ type: "answer" as const, colorId, responseMs: 1 })),
+      { type: "answer", colorId: null, responseMs: 5_000 },
+    ];
   },
   isActionLegal(state, playerId, action) {
     return action.type === "answer" &&
-      typeof action.correct === "boolean" &&
       playerId in state.rounds &&
       state.rounds[playerId]! < state.maxRounds &&
-      Number.isSafeInteger(action.responseMs) &&
-      action.responseMs > 0 &&
-      action.responseMs <= 5000;
+      (action.colorId === null || state.challenge.options.includes(action.colorId)) &&
+      Number.isSafeInteger(action.responseMs) && action.responseMs >= 1 && action.responseMs <= 5_000;
   },
   applyAction(state, playerId, action) {
-    if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal Color Rush action.");
-    const points = scoreColorAnswer(action.correct, action.responseMs);
-    const previousBest = state.bestTimes[playerId]!;
+    const correct = action.colorId !== null && action.colorId === state.challenge.target;
+    const points = scoreColorAnswer(correct, action.responseMs);
+    const rounds = { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 };
+    const scores = { ...state.scores, [playerId]: state.scores[playerId]! + points };
+    const correctAnswers = { ...state.correctAnswers, [playerId]: state.correctAnswers[playerId]! + (correct ? 1 : 0) };
+    const bestTimes = {
+      ...state.bestTimes,
+      [playerId]: correct
+        ? Math.min(state.bestTimes[playerId] ?? action.responseMs, action.responseMs)
+        : state.bestTimes[playerId],
+    };
+    const totalTimes = { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs };
+    const pairedRoundComplete = Object.keys(rounds).every((id) => rounds[id]! > state.challengeIndex);
+    const challengeIndex = pairedRoundComplete ? state.challengeIndex + 1 : state.challengeIndex;
     return {
       ...state,
-      rounds: { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 },
-      scores: { ...state.scores, [playerId]: state.scores[playerId]! + points },
-      correctAnswers: { ...state.correctAnswers, [playerId]: state.correctAnswers[playerId]! + (action.correct ? 1 : 0) },
-      bestTimes: { ...state.bestTimes, [playerId]: action.correct ? (previousBest === null ? action.responseMs : Math.min(previousBest, action.responseMs)) : previousBest },
-      totalTimes: { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs },
+      challengeIndex,
+      challenge: pairedRoundComplete && challengeIndex < state.maxRounds ? createColorRushChallenge() : state.challenge,
+      rounds,
+      scores,
+      correctAnswers,
+      bestTimes,
+      totalTimes,
     };
   },
   getResult(state) {
-    const playerIds = Object.keys(state.rounds);
-    if (!playerIds.every((id) => state.rounds[id]! >= state.maxRounds)) return null;
-    const [first, second] = playerIds as [string, string];
+    const ids = Object.keys(state.rounds);
+    if (ids.length !== 2 || !ids.every((id) => state.rounds[id] === state.maxRounds)) return null;
+    const [first, second] = ids as [string, string];
     const firstScore = state.scores[first]!;
     const secondScore = state.scores[second]!;
     if (firstScore === secondScore) return { type: "draw", reason: "equal-color-rush-score" };
     return { type: "win", winnerId: firstScore > secondScore ? first : second, reason: "highest-color-rush-score" };
   },
-  validateState,
+  validateState(value) {
+    if (!isRecord(value) || value.maxRounds !== 5 || !Number.isSafeInteger(value.challengeIndex) ||
+        (value.challengeIndex as number) < 0 || (value.challengeIndex as number) > 5 ||
+        !isColorRushChallenge(value.challenge) || !hasTwoPlayerMaps(value)) return false;
+    const rounds = value.rounds as Record<string, number>;
+    return value.challengeIndex === Math.min(...Object.values(rounds));
+  },
 };
 
 export const colorRushModule: GameModule<ColorRushState, ColorRushAction> = {
