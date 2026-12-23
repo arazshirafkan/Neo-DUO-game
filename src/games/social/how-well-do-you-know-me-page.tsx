@@ -54,7 +54,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     const isSecond = session.answers[session.activePlayer === "player-1" ? "player-2" : "player-1"] !== undefined;
     const firstValue = session.answers[author];
     dispatch({ type: "submit", player: session.activePlayer, answer });
-    if (isSecond && firstValue !== undefined && normalizeSocialAnswer(firstValue) === normalize(answer)) {
+    if (isSecond && firstValue !== undefined && normalizeSocialAnswer(firstValue) === normalizeSocialAnswer(answer)) {
       setScores((value) => ({ ...value, [guesser]: value[guesser] + 1 }));
     }
     setAnswer("");
@@ -66,7 +66,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     setHandoff(false);
     setScores({ "player-1": 0, "player-2": 0 });
   };
-  const isMatch = session.phase === "revealed" && normalize(session.answers[author] ?? "") === normalize(session.answers[guesser] ?? "");
+  const isMatch = session.phase === "revealed" && normalizeSocialAnswer(session.answers[author] ?? "") === normalizeSocialAnswer(session.answers[guesser] ?? "");
 
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
