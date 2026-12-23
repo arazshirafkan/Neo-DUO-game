@@ -56,4 +56,20 @@ describe("VersionedJsonStore", () => {
     storage.values.set("wrong", JSON.stringify({ schemaVersion: 1, data: { name: 7 } }));
     await expect(store.read("wrong", 1, isProfile)).resolves.toEqual({ status: "invalid", reason: "invalid-data" });
   });
+
+  it("reports migration exceptions without overwriting the original data", async () => {
+    const storage = new MemoryStorage();
+    const store = new VersionedJsonStore(storage);
+    const original = JSON.stringify({ schemaVersion: 1, data: { name: "Player" } });
+    storage.values.set("profile", original);
+    await expect(store.read("profile", 2, isProfile, {
+      1: () => { throw new Error("broken migration"); },
+    })).resolves.toEqual({ status: "invalid", reason: "migration-failed" });
+    expect(storage.values.get("profile")).toBe(original);
+  });
+
+  it("rejects values that cannot be represented as JSON", async () => {
+    const store = new VersionedJsonStore(new MemoryStorage());
+    await expect(store.write("bigint", 1, 1n)).rejects.toThrow(TypeError);
+  });
 });
