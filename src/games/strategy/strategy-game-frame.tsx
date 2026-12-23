@@ -1,41 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ArrowLeft, Crown, RotateCcw } from "lucide-react";
-import type { GameModule, Player } from "../../platform/games/game-types";
-import { GameSession, type GameSessionSnapshot } from "../../platform/session/game-session";
+import type { Player } from "../../platform/games/game-types";
+import type { GameSessionSnapshot } from "../../platform/session/game-session";
 import { Button, Card } from "../../shared/ui";
-import { useAppSettings } from "../../app/providers/use-app-settings";
 import type { StrategyCopy } from "./strategy-copy";
-
-export function useStrategySetup() {
-  const { settings } = useAppSettings();
-  const copy = strategyCopy[settings.locale];
-  const [names, setNames] = useState<[string, string]>(() => [copy.playerOne, copy.playerTwo]);
-  const players = useMemo<readonly Player[]>(() => [
-    { id: "player-one", name: names[0].trim() || copy.playerOne },
-    { id: "player-two", name: names[1].trim() || copy.playerTwo },
-  ], [names, copy.playerOne, copy.playerTwo]);
-  const updateName = (index: 0 | 1, value: string) => {
-    setNames((current) => {
-      const next: [string, string] = [...current];
-      next[index] = value;
-      return next;
-    });
-  };
-  return { settings, copy, names, updateName, players };
-}
-
-export function useStrategySession<State, Action>(
-  module: GameModule<State, Action>,
-  players: readonly Player[],
-) {
-  const session = useMemo(() => new GameSession(module, players), [module, players]);
-  const [snapshot, setSnapshot] = useState<GameSessionSnapshot<State>>(() => session.snapshot());
-  useEffect(() => {
-    setSnapshot(session.snapshot());
-    return session.subscribe(() => setSnapshot(session.snapshot()));
-  }, [session]);
-  return { session, snapshot };
-}
 
 interface StrategyGameFrameProps<State> {
   readonly gameId: string;
