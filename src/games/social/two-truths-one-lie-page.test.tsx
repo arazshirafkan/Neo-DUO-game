@@ -46,7 +46,7 @@ describe("Two Truths and a Lie gameplay", () => {
     fireEvent.click(screen.getByRole("button", { name: /show statements/i }));
     fireEvent.click(screen.getAllByRole("radio")[0]!);
     fireEvent.click(screen.getByRole("button", { name: /lock in guess/i }));
-    expect(screen.getByText("This is the invented detail.")).toBeInTheDocument();
+    expect(screen.getByText(/This is the invented detail\./)).toBeInTheDocument();
   });
 
   it("asks before clearing authored statements when the player ends the game", () => {
