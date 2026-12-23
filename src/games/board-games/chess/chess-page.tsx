@@ -60,6 +60,7 @@ export function ChessPage() {
   const [copyMessage, setCopyMessage] = useState("");
   const [pgnInput, setPgnInput] = useState("");
   const [importError, setImportError] = useState("");
+  const [pendingPgn, setPendingPgn] = useState<string | null>(null);
 
   const previewState = useMemo(() => chessEngine.createInitialState(players), [players]);
   const state = snapshot.state as ChessState | null;
@@ -121,6 +122,7 @@ export function ChessPage() {
     setSelectedSquare(null);
     setPromotionRequest(null);
     setConfirmNewGame(false);
+    setPendingPgn(null);
   };
   const handleNewGame = () => {
     if (snapshot.status === "playing" || snapshot.status === "paused") setConfirmNewGame(true);
@@ -160,9 +162,9 @@ export function ChessPage() {
     if (action) runAction(action);
   };
 
-  const loadPgn = () => {
+  const applyPgnImport = (pgn: string) => {
     try {
-      const imported = createChessStateFromPgn(pgnInput, players);
+      const imported = createChessStateFromPgn(pgn, players);
       if (imported.initialFen !== CHESS_INITIAL_FEN) {
         setImportError(copy.pgnStandardOnly);
         return;
@@ -182,10 +184,37 @@ export function ChessPage() {
       setPromotionRequest(null);
       setPgnInput("");
       setImportError("");
+      setPendingPgn(null);
+      setConfirmNewGame(false);
       setCopyMessage(copy.pgnLoaded);
     } catch {
       setImportError(copy.invalidPgn);
     }
+  };
+
+  const loadPgn = () => {
+    if (!pgnInput.trim()) return;
+    try {
+      const imported = createChessStateFromPgn(pgnInput, players);
+      if (imported.initialFen !== CHESS_INITIAL_FEN) {
+        setImportError(copy.pgnStandardOnly);
+        return;
+      }
+      setImportError("");
+      if (snapshot.status === "playing" && (state?.moveHistory.length ?? 0) > 0) {
+        setPendingPgn(pgnInput);
+        setConfirmNewGame(true);
+        return;
+      }
+      applyPgnImport(pgnInput);
+    } catch {
+      setImportError(copy.invalidPgn);
+    }
+  };
+
+  const confirmReplacement = () => {
+    if (pendingPgn) applyPgnImport(pendingPgn);
+    else resetAndStart();
   };
 
   const copyText = async (value: string) => {
@@ -333,6 +362,7 @@ export function ChessPage() {
                 <textarea value={pgnInput} onChange={(event) => setPgnInput(event.currentTarget.value)} rows={4} placeholder={copy.pgnInputPlaceholder} aria-label={copy.importPgn} />
               </label>
               <p className="chess-import-hint">{copy.pgnStandardOnly}</p>
+              <p className="chess-import-hint">{copy.importReplaces}</p>
               <Button variant="secondary" size="sm" onClick={loadPgn} disabled={!pgnInput.trim()}>{copy.importPgn}</Button>
               {importError && <small className="chess-import-error" role="alert">{importError}</small>}
               {copyMessage && <small className="chess-copy-message" role="status">{copyMessage}</small>}
@@ -406,11 +436,11 @@ export function ChessPage() {
       {confirmNewGame && (
         <div className="chess-dialog-backdrop">
           <section className="chess-dialog" role="dialog" aria-modal="true" aria-labelledby="chess-new-game-title">
-            <h2 id="chess-new-game-title">{copy.newGame}</h2>
-            <p>{settings.locale === "fa" ? "بازی فعلی کنار گذاشته می‌شود." : "The current game will be replaced."}</p>
+            <h2 id="chess-new-game-title">{pendingPgn ? copy.importPgn : copy.newGame}</h2>
+            <p>{pendingPgn ? copy.importReplaces : settings.locale === "fa" ? "بازی فعلی کنار گذاشته می‌شود." : "The current game will be replaced."}</p>
             <div className="chess-dialog-actions">
-              <Button variant="ghost" onClick={() => setConfirmNewGame(false)}>{settings.locale === "fa" ? "انصراف" : "Cancel"}</Button>
-              <Button onClick={resetAndStart}>{copy.newGame}</Button>
+              <Button variant="ghost" onClick={() => { setConfirmNewGame(false); setPendingPgn(null); }}>{settings.locale === "fa" ? "انصراف" : "Cancel"}</Button>
+              <Button onClick={confirmReplacement}>{pendingPgn ? copy.importPgn : copy.newGame}</Button>
             </div>
           </section>
         </div>
