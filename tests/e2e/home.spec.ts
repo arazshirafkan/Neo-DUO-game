@@ -79,3 +79,22 @@ test("Pattern Race generates a sequence and answer choices", async ({ page }) =>
   await expect(choices.getByRole("button")).toHaveCount(4);
   await choices.getByRole("button").first().click();
 });
+
+test("IndexedDB adapter persists data and clears only its own key prefix", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const { IndexedDBStorageAdapter } = await import("/src/platform/storage/storage-adapter.ts");
+    const adapter = new IndexedDBStorageAdapter({
+      databaseName: `araz-duo-e2e-${crypto.randomUUID()}`,
+    });
+    await adapter.setItem("araz-duo:session:chess", "saved-state");
+    await adapter.setItem("another-app:settings", "keep-this");
+    const saved = await adapter.getItem("araz-duo:session:chess");
+    await adapter.clear("araz-duo:");
+    const removed = await adapter.getItem("araz-duo:session:chess");
+    const preserved = await adapter.getItem("another-app:settings");
+    adapter.close();
+    return { saved, removed, preserved };
+  });
+  expect(result).toEqual({ saved: "saved-state", removed: null, preserved: "keep-this" });
+});
