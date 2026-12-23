@@ -36,10 +36,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
-  const rounds = state.rounds;
-  const scores = state.scores;
-  const bestLevel = state.bestLevel;
-  if (!isRecord(rounds) || !isRecord(scores) || !isRecord(bestLevel)) return false;
+  const roundsValue = state["rounds"];
+  const scoresValue = state["scores"];
+  const bestLevelValue = state["bestLevel"];
+  if (!isRecord(roundsValue) || !isRecord(scoresValue) || !isRecord(bestLevelValue)) return false;
+  const rounds = roundsValue;
+  const scores = scoresValue;
+  const bestLevel = bestLevelValue;
   const ids = Object.keys(rounds);
   if (ids.length !== 2 || [scores, bestLevel].some((map) => Object.keys(map).length !== 2)) return false;
   return ids.every((id) => Object.hasOwn(scores, id) && Object.hasOwn(bestLevel, id) &&
@@ -108,13 +111,17 @@ export function createMemoryFlashEngine(random: RandomSource = Math.random): Gam
       if (firstScore === secondScore) return { type: "draw", reason: "equal-memory-score" };
       return { type: "win", winnerId: firstScore > secondScore ? first : second, reason: "highest-memory-score" };
     },
-    validateState(value) {
-      if (!isRecord(value) || value.maxRounds !== 3 || !Number.isSafeInteger(value.challengeIndex) ||
-          (value.challengeIndex as number) < 0 || (value.challengeIndex as number) > 3 ||
-          !Array.isArray(value.sequence) || !value.sequence.every((symbol) => MEMORY_SYMBOL_IDS.includes(symbol as MemorySymbolId)) ||
-          value.sequence.length !== 3 + (value.challengeIndex as number) || !hasTwoPlayerMaps(value)) return false;
-      const rounds = value.rounds as Record<string, number>;
-      return value.challengeIndex === Math.min(...Object.values(rounds));
+    validateState(value): value is MemoryFlashState {
+      if (!isRecord(value)) return false;
+      const challengeIndex = value["challengeIndex"];
+      const sequence = value["sequence"];
+      if (value["maxRounds"] !== 3 || !Number.isSafeInteger(challengeIndex) ||
+          (challengeIndex as number) < 0 || (challengeIndex as number) > 3 ||
+          !Array.isArray(sequence) ||
+          !sequence.every((symbol) => typeof symbol === "string" && MEMORY_SYMBOL_IDS.includes(symbol as MemorySymbolId)) ||
+          sequence.length !== 3 + (challengeIndex as number) || !hasTwoPlayerMaps(value)) return false;
+      const rounds = value["rounds"] as Record<string, number>;
+      return challengeIndex === Math.min(...Object.values(rounds));
     },
   };
 }
