@@ -27,7 +27,7 @@ export function HomePage() {
         <div className="hero-art" aria-hidden="true">
           <div className="hero-orbit hero-orbit-one" />
           <div className="hero-orbit hero-orbit-two" />
-          <div className="hero-player hero-player-one"><Sparkles size={26} /><small>PLAYER</small><strong>01</strong></div>
+          <div className="hero-player hero-player-one"><Sparkles size={26} /><small>{settings.locale === "fa" ? "بازیکن" : "PLAYER"}</small><strong>01</strong></div>
           <div className="hero-player hero-player-two"><SwordsIcon /><small>PLAYER</small><strong>02</strong></div>
           <span className="hero-versus">VS</span>
           <span className="hero-star hero-star-one">✦</span><span className="hero-star hero-star-two">✳</span>
@@ -92,7 +92,7 @@ export function LibraryPage() {
           <Search size={18} aria-hidden="true" />
           <span className="sr-only">{t.searchLabel}</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchPlaceholder} />
-          {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label="Clear search">×</button>}
+          {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label={t.clearSearch}>×</button>}
         </label>
         <label className="filter-field">
           <span className="sr-only">{t.allPacks}</span>
@@ -195,7 +195,7 @@ export function SettingsPage() {
         <section className="settings-card">
           <div className="settings-card-heading"><span className="settings-icon"><Settings2 size={20} /></span><div><h2>{t.appearance}</h2><p>{t.theme}</p></div></div>
           <div className="option-grid">
-            {themeOptions.map((option) => <button type="button" className={`option-card ${settings.theme === option.value ? "is-selected" : ""}`} onClick={() => updateSettings({ theme: option.value })} key={option.value}>
+            {themeOptions.map((option) => <button type="button" className={`option-card ${settings.theme === option.value ? "is-selected" : ""}`} aria-pressed={settings.theme === option.value} onClick={() => updateSettings({ theme: option.value })} key={option.value}>
               <span className="option-symbol">{option.value === "system" ? <Globe2 /> : option.value === "dark" ? <span>◐</span> : <span>☼</span>}</span><strong>{option.label}</strong>{settings.theme === option.value && <Check size={16} />}
             </button>)}
           </div>
@@ -215,7 +215,7 @@ export function SettingsPage() {
         <section className="settings-card">
           <div className="settings-card-heading"><span className="settings-icon"><Globe2 size={20} /></span><div><h2>{t.languageTitle}</h2><p>{t.languageDescription}</p></div></div>
           <div className="language-options">
-            {localeOptions.map((option) => <button type="button" className={`language-option ${settings.locale === option.value ? "is-selected" : ""}`} key={option.value} onClick={() => updateSettings({ locale: option.value })}>
+            {localeOptions.map((option) => <button type="button" className={`language-option ${settings.locale === option.value ? "is-selected" : ""}`} aria-pressed={settings.locale === option.value} key={option.value} onClick={() => updateSettings({ locale: option.value })}>
               <span className="language-flag">{option.value === "fa" ? "فا" : "EN"}</span><strong>{option.label}</strong>{settings.locale === option.value && <Check size={17} />}
             </button>)}
           </div>
