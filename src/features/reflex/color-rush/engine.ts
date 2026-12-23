@@ -64,25 +64,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isColorRushChallenge(value: unknown): value is ColorRushChallenge {
-  if (!isRecord(value) || !COLOR_IDS.includes(value.target as ColorId) ||
-      !Array.isArray(value.options) || value.options.length !== 4) return false;
-  return value.options.every((id): id is ColorId => typeof id === "string" && COLOR_IDS.includes(id as ColorId)) &&
-    new Set(value.options).size === 4 && value.options.includes(value.target);
+  if (!isRecord(value)) return false;
+  const target = value["target"];
+  const options = value["options"];
+  if (typeof target !== "string" || !COLOR_IDS.includes(target as ColorId) ||
+      !Array.isArray(options) || options.length !== 4) return false;
+  return options.every((id): id is ColorId => typeof id === "string" && COLOR_IDS.includes(id as ColorId)) &&
+    new Set(options).size === 4 && options.includes(target);
 }
 
 function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
-  const maps = [state.rounds, state.scores, state.correctAnswers, state.bestTimes, state.totalTimes];
-  if (!maps.every(isRecord)) return false;
-  const [rounds, scores, correct, best, total] = maps as Record<string, unknown>[];
-  const ids = Object.keys(rounds!);
-  if (ids.length !== 2 || maps.some((map) => Object.keys(map as object).length !== 2)) return false;
-  if (!ids.every((id) => maps.every((map) => Object.hasOwn(map as object, id)))) return false;
+  const roundsValue = state["rounds"];
+  const scoresValue = state["scores"];
+  const correctValue = state["correctAnswers"];
+  const bestValue = state["bestTimes"];
+  const totalValue = state["totalTimes"];
+  if (!isRecord(roundsValue) || !isRecord(scoresValue) || !isRecord(correctValue) ||
+      !isRecord(bestValue) || !isRecord(totalValue)) return false;
+  const rounds = roundsValue;
+  const scores = scoresValue;
+  const correct = correctValue;
+  const best = bestValue;
+  const total = totalValue;
+  const maps = [rounds, scores, correct, best, total];
+  const ids = Object.keys(rounds);
+  if (ids.length !== 2 || maps.some((map) => Object.keys(map).length !== 2)) return false;
+  if (!ids.every((id) => maps.every((map) => Object.hasOwn(map, id)))) return false;
   if (!ids.every((id) => {
-    const round = rounds![id];
-    const score = scores![id];
-    const correctCount = correct![id];
-    const bestTime = best![id];
-    const totalTime = total![id];
+    const round = rounds[id];
+    const score = scores[id];
+    const correctCount = correct[id];
+    const bestTime = best[id];
+    const totalTime = total[id];
     return Number.isSafeInteger(round) && (round as number) >= 0 && (round as number) <= 5 &&
       Number.isSafeInteger(score) && (score as number) >= 0 && (score as number) <= 25 &&
       Number.isSafeInteger(correctCount) && (correctCount as number) >= 0 && (correctCount as number) <= (round as number) &&
@@ -91,7 +104,17 @@ function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
       (score as number) <= (correctCount as number) * 5 &&
       (bestTime === null ? (correctCount as number) === 0 : (correctCount as number) > 0);
   })) return false;
-  return Math.max(...ids.map((id) => rounds![id] as number)) - Math.min(...ids.map((id) => rounds![id] as number)) <= 1;
+  return Math.max(...ids.map((id) => rounds[id] as number)) - Math.min(...ids.map((id) => rounds[id] as number)) <= 1;
+}
+
+function validateState(value: unknown): value is ColorRushState {
+  if (!isRecord(value)) return false;
+  const challengeIndex = value["challengeIndex"];
+  if (value["maxRounds"] !== 5 || !Number.isSafeInteger(challengeIndex) ||
+      (challengeIndex as number) < 0 || (challengeIndex as number) > 5 ||
+      !isColorRushChallenge(value["challenge"]) || !hasTwoPlayerMaps(value)) return false;
+  const rounds = value["rounds"] as Record<string, number>;
+  return challengeIndex === Math.min(...Object.values(rounds));
 }
 
 export function createColorRushEngine(
@@ -136,7 +159,7 @@ export function createColorRushEngine(
       ...state.bestTimes,
       [playerId]: correct
         ? Math.min(state.bestTimes[playerId] ?? action.responseMs, action.responseMs)
-        : state.bestTimes[playerId],
+        : state.bestTimes[playerId]!,
     };
     const totalTimes = { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs };
     const pairedRoundComplete = Object.keys(rounds).every((id) => rounds[id]! > state.challengeIndex);
