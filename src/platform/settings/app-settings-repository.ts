@@ -1,6 +1,7 @@
 import {
   DEFAULT_APP_SETTINGS,
   isAppSettings,
+  updateAppSettings,
   type AppSettings,
 } from "./app-settings";
 import { VersionedJsonStore } from "../storage/versioned-json-store";
