@@ -75,6 +75,10 @@ The app builds to `dist/` and can be deployed to any static hosting provider. Co
 
 No backend is required for the initial local two-player experience. Future online services must be added behind provider-independent adapters.
 
+## Phase 12 — Long-term platform
+
+The online hub preview is available at `#/online`. It demonstrates local-only account profiles, room lifecycle, a simulated cloud-save queue, sample tournaments and rankings, demo-credit theme unlocks, and local stats/achievements. This is a development simulator, not a live online service. Real identity, cross-device multiplayer, cloud sync, authoritative tournaments, payments and server-trusted progression remain gated on backend provisioning and security review. See [Phase 12 plan](./docs/plans/phase-12-long-term-platform.md) and [online architecture](./docs/architecture/online-platform.md).
+
 ## Project documentation
 - [Full phase plan](./فاز.md)
 - [Architecture overview](./docs/architecture/overview.md)

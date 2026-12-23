@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Grid2X2, Home, Settings, Globe2, Moon, Sun } from "lucide-react";
+import { Grid2X2, Home, Settings, Globe2, Moon, Sun, Cloud } from "lucide-react";
 import { useAppSettings } from "./providers/use-app-settings";
 import { translate, type MessageKey } from "../platform/localization/messages";
 import { gameLibraryCopy } from "../platform/localization/game-library-copy";
@@ -42,6 +42,7 @@ const MemoryFlashPage = lazy(async () => { const module = await import("../games
 const TimedChallengePage = lazy(async () => { const module = await import("../games/reflex/shared/timed-challenge-page"); return { default: module.TimedChallengePage }; });
 const BackgammonPage = lazy(async () => { const module = await import("../games/board-games/backgammon/backgammon-page"); return { default: module.BackgammonPage }; });
 const LudoPage = lazy(async () => { const module = await import("../games/board-games/ludo/ludo-page"); return { default: module.LudoPage }; });
+const OnlineHubPage = lazy(async () => { const module = await import("../features/online/online-hub-page"); return { default: module.OnlineHubPage }; });
 const ChessPage = lazy(async () => {
   const module = await import("../games/board-games/chess/chess-page");
   return { default: module.ChessPage };
@@ -51,6 +52,7 @@ type Route =
   | { readonly name: "home" }
   | { readonly name: "library" }
   | { readonly name: "settings" }
+  | { readonly name: "online" }
   | { readonly name: "pack"; readonly id: string }
   | { readonly name: "game"; readonly id: string }
   | { readonly name: "play"; readonly id: string }
@@ -61,6 +63,7 @@ function parseRoute(hash: string): Route {
   const path = hash.startsWith("#") ? hash.slice(1) : hash;
   if (path === "/games") return { name: "library" };
   if (path === "/settings") return { name: "settings" };
+  if (path === "/online") return { name: "online" };
   const packMatch = path.match(/^\/packs\/([a-z0-9-]+)$/);
   if (packMatch?.[1]) return { name: "pack", id: packMatch[1] };
   const gameMatch = path.match(/^\/games\/([a-z0-9-]+)$/);
@@ -92,6 +95,7 @@ export function App() {
     let pageTitle = isPersian ? "آرکید دونفره" : "Two-player arcade";
     if (route.name === "library") pageTitle = copy.allGames;
     if (route.name === "settings") pageTitle = copy.navSettings;
+    if (route.name === "online") pageTitle = isPersian ? "قابلیت‌های آنلاین" : "Online hub";
     if (route.name === "pack") pageTitle = getPack(routeId)?.title[settings.locale] ?? pageTitle;
     if (route.name === "game" || route.name === "play") pageTitle = getGame(routeId)?.title[settings.locale] ?? pageTitle;
     if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
@@ -119,6 +123,7 @@ export function App() {
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
     { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || ((route.name === "game" || route.name === "play") && !["backgammon", "ludo", "chess"].includes(route.id)) },
     { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: (route.name === "pack" && route.id === "board-games") || ((route.name === "game" || route.name === "play") && ["backgammon", "ludo", "chess"].includes(route.id)) },
+    { href: "#/online", label: isPersian ? "آنلاین" : "Online", icon: Cloud, active: route.name === "online" },
     { href: "#/settings", label: copy.navSettings, icon: Settings, active: route.name === "settings" },
   ];
 
@@ -153,6 +158,7 @@ export function App() {
           {route.name === "home" && <HomePage />}
           {route.name === "library" && <LibraryPage />}
           {route.name === "settings" && <SettingsPage />}
+          {route.name === "online" && <Suspense fallback={<p role="status">{isPersian ? "در حال بارگذاری…" : "Loading…"}</p>}><OnlineHubPage /></Suspense>}
           {route.name === "pack" && <PackPage packId={route.id} />}
           {route.name === "game" && <GameDetailPage gameId={route.id} />}
           {route.name === "play" && <Suspense fallback={<p role="status">{isPersian ? "در حال بارگذاری بازی…" : "Loading game…"}</p>}>{route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : route.id === "chess" ? <ChessPage /> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : route.id === "who-knows-who" ? <WhoKnowsWhoPage /> : route.id === "word-battle" ? <WordBattlePage /> : route.id === "guess-the-picture" ? <GuessThePicturePage /> : route.id === "two-truths-one-lie" ? <TwoTruthsOneLiePage /> : route.id === "our-memories" ? <OurMemoriesPage /> : route.id === "truth-or-dare" ? <TruthOrDarePage /> : route.id === "how-well-do-you-know-me" ? <HowWellDoYouKnowMePage /> : route.id === "couple-quiz" ? <HowWellDoYouKnowMePage gameId="couple-quiz" /> : route.id === "relationship-challenges" ? <RelationshipChallengesPage /> : ["would-you-rather","this-or-that","deep-questions"].includes(route.id) ? <SocialGamePage gameId={route.id as import("../games/social/shared/content").SocialGameId} /> : <NotFoundPage />}</Suspense>}
