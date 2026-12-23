@@ -93,7 +93,14 @@ function makeMatchRecord(
   points: number,
   scoreAfter: Readonly<Record<string, number>>,
   crawfordGame = false,
-) {
+): {
+  readonly gameNumber: number;
+  readonly winnerId: string;
+  readonly points: number;
+  readonly reason: string;
+  readonly crawfordGame: boolean;
+  readonly scoreAfter: Readonly<Record<string, number>>;
+} {
   return {
     gameNumber,
     winnerId,
