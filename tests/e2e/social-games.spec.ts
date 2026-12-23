@@ -44,7 +44,7 @@ test("Word Battle alternates turns and rejects a repeated word", async ({ page }
   await page.getByRole("button", { name: /start round/i }).click();
   await page.getByPlaceholder(/enter one word/i).fill("cat");
   await page.getByRole("button", { name: /submit word/i }).click();
-  await expect(page.getByText(/turn: player 2/i)).toBeVisible();
+  await expect(page.locator(".social-player-badge")).toContainText("Turn: Player 2");
   await page.getByPlaceholder(/enter one word/i).fill("CAT");
   await page.getByRole("button", { name: /submit word/i }).click();
   await expect(page.getByRole("heading", { name: /player 1/i })).toBeVisible();
@@ -59,7 +59,7 @@ test("Guess the Picture reveals staged hints and alternates the guesser", async 
   await expect(page.locator("ol li")).toHaveCount(1);
   await page.getByRole("button", { name: /skip riddle/i }).click();
   await page.getByRole("button", { name: /next riddle/i }).click();
-  await expect(page.getByText(/guesser: player 2/i)).toBeVisible();
+  await expect(page.locator(".social-player-badge")).toContainText("Guesser: Player 2");
 });
 
 test("Two Truths and a Lie hides author input until the guesser takes over", async ({ page }) => {
