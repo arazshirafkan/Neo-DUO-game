@@ -24,6 +24,7 @@ export function TwoTruthsOneLiePage() {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     intro: fa ? "یک نفر سه جمله می‌نویسد و یکی را به‌عنوان دروغ مشخص می‌کند. جمله‌ها جابه‌جا می‌شوند و نفر دیگر حدس می‌زند." : "One player writes three statements and marks the lie. They are shuffled before the other player guesses.",
     start: fa ? "شروع پنج دور" : "Start five rounds",
+    round: fa ? "دور" : "Round",
     author: fa ? "نویسنده" : "Author",
     guesser: fa ? "حدس‌زننده" : "Guesser",
     statement: fa ? "جمله" : "Statement",
