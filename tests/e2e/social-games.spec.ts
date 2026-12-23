@@ -150,7 +150,7 @@ test("Would You Rather privately compares both players' choices", async ({ page 
 test("This or That compares two private preference choices", async ({ page }) => {
   await page.goto("/#/play/this-or-that");
   await page.getByRole("button", { name: /start game/i }).click();
-  await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).first().click();
+  await page.locator(".social-game-actions").first().getByRole("button").first().click();
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await page.getByRole("button", { name: /continue/i }).click();
   await page.locator(".social-game-actions").first().getByRole("button").last().click();
