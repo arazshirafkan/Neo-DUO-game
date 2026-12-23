@@ -16,6 +16,8 @@ export interface LudoCopy {
   readonly noLegalMove: string;
   readonly eventRoll: string;
   readonly eventMove: string;
+  readonly eventMoveBonus: string;
+  readonly noMoveBonus: string;
   readonly eventCapture: string;
   readonly eventHome: string;
   readonly eventWin: string;
@@ -42,6 +44,7 @@ export interface LudoCopy {
   readonly token: string;
   readonly tokenHome: string;
   readonly tokenInBase: string;
+  readonly tokensOnTrack: string;
   readonly bonusRoll: string;
 }
 
@@ -62,6 +65,8 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     noLegalMove: "No legal move for that roll.",
     eventRoll: "Choose a highlighted token to move.",
     eventMove: "Token moved. The turn passes.",
+    eventMoveBonus: "Token moved. You get another roll.",
+    noMoveBonus: "No token can move. A six gives you another roll.",
     eventCapture: "Captured an opponent token. Roll again!",
     eventHome: "A token reached home. Roll again!",
     eventWin: "All four tokens are home. You win!",
@@ -88,6 +93,7 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     token: "Token",
     tokenHome: "Home",
     tokenInBase: "In base",
+    tokensOnTrack: "On track",
     bonusRoll: "Bonus roll",
   },
   fa: {
@@ -106,6 +112,8 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     noLegalMove: "با این عدد حرکت مجازی وجود ندارد.",
     eventRoll: "یکی از مهره‌های مشخص‌شده را انتخاب کن.",
     eventMove: "مهره حرکت کرد. نوبت به بازیکن بعدی می‌رسد.",
+    eventMoveBonus: "مهره حرکت کرد. یک بار دیگر تاس بینداز.",
+    noMoveBonus: "حرکت مجازی وجود ندارد؛ چون ۶ آوردی، دوباره تاس بینداز.",
     eventCapture: "مهره حریف زده شد. دوباره تاس بینداز!",
     eventHome: "یک مهره به خانه رسید. دوباره تاس بینداز!",
     eventWin: "هر چهار مهره به خانه رسیدند. برنده شدی!",
@@ -132,6 +140,7 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     token: "مهره",
     tokenHome: "خانه",
     tokenInBase: "در پایگاه",
+    tokensOnTrack: "در مسیر",
     bonusRoll: "نوبت اضافه",
   },
 };
