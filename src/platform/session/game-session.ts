@@ -11,6 +11,7 @@ export interface GameSessionSnapshot<State> {
   readonly revision: number;
   readonly result: GameResult | null;
   readonly canUndo: boolean;
+  readonly undoHistory: readonly GameSessionCheckpoint<State>[];
 }
 
 export type SessionActionFailure = "not-playing" | "not-active-player" | "illegal-action";
@@ -33,7 +34,7 @@ function freezeData<Value>(value: Value): Value {
   return value;
 }
 
-interface SessionCheckpoint<State> {
+export interface GameSessionCheckpoint<State> {
   readonly state: State;
   readonly currentPlayerId: string;
   readonly turnNumber: number;
@@ -47,7 +48,7 @@ export class GameSession<State, Action> {
   private status: GameStatus = "ready";
   private state: State | null = null;
   private result: GameResult | null = null;
-  private readonly history: SessionCheckpoint<State>[] = [];
+  private readonly history: GameSessionCheckpoint<State>[] = [];
   private revision = 0;
   private cachedSnapshot: GameSessionSnapshot<State> | null = null;
   private cachedSnapshotRevision = -1;
@@ -190,9 +191,30 @@ export class GameSession<State, Action> {
     ) throw new TypeError("Saved session players do not match this session.");
     const restoredPlayers = Object.freeze(saved.players.map((player) => Object.freeze({ ...player })));
     if (!Number.isSafeInteger(saved.revision) || saved.revision < 0) throw new TypeError("Saved session revision is invalid.");
+    const savedHistory = saved.undoHistory ?? [];
+    if (!Array.isArray(savedHistory)) throw new TypeError("Saved undo history is invalid.");
+    const restoredHistory: GameSessionCheckpoint<State>[] = [];
+    for (const checkpoint of savedHistory) {
+      if (!checkpoint || checkpoint.status !== "playing" || checkpoint.result !== null ||
+          !checkpoint.currentPlayerId || !this.players.some((player) => player.id === checkpoint.currentPlayerId) ||
+          !Number.isSafeInteger(checkpoint.turnNumber) || checkpoint.turnNumber < 1) {
+        throw new TypeError("Saved undo checkpoint is invalid.");
+      }
+      this.assertValidState(checkpoint.state);
+      const checkpointResult = this.game.engine.getResult(cloneData(checkpoint.state));
+      this.assertValidResult(checkpointResult);
+      if (checkpointResult !== null) throw new TypeError("Saved undo checkpoint is not an active game state.");
+      restoredHistory.push({
+        state: cloneData(checkpoint.state),
+        currentPlayerId: checkpoint.currentPlayerId,
+        turnNumber: checkpoint.turnNumber,
+        status: "playing",
+        result: null,
+      });
+    }
 
     if (saved.status === "ready") {
-      if (saved.state !== null || saved.result !== null || saved.currentPlayerId !== null || saved.turnNumber !== 0) {
+      if (saved.state !== null || saved.result !== null || saved.currentPlayerId !== null || saved.turnNumber !== 0 || restoredHistory.length > 0) {
         throw new TypeError("Saved ready session contains active game state.");
       }
       this.turns.reset();
@@ -232,7 +254,7 @@ export class GameSession<State, Action> {
     }
 
     this.players = restoredPlayers;
-    this.history.length = 0;
+    this.history.splice(0, this.history.length, ...restoredHistory);
     this.state = cloneData(saved.state);
     this.result = derivedResult ? cloneData(derivedResult) : null;
     this.status = saved.status;
@@ -253,6 +275,7 @@ export class GameSession<State, Action> {
       revision: this.revision,
       result: this.result ? freezeData(cloneData(this.result)) : null,
       canUndo: this.canUndo,
+      undoHistory: freezeData(cloneData(this.history)),
     });
     this.cachedSnapshotRevision = this.revision;
     return this.cachedSnapshot;
