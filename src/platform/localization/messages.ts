@@ -11,7 +11,16 @@ const english = {
   footer:"BUILT FOR THE REMATCH.",packReflex:"Reflex & Speed",packStrategy:"Strategy & Mind",packParty:"Party",
   packCoop:"Co-op",packChaos:"Chaos & Fun",packCouples:"Couples",boardBackgammon:"Backgammon",
   boardLudo:"Ludo",boardChess:"Chess",playerLabel:"PLAYER",
-  storageUnavailable:"Settings are only saved for this session because browser storage is unavailable."
+  storageUnavailable:"Settings are only saved for this session because browser storage is unavailable.",
+  playerOne:"Player one",playerTwo:"Player two",backToArcade:"Back to arcade",
+  reactionDuel:"Reaction Duel",reactionDuelSubtitle:"Wait for the signal. Tap as fast as you can.",
+  score:"Score",attempts:"Attempts",bestTime:"Best time",milliseconds:"ms",
+  readyToReact:"Ready to react?",reactionRules:"Players take turns. Wait for the green signal before tapping. An early tap is a false start. Each player gets five attempts.",
+  startGame:"Start game",currentPlayer:"Current player",tapNow:"TAP NOW!",waitingForSignal:"Wait for green…",
+  tooEarly:"Too early! That attempt scores zero.",reactionRecorded:"Reaction recorded.",
+  signalReady:"Go! Tap as quickly as you can.",focusMessage:"Stay focused. Don't tap too early.",
+  gameComplete:"MATCH COMPLETE",winnerResult:"{name} wins!",drawResult:"It's a draw!",
+  finalScore:"Final score",rematch:"Play again",localPlayLabel:"LOCAL TWO-PLAYER",fiveAttempts:"5 attempts each"
 } as const;
 const persian: Record<keyof typeof english,string> = {
   brand:"آراز دو",navGames:"بازی‌ها",navBoardGames:"بازی‌های تخته‌ای",languageToggle:"English",
@@ -25,7 +34,16 @@ const persian: Record<keyof typeof english,string> = {
   footer:"برای یک دور دیگر.",packReflex:"سرعت و واکنش",packStrategy:"استراتژی و ذهن",packParty:"مهمانی",
   packCoop:"همکاری",packChaos:"آشوب و سرگرمی",packCouples:"زوج‌ها",boardBackgammon:"تخته‌نرد",
   boardLudo:"منچ",boardChess:"شطرنج",playerLabel:"بازیکن",
-  storageUnavailable:"به‌دلیل در دسترس نبودن حافظه مرورگر، تنظیمات فقط در همین نشست نگه داشته می‌شوند."
+  storageUnavailable:"به‌دلیل در دسترس نبودن حافظه مرورگر، تنظیمات فقط در همین نشست نگه داشته می‌شوند.",
+  playerOne:"بازیکن اول",playerTwo:"بازیکن دوم",backToArcade:"بازگشت به آرکید",
+  reactionDuel:"دوئل واکنش",reactionDuelSubtitle:"منتظر علامت بمان و تا می‌توانی سریع واکنش نشان بده.",
+  score:"امتیاز",attempts:"تلاش‌ها",bestTime:"بهترین زمان",milliseconds:"میلی‌ثانیه",
+  readyToReact:"آماده واکنشی؟",reactionRules:"بازیکن‌ها به نوبت بازی می‌کنند. تا روشن شدن علامت سبز صبر کن و بعد ضربه بزن. ضربه زودهنگام خطا محسوب می‌شود. هر بازیکن پنج تلاش دارد.",
+  startGame:"شروع بازی",currentPlayer:"نوبت",tapNow:"همین حالا بزن!",waitingForSignal:"منتظر سبز شدن…",
+  tooEarly:"زود بود! این تلاش امتیازی ندارد.",reactionRecorded:"زمان واکنش ثبت شد.",
+  signalReady:"حالا! با بیشترین سرعت ضربه بزن.",focusMessage:"تمرکز کن. زودتر از علامت ضربه نزن.",
+  gameComplete:"پایان مسابقه",winnerResult:"{name} برنده شد!",drawResult:"بازی مساوی شد!",
+  finalScore:"امتیاز نهایی",rematch:"دوباره بازی کن",localPlayLabel:"دونفره محلی",fiveAttempts:"پنج تلاش برای هر نفر"
 };
 export type MessageKey = keyof typeof english;
 const catalog: Record<AppLocale,Record<MessageKey,string>> = {en:english,fa:persian};
