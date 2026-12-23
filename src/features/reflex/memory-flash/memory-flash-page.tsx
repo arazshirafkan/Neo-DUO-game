@@ -43,7 +43,7 @@ function MemoryFlashSession({
   const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
   const [mode, setMode] = useState<RoundMode>("idle");
   const [visibleIndex, setVisibleIndex] = useState(0);
-  const [input, setInput] = useState<SymbolId[]>([]);
+  const [input, setInput] = useState<MemorySymbolId[]>([]);
   const [correct, setCorrect] = useState<boolean | null>(null);
   const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
