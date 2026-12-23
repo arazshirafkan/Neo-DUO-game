@@ -92,6 +92,14 @@ test("Our Memories keeps custom entries editable and local", async ({ page }) =>
   await page.getByRole("button", { name: /export json/i }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("araz-duo-memories.json");
+  await page.getByRole("button", { name: /play this memory/i }).click();
+  await page.getByRole("textbox").nth(2).fill("The red bicycle");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByText("The red bicycle", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /continue/i }).click();
+  await page.getByRole("textbox").nth(2).fill("A red bicycle");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByText("The red bicycle", { exact: true })).toBeVisible();
 });
 
 test("Truth or Dare alternates players and lets them skip", async ({ page }) => {
