@@ -10,6 +10,7 @@ export interface DotsAndBoxesState {
   readonly owners: readonly (readonly (string | null)[])[];
   readonly scores: Readonly<Record<string, number>>;
   readonly moveCount: number;
+  readonly lastCompletedBoxes: number;
 }
 
 export interface DotsAndBoxesAction {
@@ -53,9 +54,23 @@ function validateState(value: unknown): value is DotsAndBoxesState {
       !owners.every((row) => Array.isArray(row) && row.length === DOTS_BOXES_SIZE && row.every((owner) => owner === null || (typeof owner === "string" && owner.length > 0)))) return false;
   const edgeCount = horizontal.flat().filter(Boolean).length + vertical.flat().filter(Boolean).length;
   const ownedCount = owners.flat().filter((owner) => owner !== null).length;
-  const scoreTotal = Object.values(value["scores"]).reduce((total, score) => total + (typeof score === "number" ? score : Number.NaN), 0);
+  const scoreEntries = Object.entries(value["scores"]);
+  const scoreTotal = scoreEntries.reduce((total, [, score]) => total + (typeof score === "number" ? score : Number.NaN), 0);
+  if (scoreEntries.length !== 2 || !scoreEntries.every(([, score]) => Number.isSafeInteger(score) && (score as number) >= 0)) return false;
+  for (let row = 0; row < DOTS_BOXES_SIZE; row += 1) {
+    for (let column = 0; column < DOTS_BOXES_SIZE; column += 1) {
+      if (owners[row]?.[column] !== null &&
+          !(horizontal[row]?.[column] && horizontal[row + 1]?.[column] &&
+            vertical[row]?.[column] && vertical[row]?.[column + 1])) return false;
+    }
+  }
+  const actualScores = new Map<string, number>();
+  for (const owner of owners.flat()) if (owner) actualScores.set(owner, (actualScores.get(owner) ?? 0) + 1);
   return Number.isSafeInteger(value["moveCount"]) && value["moveCount"] === edgeCount &&
-    Number.isSafeInteger(scoreTotal) && scoreTotal === ownedCount && edgeCount <= 40;
+    Number.isSafeInteger(value["lastCompletedBoxes"]) && (value["lastCompletedBoxes"] as number) >= 0 &&
+    (value["lastCompletedBoxes"] as number) <= 2 &&
+    Number.isSafeInteger(scoreTotal) && scoreTotal === ownedCount &&
+    scoreEntries.every(([id, score]) => actualScores.get(id) === score) && edgeCount <= 40;
 }
 
 export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesAction> = {
@@ -67,6 +82,7 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
       owners: Array.from({ length: DOTS_BOXES_SIZE }, () => Array.from({ length: DOTS_BOXES_SIZE }, () => null)),
       scores: Object.fromEntries(players.map((player) => [player.id, 0])),
       moveCount: 0,
+      lastCompletedBoxes: 0,
     };
   },
   getLegalActions(state) {
@@ -98,7 +114,7 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
     if (action.orientation === "horizontal") horizontal[action.row]![action.column] = true;
     else vertical[action.row]![action.column] = true;
     const nextState: DotsAndBoxesState = {
-      ...state, horizontal, vertical, moveCount: state.moveCount + 1,
+      ...state, horizontal, vertical, moveCount: state.moveCount + 1, lastCompletedBoxes: 0,
     };
     const completed = completedBoxes(nextState, action);
     const owners = nextState.owners.map((row) => [...row]);
@@ -107,6 +123,7 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
       ...nextState,
       owners,
       scores: { ...state.scores, [playerId]: state.scores[playerId]! + completed.length },
+      lastCompletedBoxes: completed.length,
     };
   },
   getResult(state) {
@@ -117,9 +134,7 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
     return { type: "win", winnerId: state.scores[first]! > state.scores[second]! ? first : second, reason: "most-boxes" };
   },
   getNextPlayerId(state, currentPlayerId, players) {
-    const lastActionCompletedBox = state.owners.flat().filter((owner) => owner === currentPlayerId).length >
-      players.find((player) => player.id === currentPlayerId)!.id.length - 1;
-    return lastActionCompletedBox ? currentPlayerId : otherPlayerId(players, currentPlayerId);
+    return state.lastCompletedBoxes > 0 ? currentPlayerId : otherPlayerId(players, currentPlayerId);
   },
   validateState,
 };
