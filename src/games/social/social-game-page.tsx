@@ -16,6 +16,7 @@ export function SocialGamePage({ gameId }: Props) {
   const [session, dispatch] = useReducer(reduceSocialSession, gameId, (id) => createSocialSession(id, 4));
   const [answer, setAnswer] = useState("");
   const [handoff, setHandoff] = useState(false);
+  const [truthDareMode, setTruthDareMode] = useState<"mixed" | "truth" | "dare">("mixed");
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
     start: fa ? "شروع بازی" : "Start game", round: fa ? "دور" : "Round",
@@ -29,8 +30,10 @@ export function SocialGamePage({ gameId }: Props) {
     again: fa ? "شروع دوباره" : "Play again", back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     player1: fa ? "بازیکن اول" : "Player 1", player2: fa ? "بازیکن دوم" : "Player 2",
     safety: fa ? "هر دو نفر می‌توانند هر پرسشی را رد کنند یا بازی را متوقف کنند. پاسخ‌ها فقط روی همین دستگاه نمایش داده می‌شوند." : "Either player can skip any prompt or stop. Answers are handled only on this device.",
+    deckMode: fa ? "نوع کارت" : "Prompt type", truth: fa ? "حقیقت" : "Truth", dare: fa ? "جرئت" : "Dare", mixed: fa ? "ترکیبی" : "Mixed",
   };
   if (!game || !cards.length) return null;
+  const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : cards;
   const activeName = session.activePlayer === "player-1" ? names["player-1"] : names["player-2"];
   const submit = (value: string) => {
     if (!value.trim()) return;
@@ -49,7 +52,8 @@ export function SocialGamePage({ gameId }: Props) {
         <label>{copy.player1}<input maxLength={24} value={names["player-1"]} onChange={e=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{copy.player2}<input maxLength={24} value={names["player-2"]} onChange={e=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
-      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards})}>{copy.start}</button>
+      {gameId === "truth-or-dare" && <fieldset className="social-game-actions"><legend>{copy.deckMode}</legend><button type="button" className={truthDareMode === "mixed" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("mixed")}>{copy.mixed}</button><button type="button" className={truthDareMode === "truth" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("truth")}>{copy.truth}</button><button type="button" className={truthDareMode === "dare" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("dare")}>{copy.dare}</button></fieldset>}
+      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards})}>{copy.start}</button>
     </div>}
     {session.phase === "answering" && session.currentCard && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {session.round} / {session.rounds}</span><span>{copy.turn}: {activeName}</span></div>
@@ -59,15 +63,15 @@ export function SocialGamePage({ gameId }: Props) {
         {session.currentCard.choices?.length ? <div className="social-game-actions">{session.currentCard.choices.map(option=><button key={option.id} className={answer===option.id?"button button-primary":"button button-secondary"} type="button" onClick={()=>setAnswer(option.id)}>{option.label[settings.locale]}</button>)}</div> : null}
         <label className="social-answer-label"><span>{activeName}</span><input autoComplete="off" maxLength={500} value={session.currentCard.choices?.find(c=>c.id===answer)?.label[settings.locale] ?? answer} onChange={e=>setAnswer(e.target.value)} placeholder={copy.placeholder} onKeyDown={e=>{if(e.key==="Enter")submit(answer)}}/></label>
         <div className="social-game-actions">
-          <button className="button button-primary" type="button" disabled={!answer.trim()} onClick={()=>submit(session.currentCard?.choices?.find(c=>c.id===answer)?.label[settings.locale] ?? answer)}>{copy.submit}</button>
-          <button className="button button-secondary" type="button" onClick={()=>{dispatch({type:"skip",cards});setAnswer("");setHandoff(false)}}><SkipForward size={16}/>{copy.skip}</button>
+          <button className="button button-primary" type="button" disabled={!answer.trim() || Boolean(session.currentCard.choices?.length && !session.currentCard.choices.some((item) => item.id === answer))} onClick={()=>submit(session.currentCard?.choices?.find(c=>c.id===answer)?.label[settings.locale] ?? answer)}>{copy.submit}</button>
+          <button className="button button-secondary" type="button" onClick={()=>{dispatch({type:"skip",cards:sessionCards});setAnswer("");setHandoff(false)}}><SkipForward size={16}/>{copy.skip}</button>
           <button className="button button-ghost" type="button" onClick={()=>{dispatch({type:"finish"});setAnswer("");setHandoff(false)}}><X size={16}/>{copy.stop}</button>
         </div>
       </>}
     </div>}
     {session.phase === "revealed" && <div className="social-game-panel"><h2>{copy.reveal}</h2>
       <div className="social-answer-reveal"><div><small>{names["player-1"]}</small><strong>{session.answers["player-1"]}</strong></div><div><small>{names["player-2"]}</small><strong>{session.answers["player-2"]}</strong></div></div>
-      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards});setAnswer("")}}>{copy.next}</button>
+      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards:sessionCards});setAnswer("")}}>{copy.next}</button>
     </div>}
     {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.done}</span><h2>{game.title[settings.locale]}</h2><p>{fa ? "ممنون که با هم بازی کردید." : "Thanks for playing together."}</p><button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.again}</button></div>}
   </section>;
