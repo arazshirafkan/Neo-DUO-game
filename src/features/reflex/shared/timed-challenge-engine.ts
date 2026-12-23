@@ -111,6 +111,7 @@ export function createTimedChallengeModule(
         Number.isSafeInteger(action.responseMs) && action.responseMs >= 1 && action.responseMs <= 5_000;
     },
     applyAction(state, playerId, action) {
+      if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal timed challenge action.");
       const correct = action.optionId !== null && action.optionId === state.challenge.answerId;
       const points = scoreTimedAnswer(correct, action.responseMs);
       const rounds = { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 };
