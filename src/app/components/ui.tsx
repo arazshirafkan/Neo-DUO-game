@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { CatalogGame, GamePackDefinition } from "../../catalog/game-catalog";
-import { useAppSettings } from "../settings-context";
+import { useAppSettings } from "../use-app-settings";
 import { getMessages } from "../../localization/messages";
 
 const glyphs: Record<string, LucideIcon> = {
