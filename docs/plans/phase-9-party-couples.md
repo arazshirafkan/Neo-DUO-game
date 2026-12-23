@@ -1,6 +1,6 @@
 # Phase 9 — Party & Couples
 
-**Status:** In progress; shared foundation merged and Who Knows Who gameplay implemented in PR #36 (awaiting CI/merge). The remaining 11 games are not yet implemented.  
+**Status:** In progress; shared foundation merged. Dedicated gameplay now exists for Who Knows Who, Truth or Dare, Word Battle, Guess the Picture, Two Truths and a Lie, How Well Do You Know Me, Couple Quiz, Our Memories, and Relationship Challenges. Would You Rather, This or That, and Deep Questions use the shared private-answer engine with game-specific choice comparison or intensity filtering. The phase remains open until exact-head CI, browser coverage, accessibility, privacy, and remaining acceptance checks pass.  
 **Target:** Six Party games + six Couples games, all local-first and bilingual.  
 **Delivery rule:** No game is marked playable until its full round loop, content, persistence policy, accessibility and tests pass.
 
@@ -9,7 +9,7 @@
 - Shared bilingual content contracts and private reveal primitives: merged in PR #34.
 - Shared social session lifecycle, validation and tests: merged in PR #35.
 - Who Knows Who: first complete game implementation in PR #36, including ten reviewed bilingual prompts, alternating predictor/answer-owner roles, private handoff, scoring, skip, stop and rematch. It is not considered shipped until its exact-head CI and browser checks pass.
-- Shared gameplay UI and 11 bilingual prompt packs added in the active Phase 9 branch. These 11 entries remain marked planned in the catalogue until their bespoke rules and acceptance tests are complete. The shared private-answer/reveal loop is an integration baseline, not a finished game. Word Battle still needs its timed no-repeat word engine; Guess the Picture needs authored visual assets, aliases and hints; Two Truths and a Lie needs statement authoring/shuffle/lie selection; Truth or Dare needs separate truth/dare selection and deck filtering; Our Memories needs local memory CRUD/export; the other games need their game-specific scoring/choice/challenge acceptance tests. Keep Phase 9 open until these are implemented and verified.
+- Shared gameplay UI and bilingual prompt packs remain the common foundation. Dedicated implementations now cover Truth or Dare deck choice and alternating turns; Word Battle offline bilingual dictionaries, normalization, duplicate validation and timer; Guess the Picture staged hints, aliases, timer and scoring; Two Truths and a Lie private authoring, shuffle and lie scoring; How Well Do You Know Me and Couple Quiz private prediction/scoring with themed categories; Our Memories local CRUD/export; and Relationship Challenges with measurable completion criteria and timed cooperative rounds. Would You Rather and This or That compare private choices without judging differences; Deep Questions has visible intensity filtering. All entries except Who Knows Who remain marked planned until exact-head CI, full E2E, accessibility, and device-level privacy checks are green.
 
 ## 1. Product and UX goals
 
