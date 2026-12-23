@@ -23,7 +23,7 @@ export function WhoKnowsWhoPage() {
   const copy = {
     setup: fa ? "ببینید چقدر همدیگر را می‌شناسید" : "Find out how well you know each other",
     intro: fa ? "یک نفر حدس می‌زند و نفر دیگر پاسخ واقعی خودش را می‌نویسد. پاسخ‌ها فقط بعد از ثبت هر دو نفر آشکار می‌شوند." : "One player predicts. The other gives their own answer. Neither answer is revealed until both players submit.",
-    start: fa ? "شروع پنج دور" : "Start five rounds",
+    start: fa ? "شروع بازی" : "Start game",
     round: fa ? "دور" : "Round",
     predictor: fa ? "حدس‌زننده" : "Predictor",
     subject: fa ? "صاحب پاسخ" : "Answer owner",
