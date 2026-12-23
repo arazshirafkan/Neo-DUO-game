@@ -30,11 +30,11 @@ describe("shared timed challenge engine", () => {
     const first = timedChallengeEngine.applyAction(state, "p1", answer(true, 700));
     const second = timedChallengeEngine.applyAction(first, "p1", answer(false, 900));
     const third = timedChallengeEngine.applyAction(second, "p1", answer(true, 400));
-    expect(state.scores.p1).toBe(0);
-    expect(third.scores.p1).toBe(9);
-    expect(third.correctAnswers.p1).toBe(2);
-    expect(third.bestTimes.p1).toBe(400);
-    expect(third.totalTimes.p1).toBe(2000);
+    expect(state.scores["p1"]).toBe(0);
+    expect(third.scores["p1"]).toBe(9);
+    expect(third.correctAnswers["p1"]).toBe(2);
+    expect(third.bestTimes["p1"]).toBe(400);
+    expect(third.totalTimes["p1"]).toBe(2000);
   });
 
   it("exposes two independently named game modules", () => {
