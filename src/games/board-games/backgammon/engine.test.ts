@@ -317,19 +317,17 @@ describe("Backgammon engine", () => {
   const withMatch = (state: BackgammonState, match: MatchStateForTests): BackgammonState =>
     ({ ...state, match }) as BackgammonState;
 
-  it("creates a five-point match by default and lets players choose a target before the opening roll", () => {
-    const module = createBackgammonModule(() => [2, 5]);
-    const initial = module.engine.createInitialState(players);
+  it("creates a five-point match by default and supports a configured match target", () => {
+    const defaultModule = createBackgammonModule(() => [2, 5]);
+    const initial = defaultModule.engine.createInitialState(players);
     expect((initial as unknown as { match: MatchStateForTests }).match).toMatchObject({
       target: 5, scores: { p1: 0, p2: 0 }, gameNumber: 1, crawfordPlayed: false, crawfordActive: false,
     });
 
-    const configured = module.engine.applyAction(initial, "p1", { type: "set-match-target", target: 7 } as never);
+    const configuredModule = createBackgammonModule(() => [2, 5], 7);
+    const configured = configuredModule.engine.createInitialState(players);
     expect((configured as unknown as { match: MatchStateForTests }).match.target).toBe(7);
-    expect(module.engine.getLegalActions(configured, "p1")).toContainEqual({ type: "set-match-target", target: 3 });
-
-    const opened = module.engine.applyAction(configured, "p1", { type: "opening-roll" });
-    expect(() => module.engine.applyAction(opened, "p2", { type: "set-match-target", target: 5 } as never)).toThrow();
+    expect(configuredModule.engine.getLegalActions(configured, "p1")).toEqual([{ type: "opening-roll" }]);
   });
 
   it("records a single-game win in the match and starts a Crawford game when a player reaches one-away", () => {
@@ -465,10 +463,9 @@ describe("Backgammon engine", () => {
   });
 
   it("persists match scores, history and Crawford state through GameSession restore", () => {
-    const module = createBackgammonModule(() => [2, 5]);
+    const module = createBackgammonModule(() => [2, 5], 7);
     const session = new GameSession(module, players);
     session.start();
-    session.applyAction("p1", { type: "set-match-target", target: 7 } as never);
     const snapshot = session.snapshot();
     const restored = new GameSession(module, players);
     restored.restore(snapshot);
