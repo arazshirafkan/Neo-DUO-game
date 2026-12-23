@@ -53,10 +53,12 @@ describe("ARAZ DUO product experience", () => {
   it("persists appearance settings and exposes them as accessible controls", async () => {
     render(<App />);
     await waitForSettings();
-    fireEvent.click(screen.getByRole("link", { name: /settings/i }));
+    fireEvent.click(screen.getAllByRole("link", { name: /settings/i })[0]!);
     const lightTheme = await screen.findByRole("button", { name: /daylight/i });
     fireEvent.click(lightTheme);
-    expect(document.documentElement).toHaveAttribute("data-theme", "light");
-    expect(localStorage.getItem("araz-duo:settings")).toContain('"theme":"light"');
+    await waitFor(() => {
+      expect(document.documentElement).toHaveAttribute("data-theme", "light");
+      expect(localStorage.getItem("araz-duo:settings")).toContain('"theme":"light"');
+    });
   });
 });
