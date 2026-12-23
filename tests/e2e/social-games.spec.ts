@@ -38,3 +38,15 @@ test("Who Knows Who keeps answers private until both players submit", async ({ p
   await expect(page.getByText("tea")).toBeVisible();
   await expect(page.getByText(/correct prediction/i)).toBeVisible();
 });
+
+test("Word Battle alternates turns and rejects a repeated word", async ({ page }) => {
+  await page.goto("/#/play/word-battle");
+  await page.getByRole("button", { name: /start round/i }).click();
+  await page.getByPlaceholder(/enter one word/i).fill("cat");
+  await page.getByRole("button", { name: /submit word/i }).click();
+  await expect(page.getByText(/turn: player 2/i)).toBeVisible();
+  await page.getByPlaceholder(/enter one word/i).fill("CAT");
+  await page.getByRole("button", { name: /submit word/i }).click();
+  await expect(page.getByRole("heading", { name: /player 1/i })).toBeVisible();
+  await expect(page.getByText(/already been used/i)).toBeVisible();
+});
