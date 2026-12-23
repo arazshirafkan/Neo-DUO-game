@@ -1,6 +1,6 @@
 # Backgammon — Rules, UX and implementation notes
 
-**Status:** Shipped in ARAZ DUO main (Phase 6)  
+**Status:** Single-game mode shipped; Phase 6 match-play completion remains in progress  
 **Mode:** Two local players sharing one device  
 **Languages:** Persian and English  
 **Persistence:** IndexedDB with LocalStorage fallback
@@ -29,7 +29,7 @@ The result awards points according to the cube and win type:
 
 The result screen localizes the points and win type in Persian and English.
 
-**Not included in this release:** cumulative match-series score, match target configuration and the Crawford rule. These are tracked as future match-play enhancements in Phase 12. The current game calculates and displays the score for each individual game.
+**Not implemented yet (required to complete Phase 6):** cumulative match-series score, configurable match target, match winner/series completion, and the Crawford rule. The current game calculates and displays the score for each individual game only. Phase 6 must remain open until match state is persisted, restored and covered by engine and browser tests.
 
 ## Controls and experience
 
