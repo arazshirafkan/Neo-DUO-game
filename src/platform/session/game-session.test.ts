@@ -29,6 +29,16 @@ const players = [{ id: "p1", name: "One" }, { id: "p2", name: "Two" }];
 const increment: CounterAction = { type: "increment" };
 
 describe("GameSession", () => {
+  it("returns a stable immutable snapshot until the session revision changes", () => {
+    const session = new GameSession(counterGame, players);
+    const ready = session.snapshot();
+    expect(session.snapshot()).toBe(ready);
+    session.start();
+    const playing = session.snapshot();
+    expect(playing).not.toBe(ready);
+    expect(session.snapshot()).toBe(playing);
+  });
+
   it("runs a complete turn-based game and records the result", () => {
     const session = new GameSession(counterGame, players);
     expect(session.snapshot().status).toBe("ready");
