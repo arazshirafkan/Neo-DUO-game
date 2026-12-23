@@ -59,6 +59,9 @@ export function TwoTruthsOneLiePage() {
   };
   const next = () => {
     if (round >= 5) {
+      setPrepared(null);
+      setStatements(["", "", ""]);
+      setSelected(null);
       setPhase("finished");
       return;
     }
@@ -68,6 +71,12 @@ export function TwoTruthsOneLiePage() {
     setPrepared(null);
     setSelected(null);
     setPhase("authoring");
+  };
+  const finish = () => {
+    setPrepared(null);
+    setStatements(["", "", ""]);
+    setSelected(null);
+    setPhase("finished");
   };
   const reset = () => {
     setPhase("ready");
@@ -96,7 +105,7 @@ export function TwoTruthsOneLiePage() {
       <h2>{fa ? "سه جمله درباره خودت بنویس" : "Write three statements about yourself"}</h2>
       {statements.map((value,index)=><label className="social-answer-label" key={index}><span>{copy.statement} {index+1}<input maxLength={160} value={value} onChange={(e)=>setStatements(current=>current.map((item,i)=>i===index?e.target.value:item))}/></span><span><input type="radio" name="lie-index" checked={lieIndex===index} onChange={()=>setLieIndex(index)}/>{copy.lie}</span></label>)}
       <button className="button button-primary" type="button" disabled={!valid} onClick={submitStatements}>{copy.submit}</button>
-      <button className="button button-ghost" type="button" onClick={()=>setPhase("finished")}><X size={16}/>{copy.stop}</button>
+      <button className="button button-ghost" type="button" onClick={finish}><X size={16}/>{copy.stop}</button>
     </div>}
     {phase === "handoff" && <div className="social-game-panel social-handoff" role="status"><h2>{copy.handoff}</h2><p>{copy.handoffBody}</p><button className="button button-primary" type="button" onClick={()=>setPhase("guessing")}>{copy.continue}</button></div>}
     {phase === "guessing" && prepared && <div className="social-game-panel">
