@@ -20,7 +20,8 @@ export function ReactionDuelPage() {
     { id: "player-2", name: playerNames[1]!.trim() || "Player 2" },
   ], [playerNames]);
   const session = useMemo(() => new GameSession<ReactionDuelState, ReactionDuelAction>(reactionDuelModule, players), [players]);
-  const [snapshot, setSnapshot] = useState(() => session.snapshot());
+  const [, setRenderRevision] = useState(0);
+  const snapshot = session.snapshot();
   const [signal, setSignal] = useState<SignalState>("waiting");
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const signalAt = useRef<number | null>(null);
@@ -30,15 +31,7 @@ export function ReactionDuelPage() {
   const isFinished = snapshot.status === "finished";
 
   useEffect(() => {
-    setSnapshot(session.snapshot());
-    setSignal("waiting");
-    setFeedback(null);
-    signalAt.current = null;
-  }, [session]);
-
-  useEffect(() => {
     if (!isPlaying || !snapshot.currentPlayerId) return;
-    setSignal("waiting");
     signalAt.current = null;
     const delay = 1100 + Math.floor(Math.random() * 1900);
     const timeout = window.setTimeout(() => {
@@ -51,7 +44,10 @@ export function ReactionDuelPage() {
 
   const startGame = () => {
     setFeedback(null);
-    setSnapshot(session.start());
+    setSignal("waiting");
+    signalAt.current = null;
+    session.start();
+    setRenderRevision((revision) => revision + 1);
   };
 
   const react = () => {
@@ -61,16 +57,19 @@ export function ReactionDuelPage() {
     const action: ReactionDuelAction = { type: "record-reaction", milliseconds, falseStart };
     const result = session.applyAction(snapshot.currentPlayerId, action);
     if (!result.ok) return;
-    setSnapshot(result.snapshot);
     setFeedback(falseStart ? "tooEarly" : "reactionRecorded");
     setSignal("waiting");
     signalAt.current = null;
+    setRenderRevision((revision) => revision + 1);
   };
 
   const rematch = () => {
     session.reset();
+    session.start();
     setFeedback(null);
-    setSnapshot(session.start());
+    setSignal("waiting");
+    signalAt.current = null;
+    setRenderRevision((revision) => revision + 1);
   };
 
   const gameResult = snapshot.result;
