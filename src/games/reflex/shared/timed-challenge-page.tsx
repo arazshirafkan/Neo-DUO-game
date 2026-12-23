@@ -148,7 +148,7 @@ function TimedChallengeSession({
           </Card>)}
         </div>
         <Card className="reaction-arena timed-challenge-arena">
-          {snapshot.status === "ready" ? <div className="reaction-ready"><span className="reaction-icon">{icon}</span><h2>{t("readyToReact")}</h2><p>{rules}</p><Button size="lg" onClick={startGame}>{t("startGame")}</Button></div> : null}
+          {snapshot.status === "ready" ? <div className="reaction-ready"><span className="reaction-icon">{icon}</span><h2>{t("readyToReact")}</h2><p>{rules}</p><Button size="lg" disabled={persistenceStatus === "loading"} onClick={startGame}>{t("startGame")}</Button></div> : null}
           {isPlaying ? <div className="reaction-active">
             <div className="current-turn">{t("currentPlayer")}: <strong>{activePlayer?.name}</strong></div>
             {!roundActive ? <div className="speed-round-ready"><span className="reaction-icon"><Zap size={25} /></span><h2>{feedback ? t(feedback) : t("waitingRound")}</h2><Button size="lg" onClick={startRound}>{t("startRound")}</Button></div> : <>
