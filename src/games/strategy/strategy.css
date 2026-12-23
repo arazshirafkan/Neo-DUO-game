@@ -90,3 +90,5 @@
 @media(prefers-reduced-motion:reduce){.tic-tac-toe-cell,.dots-edge{transition:none}}
 
 .strategy-restoring{display:grid;place-items:center;min-height:240px;color:var(--muted);font-size:12px;font-weight:750;text-align:center}.strategy-persistence-warning{margin:14px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--pink) 35%,var(--line));border-radius:9px;color:var(--muted);font-size:10px;line-height:1.7}
+
+.strategy-turn-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
