@@ -153,7 +153,7 @@ function TimedChallengeSession({
     setRoundActive(true);
   };
 
-  const answer = (optionId: string) => {
+  const answer = (optionId: string, eventTime: number) => {
     if (!roundActiveRef.current || !snapshot.currentPlayerId) return;
     const now = nowRef.current;
     if (now >= deadlineRef.current) {
@@ -209,7 +209,7 @@ function TimedChallengeSession({
               <div className="timed-challenge-prompt">{challenge.prompt}</div>
               <div className="speed-timer" role="timer" aria-label={t("timeLeft")}>{(remainingMs / 1000).toFixed(1)}s</div>
               <div className={`timed-options ${isMath ? "timed-options--math" : "timed-options--pattern"}`} role="group" aria-label={t(isMath ? "solveNow" : "chooseNext")}>
-                {challenge.options.map((option) => <button key={option.id} type="button" className="timed-option" style={option.color ? { color: option.color } : undefined} onClick={() => answer(option.id)} aria-label={isMath ? option.label : t(PATTERN_LABEL_KEYS[option.id]!)}>{option.label}</button>)}
+                {challenge.options.map((option) => <button key={option.id} type="button" className="timed-option" style={option.color ? { color: option.color } : undefined} onClick={(event) => answer(option.id, event.timeStamp)} aria-label={isMath ? option.label : t(PATTERN_LABEL_KEYS[option.id]!)}>{option.label}</button>)}
               </div>
             </>}
           </div> : null}
