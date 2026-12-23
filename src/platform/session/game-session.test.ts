@@ -37,6 +37,7 @@ describe("GameSession", () => {
     const playing = session.snapshot();
     expect(playing).not.toBe(ready);
     expect(session.snapshot()).toBe(playing);
+    expect(Object.isFrozen(playing.state)).toBe(true);
   });
 
   it("invalidates a cached snapshot when restore reuses the same revision", () => {
