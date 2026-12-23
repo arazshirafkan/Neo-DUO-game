@@ -2,6 +2,8 @@ import type { AppLocale } from "../../../platform/settings/app-settings";
 
 export interface BackgammonCopy {
   readonly eyebrow: string;
+  readonly playersLabel: string;
+  readonly boardLabel: string;
   readonly playerOne: string;
   readonly playerTwo: string;
   readonly playerName: string;
@@ -54,6 +56,8 @@ export interface BackgammonCopy {
 
 const en: BackgammonCopy = {
   eyebrow: "CLASSIC BOARD GAMES",
+  playersLabel: "Players",
+  boardLabel: "Backgammon board",
   playerOne: "Player one",
   playerTwo: "Player two",
   playerName: "Player name",
@@ -106,6 +110,8 @@ const en: BackgammonCopy = {
 
 const fa: BackgammonCopy = {
   eyebrow: "بازی‌های کلاسیک تخته‌ای",
+  playersLabel: "بازیکنان",
+  boardLabel: "صفحه تخته‌نرد",
   playerOne: "بازیکن اول",
   playerTwo: "بازیکن دوم",
   playerName: "نام بازیکن",
