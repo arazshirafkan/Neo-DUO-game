@@ -14,16 +14,7 @@ async function installCleanBackgammonContext(page: import("@playwright/test").Pa
       },
     }));
 
-    if (!sessionStorage.getItem("__backgammon_database_cleared")) {
-      await new Promise<void>((resolve) => {
-        const request = indexedDB.deleteDatabase("araz-duo");
-        request.onsuccess = () => resolve();
-        request.onerror = () => resolve();
-        request.onblocked = () => resolve();
-      });
-      sessionStorage.setItem("__backgammon_database_cleared", "1");
-    }
-
+    // Playwright creates a fresh browser context for each test, so IndexedDB is already isolated.
     let diceCall = 0;
     const deterministicValues = [0, 1, 0, 1, 0, 1, 0, 1];
     Object.defineProperty(crypto, "getRandomValues", {
