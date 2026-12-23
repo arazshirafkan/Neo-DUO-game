@@ -177,3 +177,13 @@ button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inh
 .speed-round-ready{display:flex;align-items:center;flex-direction:column;gap:12px;text-align:center}
 .speed-round-ready h2{margin:0;font:600 23px ui-sans-serif,system-ui,sans-serif}
 .speed-round-ready p{margin:0;color:var(--muted);font-size:11px}
+
+.color-rush-arena .reaction-active{gap:14px}
+.color-target{display:flex;align-items:center;flex-direction:column;gap:7px}
+.color-target span{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.color-target strong{font:700 clamp(25px,4vw,36px) ui-sans-serif,system-ui,sans-serif}
+.color-options{display:grid;width:min(100%,360px);grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.color-choice{min-height:88px;border:3px solid rgb(255 255 255 / 24%);border-radius:14px;box-shadow:0 10px 24px rgb(0 0 0 / 15%);cursor:pointer;transition:transform .12s,border-color .12s}
+.color-choice:hover{transform:translateY(-2px);border-color:white}
+.color-choice:focus-visible{outline:3px solid var(--text);outline-offset:4px}
+@media(max-width:390px){.color-options{gap:9px}.color-choice{min-height:72px}}
