@@ -29,6 +29,23 @@ const players = [{ id: "p1", name: "One" }, { id: "p2", name: "Two" }];
 const increment: CounterAction = { type: "increment" };
 
 describe("GameSession", () => {
+  it("starts from an imported state and honors the engine-selected starting player", () => {
+    const importedGame: GameModule<CounterState, CounterAction> = {
+      ...counterGame,
+      engine: {
+        ...counterGame.engine,
+        getStartingPlayerId: () => "p2",
+      },
+    };
+    const session = new GameSession(importedGame, players);
+    expect(session.start({ count: 1, lastPlayerId: null })).toMatchObject({
+      status: "playing",
+      state: { count: 1, lastPlayerId: null },
+      currentPlayerId: "p2",
+      turnNumber: 1,
+    });
+  });
+
   it("returns a stable immutable snapshot until the session revision changes", () => {
     const session = new GameSession(counterGame, players);
     const ready = session.snapshot();
