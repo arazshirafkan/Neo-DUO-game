@@ -1,0 +1,57 @@
+# ARAZ DUO Architecture Overview
+
+## Product boundary
+The first release is a local two-player browser arcade. Both players share one device. The client must remain useful without accounts, a backend, or network access after the application shell and required assets have been loaded.
+
+The architecture must leave room for optional online multiplayer, identity, cloud saves, content management, and paid infrastructure without coupling game rules to any provider.
+
+## Architectural layers
+1. **Application shell** — routing, global providers, error boundaries, navigation, and page composition.
+2. **Features** — user-facing capabilities such as the game library, settings, player setup, and game sessions.
+3. **Game modules** — metadata, engine, presentation, instructions, and tests for each individual game.
+4. **Shared platform** — game registry, lifecycle contracts, player/turn/score services, storage interfaces, localization, and theme contracts.
+5. **Adapters** — browser persistence, random source, audio, future remote APIs, and hosting-specific configuration.
+
+## Dependency direction
+- UI may depend on application contracts and game interfaces.
+- Game engines may depend only on their own domain types and small shared pure utilities.
+- Game engines must not import React, DOM APIs, storage providers, or hosting SDKs.
+- Persistence adapters serialize versioned domain snapshots; they do not own game rules.
+- Theme and locale changes must not mutate domain state.
+
+## Repository layout
+```text
+src/
+  app/                 # App composition and global styles
+  features/            # Product-level user journeys
+  games/               # Independently testable game modules
+  platform/            # Game contracts and shared services
+  shared/               # Reusable non-domain utilities and UI
+  test/                 # Test setup and test helpers
+tests/e2e/              # Browser-level user journeys
+docs/architecture/      # ADRs and architecture references
+docs/quality/           # Quality gates and release checks
+```
+Directories are introduced when their first production use is implemented; avoid empty placeholder trees.
+
+## State ownership
+- Ephemeral UI state stays close to the component that owns it.
+- Cross-feature state is introduced only when multiple independent features need it.
+- Game state belongs to the game engine/controller, not to presentation components.
+- Persisted data uses explicit schemas and versioned migrations.
+
+## Rendering and performance
+- Lazy-load game modules at route or game-launch boundaries.
+- Keep the landing shell lightweight.
+- Prefer semantic HTML and SVG for board-game rendering.
+- Use Canvas only when measured requirements justify it.
+- Respect reduced-motion preferences and avoid non-essential animation work.
+
+## Hosting portability
+Vite's base path is controlled through `VITE_BASE_PATH`. The app must not assume a root domain or GitHub Pages URL. Build output is static and can be served by any compatible static host/CDN. Hosting-specific deployment workflows remain outside domain and game modules.
+
+## Privacy and security
+- No analytics or remote telemetry by default.
+- No secrets or private credentials in client bundles.
+- Treat local persisted data as untrusted input and validate it on read.
+- External fonts and assets must be reviewed; self-hosting is preferred before production if it improves privacy/reliability.

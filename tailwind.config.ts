@@ -1,0 +1,2 @@
+import type { Config } from "tailwindcss";
+export default { content:["./index.html","./src/**/*.{ts,tsx}"],theme:{extend:{colors:{canvas:"#101014",surface:"#19191f","surface-raised":"#22222b",ink:"#f6f4f0",muted:"#a09eaa",lime:"#d7ff63",pink:"#ff7caa",violet:"#8a78ff"},fontFamily:{display:["Space Grotesk","sans-serif"],sans:["DM Sans","sans-serif"]},boxShadow:{glow:"0 0 48px rgb(215 255 99 / 12%)"}}},plugins:[]} satisfies Config;
