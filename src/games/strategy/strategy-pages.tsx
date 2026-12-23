@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import "./strategy.css";
 import type { GameModule } from "../../platform/games/game-types";
 import { getGame } from "../../catalog/game-catalog";
 import { Button } from "../../shared/ui";
