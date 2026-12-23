@@ -109,7 +109,18 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
       request.onerror = () => reject(request.error);
     });
     database.close();
-    if (typeof raw !== "string") throw new Error("Expected the saved IndexedDB session to exist.");
+    if (typeof raw !== "string") {
+      const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+        const request = database.transaction("key-value", "readonly")
+          .objectStore("key-value")
+          .getAllKeys();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const localFallbackExists = localStorage.getItem(key) !== null;
+      database.close();
+      throw new Error(`Expected the saved IndexedDB session to exist. keys=${JSON.stringify(keys)}; localFallbackExists=${localFallbackExists}; databases=${JSON.stringify(await indexedDB.databases())}`);
+    }
     localStorage.setItem(key, raw);
     sessionStorage.setItem("__force_indexeddb_failure", "1");
   });
