@@ -43,7 +43,7 @@ test("Word Battle alternates turns and rejects a repeated word", async ({ page }
   await page.goto("/#/play/word-battle");
   await page.getByRole("button", { name: /start round/i }).click();
   await page.getByPlaceholder(/enter one word/i).fill("cat");
-  await page.getByRole("button", { name: /submit word/i }).click();
+  await page.getByPlaceholder(/enter one word/i).press("Enter");
   await expect(page.locator(".social-player-badge")).toContainText("Turn: Player 2");
   await page.getByPlaceholder(/enter one word/i).fill("CAT");
   await page.getByRole("button", { name: /submit word/i }).click();
@@ -169,4 +169,17 @@ test("Deep Questions filters by intensity and keeps answers private", async ({ p
   await expect(page.getByText("A thoughtful answer")).toHaveCount(0);
   await page.getByRole("button", { name: /continue/i }).click();
   await expect(page.getByRole("textbox")).toBeVisible();
+});
+
+test("Persian social game pages render with RTL direction and localized controls", async ({ page }) => {
+  await page.addInitScript(() => {
+    const current = JSON.parse(localStorage.getItem("araz-duo:settings") ?? "{}");
+    current.data = { ...(current.data ?? {}), locale: "fa" };
+    current.schemaVersion = 2;
+    localStorage.setItem("araz-duo:settings", JSON.stringify(current));
+  });
+  await page.goto("/#/play/truth-or-dare");
+  await expect(page.locator(".app")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "حقیقت یا جرئت" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "شروع بازی" })).toBeVisible();
 });
