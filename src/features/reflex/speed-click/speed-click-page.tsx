@@ -15,7 +15,7 @@ export function SpeedClickPage() {
   const players = useMemo(() => [
     { id: "player-1", name: playerNames[0]!.trim() || t("playerOne") },
     { id: "player-2", name: playerNames[1]!.trim() || t("playerTwo") },
-  ], [playerNames, t]);
+  ], [playerNames]);
   const session = useMemo(
     () => new GameSession<SpeedClickState, SpeedClickAction>(speedClickModule, players),
     [players],
