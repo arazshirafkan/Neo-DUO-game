@@ -5,6 +5,7 @@ import {
   createChessStateFromFen,
   createChessStateFromPgn,
   type ChessAction,
+  type ChessSquare,
   type ChessState,
 } from "./engine";
 
@@ -16,8 +17,8 @@ const players: readonly Player[] = [
 function move(state: ChessState, playerId: string, from: string, to: string, promotion?: "q" | "r" | "b" | "n") {
   const action: ChessAction = {
     type: "move",
-    from: from as ChessAction & never,
-    to: to as ChessAction & never,
+    from: from as ChessSquare,
+    to: to as ChessSquare,
     ...(promotion ? { promotion } : {}),
   } as ChessAction;
   return chessEngine.applyAction(state, playerId, action);
@@ -110,9 +111,9 @@ describe("Chess rules engine", () => {
   });
 
   it("offers a fifty-move draw claim and applies the automatic 75-move rule", () => {
-    const claimable = createChessStateFromFen("8/8/8/8/8/8/4k3/6K1 w - - 100 51", players);
+    const claimable = createChessStateFromFen("4k2r/8/8/8/8/8/8/R3K2R w KQk - 100 51", players);
     expect(chessEngine.getLegalActions(claimable, "white")).toContainEqual({ type: "claim-draw", reason: "fifty-move-rule" });
-    const automatic = createChessStateFromFen("8/8/8/8/8/8/4k3/6K1 w - - 150 76", players);
+    const automatic = createChessStateFromFen("4k2r/8/8/8/8/8/8/R3K2R w KQk - 150 76", players);
     expect(chessEngine.getResult(automatic)).toEqual({ type: "draw", reason: "seventy-five-move-rule" });
   });
 
