@@ -439,6 +439,31 @@ describe("Backgammon engine", () => {
     });
   });
 
+  it("multiplies backgammon points by the accepted cube value", () => {
+    const state = withMatch(makeState(
+      { 0: 1 }, { 18: 14 },
+      { bar: { p1: 0, p2: 1 }, borneOff: { p1: 14 }, cubeValue: 2, cubeOwnerId: "p1",
+        phase: "moving", lastRoll: [1, 6], remainingDice: [1] },
+    ), matchForTests(5));
+    const finished = backgammonEngine.applyAction(state, "p1", { type: "move", from: 0, to: "off", die: 1 });
+    const match = (finished as unknown as { match: MatchStateForTests }).match;
+    expect(finished.phase).toBe("finished");
+    expect(match.scores.p1).toBe(6);
+    expect(match.history[0]).toMatchObject({ points: 6, reason: "bear-off:6:3x" });
+    expect(backgammonEngine.getResult(finished)?.reason).toBe("match-win:6:5");
+  });
+
+  it("rejects malformed match targets and inconsistent score histories", () => {
+    const initial = backgammonEngine.createInitialState(players);
+    const invalidTarget = withMatch(initial, { ...matchForTests(), target: 4 });
+    expect(backgammonEngine.validateState?.(invalidTarget)).toBe(false);
+
+    const invalidHistory = withMatch(initial, matchForTests(5, { p1: 2, p2: 0 }, 2, false, false, [
+      matchRecord(1, "p1", 1, { p1: 1, p2: 0 }),
+    ]));
+    expect(backgammonEngine.validateState?.(invalidHistory)).toBe(false);
+  });
+
   it("persists match scores, history and Crawford state through GameSession restore", () => {
     const module = createBackgammonModule(() => [2, 5]);
     const session = new GameSession(module, players);
