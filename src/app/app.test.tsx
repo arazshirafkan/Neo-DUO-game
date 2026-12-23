@@ -50,6 +50,15 @@ describe("ARAZ DUO product experience", () => {
     expect(screen.queryByText("Backgammon")).not.toBeInTheDocument();
   });
 
+  it("opens a game detail page without advertising an unfinished game as playable", async () => {
+    render(<App />);
+    await waitForSettings();
+    fireEvent.click(screen.getByRole("link", { name: /backgammon/i }));
+    expect(await screen.findByRole("heading", { name: "Backgammon" })).toBeInTheDocument();
+    expect(screen.getByText(/not playable yet/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /in development/i })).toBeDisabled();
+  });
+
   it("persists appearance settings and exposes them as accessible controls", async () => {
     render(<App />);
     await waitForSettings();
