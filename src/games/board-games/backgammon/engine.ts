@@ -37,7 +37,6 @@ export interface BackgammonMatchState {
 export type BackgammonAction =
   | { readonly type: "opening-roll" }
   | { readonly type: "roll" }
-  | { readonly type: "set-match-target"; readonly target: BackgammonMatchTarget }
   | { readonly type: "start-next-game" }
   | BackgammonMoveAction
   | { readonly type: "offer-double" }
@@ -239,9 +238,9 @@ function createInitialBoardState(playerIds: readonly [string, string]): Omit<Bac
   };
 }
 
-function createInitialMatchState(playerIds: readonly [string, string]): BackgammonMatchState {
+function createInitialMatchState(playerIds: readonly [string, string], target: BackgammonMatchTarget = DEFAULT_BACKGAMMON_MATCH_TARGET): BackgammonMatchState {
   return {
-    target: DEFAULT_BACKGAMMON_MATCH_TARGET,
+    target,
     scores: { [playerIds[0]]: 0, [playerIds[1]]: 0 },
     gameNumber: 1,
     crawfordPlayed: false,
@@ -266,14 +265,6 @@ function getMatchState(state: Readonly<BackgammonState>): BackgammonMatchState {
 
 function withMatchState(state: Readonly<BackgammonState>): BackgammonState {
   return state.match ? state as BackgammonState : { ...state, match: getMatchState(state) };
-}
-
-function canChangeMatchTarget(state: Readonly<BackgammonState>): boolean {
-  const match = getMatchState(state);
-  return state.phase === "opening-roll" && state.lastRoll === null &&
-    match.gameNumber === 1 && match.history.length === 0 &&
-    state.playerIds.every((playerId) => match.scores[playerId] === 0) &&
-    !match.crawfordPlayed;
 }
 
 function canOfferDouble(state: Readonly<BackgammonState>, playerId: string): boolean {
@@ -397,25 +388,26 @@ function validateMatchState(value: unknown, playerIds: readonly [string, string]
   return true;
 }
 
-export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDiceRoller): GameModule<BackgammonState, BackgammonAction> {
+export function createBackgammonModule(
+  rollDice: DiceRoller = secureBackgammonDiceRoller,
+  matchTarget: BackgammonMatchTarget | (() => BackgammonMatchTarget) = DEFAULT_BACKGAMMON_MATCH_TARGET,
+): GameModule<BackgammonState, BackgammonAction> {
   const engine = {
     createInitialState(players: readonly Player[]): BackgammonState {
       if (players.length !== 2 || !players[0]!.id.trim() || !players[1]!.id.trim() || players[0]!.id === players[1]!.id) {
         throw new TypeError("Backgammon requires exactly two players with non-empty unique ids.");
       }
       const playerIds: readonly [string, string] = [players[0]!.id, players[1]!.id];
-      return { ...createInitialBoardState(playerIds), match: createInitialMatchState(playerIds) };
+      const target = typeof matchTarget === "function" ? matchTarget() : matchTarget;
+      if (!(BACKGAMMON_MATCH_TARGETS as readonly number[]).includes(target)) {
+        throw new TypeError("Unsupported Backgammon match target.");
+      }
+      return { ...createInitialBoardState(playerIds), match: createInitialMatchState(playerIds, target) };
     },
     getLegalActions(state: Readonly<BackgammonState>, playerId: string): readonly BackgammonAction[] {
       if (!this.validateState(state) || !state.playerIds.includes(playerId) || state.phase === "finished") return [];
       if (state.phase === "game-finished") return [{ type: "start-next-game" }];
-      if (state.phase === "opening-roll") {
-        const actions: BackgammonAction[] = [{ type: "opening-roll" }];
-        if (canChangeMatchTarget(state)) {
-          for (const target of BACKGAMMON_MATCH_TARGETS) actions.push({ type: "set-match-target", target });
-        }
-        return actions;
-      }
+      if (state.phase === "opening-roll") return [{ type: "opening-roll" }];
       if (state.phase === "double-response") {
         return state.doubleOfferById === playerId ? [] : [{ type: "accept-double" }, { type: "reject-double" }];
       }
@@ -433,18 +425,12 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
           return action.type === "move" && candidate.from === action.from &&
             candidate.to === action.to && candidate.die === action.die;
         }
-        if (candidate.type === "set-match-target") {
-          return action.type === "set-match-target" && candidate.target === action.target;
-        }
         return true;
       });
     },
     applyAction(state: Readonly<BackgammonState>, playerId: string, action: BackgammonAction): BackgammonState {
       if (!this.isActionLegal(state, playerId, action)) throw new Error("Illegal backgammon action.");
       const current = withMatchState(state);
-      if (action.type === "set-match-target") {
-        return { ...current, match: { ...current.match!, target: action.target } };
-      }
       if (action.type === "start-next-game") {
         const match = current.match!;
         const startsCrawford = match.target > 1 && !match.crawfordPlayed &&
