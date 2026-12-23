@@ -173,7 +173,7 @@ export class IndexedDBStorageAdapter implements KeyValueStorage {
     return new Promise<Value>((resolve, reject) => {
       let transaction: IDBTransaction;
       let request: IDBRequest<Value>;
-      let result: Value;
+      let result: Value | undefined;
       let settled = false;
       const fail = (cause: unknown) => {
         if (settled) return;
@@ -192,7 +192,7 @@ export class IndexedDBStorageAdapter implements KeyValueStorage {
       transaction.oncomplete = () => {
         if (settled) return;
         settled = true;
-        resolve(result);
+        resolve(result as Value);
       };
       transaction.onerror = () => fail(transaction.error);
       transaction.onabort = () => fail(transaction.error ?? new Error("IndexedDB transaction aborted."));
