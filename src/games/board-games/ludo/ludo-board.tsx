@@ -45,6 +45,14 @@ const STACK_OFFSETS: readonly (readonly [number, number])[] = [
   [-7, -7], [7, -7], [-7, 7], [7, 7],
 ];
 
+if (TRACK_COORDINATES.length !== LUDO_TRACK_LENGTH ||
+    new Set(TRACK_COORDINATES.map(([row, column]) => `${row}:${column}`)).size !== LUDO_TRACK_LENGTH) {
+  throw new Error("Ludo board track coordinates must contain 52 unique cells.");
+}
+if (HOME_LANES.some((lane) => lane.length !== LUDO_FINISH_PROGRESS - LUDO_HOME_LANE_START)) {
+  throw new Error("Ludo home lanes must match the engine's six-cell route.");
+}
+
 interface TokenPosition {
   readonly playerId: string;
   readonly playerIndex: number;
