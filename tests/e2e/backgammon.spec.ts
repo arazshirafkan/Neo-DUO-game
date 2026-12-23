@@ -94,6 +94,29 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
   const playerStrip = page.locator(".backgammon-player-strip");
   await expect(playerStrip.getByText("Mina", { exact: true })).toBeVisible();
   await expect(playerStrip.getByText("Arman", { exact: true })).toBeVisible();
+  const storageAfterIndexedDbRestore = await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("araz-duo");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("IndexedDB open was blocked."));
+    });
+    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+      const request = database.transaction("key-value", "readonly")
+        .objectStore("key-value")
+        .getAllKeys();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return {
+      origin: location.origin,
+      databaseNames: await indexedDB.databases(),
+      keys: keys.map(String),
+      localStorageKeys: Object.keys(localStorage),
+    };
+  });
+  console.log("Backgammon storage after IndexedDB restore:", JSON.stringify(storageAfterIndexedDbRestore));
 
   // Reuse the verified snapshot and simulate a browser where IndexedDB is denied.
   await page.evaluate((raw) => {
