@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test.describe("ARAZ DUO accessibility foundations", () => {
   test("provides named controls and a valid bilingual document direction", async ({ page }) => {
     await page.goto("/");
+    const welcome = page.getByRole("dialog");
+    if (await welcome.count()) await welcome.getByRole("button").click();
     await expect(page.getByRole("main")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
@@ -27,6 +29,8 @@ test.describe("ARAZ DUO accessibility foundations", () => {
 
   test("skip navigation focuses main content without changing the application route", async ({ page }) => {
     await page.goto("/");
+    const welcome = page.getByRole("dialog");
+    if (await welcome.count()) await welcome.getByRole("button").click();
     await page.waitForFunction(() => window.location.hash === "#/");
     const initialUrl = page.url();
     const skipLink = page.getByRole("link", { name: /skip to main content/i });
