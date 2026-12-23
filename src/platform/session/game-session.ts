@@ -31,6 +31,8 @@ export class GameSession<State, Action> {
   private state: State | null = null;
   private result: GameResult | null = null;
   private revision = 0;
+  private cachedSnapshot: GameSessionSnapshot<State> | null = null;
+  private cachedSnapshotRevision = -1;
   private readonly listeners = new Set<() => void>();
 
   constructor(private readonly game: GameModule<State, Action>, players: readonly Player[]) {
@@ -193,7 +195,8 @@ export class GameSession<State, Action> {
   }
 
   snapshot(): GameSessionSnapshot<State> {
-    return Object.freeze({
+    if (this.cachedSnapshot && this.cachedSnapshotRevision === this.revision) return this.cachedSnapshot;
+    this.cachedSnapshot = Object.freeze({
       gameId: this.game.definition.id,
       status: this.status,
       state: this.state === null ? null : cloneData(this.state),
@@ -203,6 +206,8 @@ export class GameSession<State, Action> {
       revision: this.revision,
       result: this.result ? cloneData(this.result) : null,
     });
+    this.cachedSnapshotRevision = this.revision;
+    return this.cachedSnapshot;
   }
 
   private emit(): void {
