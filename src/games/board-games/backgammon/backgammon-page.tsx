@@ -70,19 +70,20 @@ export function BackgammonPage() {
   } as CSSProperties;
 
   const runAction = (action: BackgammonAction) => {
-    if (!currentPlayerId) return;
+    if (isRestoring || snapshot.status !== "playing" || !currentPlayerId) return;
     const result = session.applyAction(currentPlayerId, action);
     if (!result.ok) return;
     setSelectedFrom(null);
     setMoveChoices([]);
   };
   const selectSource = (source: BackgammonSource) => {
-    if (!legalMoves.some((move) => move.from === source)) return;
+    if (isRestoring || snapshot.status !== "playing" || !legalMoves.some((move) => move.from === source)) return;
     setSelectedFrom((current) => current === source ? null : source);
     setMoveChoices([]);
   };
   const executeMove = (move: BackgammonMoveAction) => runAction(move);
   const handlePointClick = (pointIndex: number) => {
+    if (isRestoring || snapshot.status !== "playing") return;
     if (selectedFrom === null) {
       selectSource(pointIndex);
       return;
@@ -103,14 +104,18 @@ export function BackgammonPage() {
       handlePointClick(pointIndex);
     }
   };
-  const start = () => { session.start(); };
+  const start = () => {
+    if (!isRestoring && snapshot.status === "ready") session.start();
+  };
   const rematch = () => {
+    if (isRestoring || snapshot.status !== "finished") return;
     session.reset();
     session.start();
     setSelectedFrom(null);
     setMoveChoices([]);
   };
   const undo = () => {
+    if (isRestoring || !snapshot.canUndo) return;
     session.undoLastAction();
     setSelectedFrom(null);
     setMoveChoices([]);
@@ -146,7 +151,7 @@ export function BackgammonPage() {
       {isRestoring ? <Card className="backgammon-loading"><span>{settings.locale === "fa" ? "در حال بازیابی بازی..." : "Restoring your game..."}</span></Card> : null}
       {persistenceError ? <div className="backgammon-warning" role="status">{copy.persistenceWarning}</div> : null}
 
-      <section className="backgammon-player-strip" aria-label="Players">
+      <section className="backgammon-player-strip" aria-label={copy.playersLabel}>
         {players.map((player, index) => (
           <Card className={`backgammon-player-card ${currentPlayerId === player.id ? "is-active" : ""}`} key={player.id}>
             <span className={`backgammon-player-chip ${index === 0 ? "is-light" : "is-dark"}`} />
@@ -162,8 +167,8 @@ export function BackgammonPage() {
         ))}
       </section>
 
-      <section className="backgammon-board-wrap" aria-label="Backgammon board">
-        <svg className="backgammon-board" viewBox="0 0 1000 640" role="group" aria-label={settings.locale === "fa" ? "صفحه تخته‌نرد" : "Backgammon board"}>
+      <section className="backgammon-board-wrap" aria-label={copy.boardLabel}>
+        <svg className="backgammon-board" viewBox="0 0 1000 640" role="group" aria-label={copy.boardLabel}>
           <defs>
             <linearGradient id="board-wood" x1="0" x2="1" y1="0" y2="1">
               <stop offset="0" stopColor="var(--board-trim)" stopOpacity=".45" />
@@ -186,11 +191,13 @@ export function BackgammonPage() {
             const owner = point?.ownerId;
             const isSelected = selectedFrom === pointIndex;
             const isTarget = targetPoints.has(pointIndex);
+            const isInteractive = !isRestoring && snapshot.status === "playing" &&
+              (legalMoves.some((move) => move.from === pointIndex) || selectedMoves.some((move) => move.to === pointIndex));
             const fill = column % 2 === 0 ? "var(--point-light)" : "var(--point-dark)";
             return (
-              <g key={pointIndex} role="button" tabIndex={0} aria-pressed={isSelected} aria-label={`${copy.point} ${pointIndex + 1}, ${point?.count ?? 0}`}
+              <g key={pointIndex} role="button" tabIndex={isInteractive ? 0 : -1} aria-disabled={!isInteractive} aria-pressed={isSelected} aria-label={`${copy.point} ${pointIndex + 1}, ${point?.count ?? 0}`}
                 className={`backgammon-point ${isSelected ? "is-selected" : ""} ${isTarget ? "is-target" : ""}`}
-                onClick={() => handlePointClick(pointIndex)} onKeyDown={(event) => handleKey(event, pointIndex)}>
+                onClick={() => { if (isInteractive) handlePointClick(pointIndex); }} onKeyDown={(event) => { if (isInteractive) handleKey(event, pointIndex); }}>
                 <polygon points={`${x - 27},55 ${x + 27},55 ${x},270`} fill={fill} />
                 {owner ? Array.from({ length: Math.min(point!.count, 5) }, (_, stack) => (
                   <circle key={stack} cx={x} cy={91 + stack * 34} r="17" fill={owner === state?.playerIds[0] ? "var(--piece-light)" : "var(--piece-dark)"} stroke={owner === state?.playerIds[0] ? "var(--piece-light-edge)" : "var(--piece-dark-edge)"} strokeWidth="3" />
@@ -206,11 +213,13 @@ export function BackgammonPage() {
             const owner = point?.ownerId;
             const isSelected = selectedFrom === pointIndex;
             const isTarget = targetPoints.has(pointIndex);
+            const isInteractive = !isRestoring && snapshot.status === "playing" &&
+              (legalMoves.some((move) => move.from === pointIndex) || selectedMoves.some((move) => move.to === pointIndex));
             const fill = column % 2 === 0 ? "var(--point-dark)" : "var(--point-light)";
             return (
-              <g key={pointIndex} role="button" tabIndex={0} aria-pressed={isSelected} aria-label={`${copy.point} ${pointIndex + 1}, ${point?.count ?? 0}`}
+              <g key={pointIndex} role="button" tabIndex={isInteractive ? 0 : -1} aria-disabled={!isInteractive} aria-pressed={isSelected} aria-label={`${copy.point} ${pointIndex + 1}, ${point?.count ?? 0}`}
                 className={`backgammon-point ${isSelected ? "is-selected" : ""} ${isTarget ? "is-target" : ""}`}
-                onClick={() => handlePointClick(pointIndex)} onKeyDown={(event) => handleKey(event, pointIndex)}>
+                onClick={() => { if (isInteractive) handlePointClick(pointIndex); }} onKeyDown={(event) => { if (isInteractive) handleKey(event, pointIndex); }}>
                 <polygon points={`${x - 27},585 ${x + 27},585 ${x},370`} fill={fill} />
                 {owner ? Array.from({ length: Math.min(point!.count, 5) }, (_, stack) => (
                   <circle key={stack} cx={x} cy={549 - stack * 34} r="17" fill={owner === state?.playerIds[0] ? "var(--piece-light)" : "var(--piece-dark)"} stroke={owner === state?.playerIds[0] ? "var(--piece-light-edge)" : "var(--piece-dark-edge)"} strokeWidth="3" />
@@ -245,7 +254,7 @@ export function BackgammonPage() {
               ? "هر بازیکن ۱۵ مهره دارد. مهره‌ها را با دو تاس در جهت حرکت خود جابه‌جا کن؛ خانه‌ای با دو یا چند مهره حریف بسته است. تک‌مهره حریف را بزن و از بار دوباره وارد کن. پس از ورود همه مهره‌ها به خانه داخلی، آن‌ها را خارج کن."
               : "Each player has 15 checkers. Move in your direction using both dice; points with two or more opposing checkers are blocked. Hit a lone opposing checker and re-enter it from the bar. Once all your checkers reach your home board, bear them off."}</p>
             <div className="backgammon-example"><Sparkles size={15} /><span>{settings.locale === "fa" ? "تاس جفت چهار حرکت می‌دهد؛ اگر فقط یک تاس قابل استفاده باشد، در صورت امکان باید عدد بزرگ‌تر را بازی کنی." : "Doubles give you four moves. If only one of two different dice can be played, you must use the higher die when possible."}</span></div>
-            <Button size="lg" onClick={start}>{copy.start}</Button>
+            <Button size="lg" disabled={isRestoring} onClick={start}>{copy.start}</Button>
           </Card>
         ) : null}
 
@@ -254,20 +263,20 @@ export function BackgammonPage() {
             {state.phase === "opening-roll" ? (
               <div className="backgammon-action-row">
                 {state.lastRoll?.[0] === state.lastRoll?.[1] ? <p>{copy.openingTie}</p> : null}
-                <Button size="lg" onClick={() => runAction({ type: "opening-roll" })}>{copy.openingRoll}</Button>
+                <Button size="lg" disabled={isRestoring} onClick={() => runAction({ type: "opening-roll" })}>{copy.openingRoll}</Button>
               </div>
             ) : null}
             {state.phase === "awaiting-roll" ? (
               <div className="backgammon-action-row">
-                <Button size="lg" onClick={() => runAction({ type: "roll" })}>{copy.roll}</Button>
-                {legalActions.some((action) => action.type === "offer-double") ? <Button variant="secondary" onClick={() => runAction({ type: "offer-double" })}>{copy.offerDouble}</Button> : null}
+                <Button size="lg" disabled={isRestoring} onClick={() => runAction({ type: "roll" })}>{copy.roll}</Button>
+                {legalActions.some((action) => action.type === "offer-double") ? <Button variant="secondary" disabled={isRestoring} onClick={() => runAction({ type: "offer-double" })}>{copy.offerDouble}</Button> : null}
               </div>
             ) : null}
             {state.phase === "double-response" ? (
               <div className="backgammon-action-row">
                 <p>{copy.doubleOffered}</p>
-                <Button size="lg" onClick={() => runAction({ type: "accept-double" })}>{copy.acceptDouble}</Button>
-                <Button variant="secondary" onClick={() => runAction({ type: "reject-double" })}>{copy.rejectDouble}</Button>
+                <Button size="lg" disabled={isRestoring} onClick={() => runAction({ type: "accept-double" })}>{copy.acceptDouble}</Button>
+                <Button variant="secondary" disabled={isRestoring} onClick={() => runAction({ type: "reject-double" })}>{copy.rejectDouble}</Button>
               </div>
             ) : null}
             {state.phase === "moving" ? (
@@ -279,9 +288,9 @@ export function BackgammonPage() {
             ) : null}
             {state.turnEnded && state.lastRoll ? <p className="backgammon-no-moves" role="status">{copy.noMoves}</p> : null}
             <div className="backgammon-bar-actions">
-              <Button variant={selectedFrom === "bar" ? "primary" : "secondary"} disabled={(state.bar[currentPlayerId ?? ""] ?? 0) === 0} onClick={() => selectSource("bar")}>{copy.bar}: {state.bar[currentPlayerId ?? ""] ?? 0}</Button>
-              <Button variant="secondary" disabled={!selectedMoves.some((move) => move.to === "off")} onClick={handleOffClick}>{copy.bearOff}</Button>
-              {snapshot.canUndo ? <Button variant="secondary" onClick={undo}>{copy.undo}</Button> : null}
+              <Button variant={selectedFrom === "bar" ? "primary" : "secondary"} disabled={isRestoring || snapshot.status !== "playing" || (state.bar[currentPlayerId ?? ""] ?? 0) === 0} onClick={() => selectSource("bar")}>{copy.bar}: {state.bar[currentPlayerId ?? ""] ?? 0}</Button>
+              <Button variant="secondary" disabled={isRestoring || snapshot.status !== "playing" || !selectedMoves.some((move) => move.to === "off")} onClick={handleOffClick}>{copy.bearOff}</Button>
+              {snapshot.canUndo ? <Button variant="secondary" disabled={isRestoring} onClick={undo}>{copy.undo}</Button> : null}
             </div>
             {selectedFrom !== null ? (
               <Card className="backgammon-move-panel">
@@ -301,7 +310,7 @@ export function BackgammonPage() {
                 <h3>{copy.legalMoves}</h3>
                 <div className="backgammon-move-list">
                   {moveChoices.map((move) => (
-                    <Button key={`${move.from}:${move.to}:${move.die}`} size="sm" onClick={() => executeMove(move)}>{copy.useDie} {move.die}</Button>
+                    <Button key={`${move.from}:${move.to}:${move.die}`} size="sm" disabled={isRestoring} onClick={() => executeMove(move)}>{copy.useDie} {move.die}</Button>
                   ))}
                 </div>
               </Card>
