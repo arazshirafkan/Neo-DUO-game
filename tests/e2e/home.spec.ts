@@ -1,13 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function openPlayableGame(page: Page, gameName: string) {
+async function openPlayableGame(page: Page, gameId: string, gameName: string) {
   await page.goto("/");
+  const main = page.locator("main");
+  if (await main.getAttribute("dir") === "rtl") {
+    await page.getByRole("button", { name: /english/i }).click();
+    await expect(main).toHaveAttribute("dir", "ltr");
+  }
   await page.getByRole("link", { name: /explore the collection/i }).click();
   const search = page.getByRole("textbox", { name: /search the collection/i });
   await search.fill(gameName);
-  await page.getByRole("link", { name: new RegExp(gameName, "i") }).click();
-  await expect(page.getByRole("heading", { level: 1, name: new RegExp(gameName, "i") })).toBeVisible();
-  await page.getByRole("link", { name: /play now/i }).click();
+  await expect(page.locator(".result-count")).toContainText("1");
+  await page.locator(`a[href="#/games/${gameId}"]`).click();
+  await expect(main.locator("h1")).toBeVisible();
+  await page.locator(`a[href="#/play/${gameId}"]`).click();
 }
 
 test("landing page exposes the game packs and language switch", async ({ page }) => {
@@ -21,13 +27,13 @@ test("landing page exposes the game packs and language switch", async ({ page })
 });
 
 test("Reaction Duel starts and exposes the reaction control", async ({ page }) => {
-  await openPlayableGame(page, "Reaction Duel");
+  await openPlayableGame(page, "reaction-duel", "Reaction Duel");
   await page.getByRole("button", { name: /start game/i }).click();
   await expect(page.getByRole("button", { name: /wait for green/i })).toBeVisible();
 });
 
 test("Speed Click starts a timed round and accepts clicks", async ({ page }) => {
-  await openPlayableGame(page, "Speed Click");
+  await openPlayableGame(page, "speed-click", "Speed Click");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
   const clickPad = page.getByRole("button", { name: /click fast/i });
@@ -37,7 +43,7 @@ test("Speed Click starts a timed round and accepts clicks", async ({ page }) => 
 });
 
 test("Color Rush starts a round and accepts a color answer", async ({ page }) => {
-  await openPlayableGame(page, "Color Rush");
+  await openPlayableGame(page, "color-rush", "Color Rush");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
   const choices = page.getByRole("group", { name: /choose the matching color/i });
@@ -47,7 +53,7 @@ test("Color Rush starts a round and accepts a color answer", async ({ page }) =>
 });
 
 test("Memory Flash reveals a sequence and accepts input", async ({ page }) => {
-  await openPlayableGame(page, "Memory Flash");
+  await openPlayableGame(page, "memory-flash", "Memory Flash");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
   await expect(page.getByRole("group", { name: /repeat the sequence/i })).toBeVisible({ timeout: 5000 });
@@ -55,7 +61,7 @@ test("Memory Flash reveals a sequence and accepts input", async ({ page }) => {
 });
 
 test("Quick Math Duel generates answer choices", async ({ page }) => {
-  await openPlayableGame(page, "Quick Math Duel");
+  await openPlayableGame(page, "quick-math-duel", "Quick Math Duel");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
   const choices = page.getByRole("group", { name: /choose the answer/i });
@@ -65,7 +71,7 @@ test("Quick Math Duel generates answer choices", async ({ page }) => {
 });
 
 test("Pattern Race generates a sequence and answer choices", async ({ page }) => {
-  await openPlayableGame(page, "Pattern Race");
+  await openPlayableGame(page, "pattern-race", "Pattern Race");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
   const choices = page.getByRole("group", { name: /choose the next symbol/i });
