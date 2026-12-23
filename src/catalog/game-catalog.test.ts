@@ -8,7 +8,7 @@ describe("game catalogue", () => {
     expect(GAME_CATALOG.filter((game) => game.pack === "board-games").map((game) => game.id))
       .toEqual(["backgammon", "ludo", "chess"]);
     expect(GAME_CATALOG.filter((game) => game.status === "playable").map((game) => game.id))
-      .toEqual(["reaction-duel", "speed-click", "color-rush"]);
+      .toEqual(["reaction-duel", "speed-click", "color-rush", "memory-flash"]);
   });
 
   it("uses unique stable IDs and complete bilingual two-player metadata", () => {
