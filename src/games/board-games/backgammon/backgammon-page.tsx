@@ -49,8 +49,8 @@ export function BackgammonPage() {
   const legalActions = useMemo(() => state && currentPlayerId
     ? backgammonEngine.getLegalActions(state, currentPlayerId)
     : [], [state, currentPlayerId]);
-  const legalMoves = legalActions.filter((action): action is BackgammonMoveAction => action.type === "move");
-  const selectedMoves = selectedFrom === null ? [] : legalMoves.filter((move) => move.from === selectedFrom);
+  const legalMoves = useMemo(() => legalActions.filter((action): action is BackgammonMoveAction => action.type === "move"), [legalActions]);
+  const selectedMoves = useMemo(() => selectedFrom === null ? [] : legalMoves.filter((move) => move.from === selectedFrom), [selectedFrom, legalMoves]);
   const targetPoints = useMemo(() => new Set(selectedMoves.flatMap((move) => typeof move.to === "number" ? [move.to] : [])), [selectedMoves]);
   const currentPlayer = players.find((player) => player.id === currentPlayerId);
   const resolvedTheme = theme.resolved;
