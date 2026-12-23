@@ -96,7 +96,7 @@ export function OurMemoriesPage() {
     anchor.href = url;
     anchor.download = "araz-duo-memories.json";
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
