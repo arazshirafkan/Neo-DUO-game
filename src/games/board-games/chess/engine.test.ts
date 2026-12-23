@@ -149,6 +149,7 @@ describe("Chess rules engine", () => {
     expect(restored.fen).toBe(state.fen);
     expect(chessEngine.validateState(restored)).toBe(true);
     expect(chessEngine.validateState({ ...state, fen: "not a FEN" })).toBe(false);
+    expect(chessEngine.validateState({ ...state, rulesVersion: 2 })).toBe(false);
   });
 
   it("rejects a saved state whose initial FEN disagrees with the PGN setup header", () => {
