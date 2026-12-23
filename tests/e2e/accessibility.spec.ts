@@ -33,7 +33,7 @@ test.describe("ARAZ DUO accessibility foundations", () => {
     await expect(skipLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("main")).toBeFocused();
-    await expect(page).toHaveURL(new RegExp(initialHash.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"));
+    await expect(page).toHaveURL(initialUrl);
     await expect(page.getByRole("heading", { name: /good times/i })).toBeVisible();
   });
 
