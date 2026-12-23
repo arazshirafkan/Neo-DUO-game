@@ -14,6 +14,7 @@ import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
 import { ColorRushPage } from "../games/reflex/color-rush/color-rush-page";
 import { MemoryFlashPage } from "../games/reflex/memory-flash/memory-flash-page";
 import { TimedChallengePage } from "../games/reflex/shared/timed-challenge-page";
+import { BackgammonPage } from "../games/board-games/backgammon/backgammon-page";
 
 type Route =
   | { readonly name: "home" }
@@ -86,7 +87,7 @@ export function App() {
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
     { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || ((route.name === "game" || route.name === "play") && !["backgammon", "ludo", "chess"].includes(route.id)) },
-    { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: route.name === "pack" && route.id === "board-games" },
+    { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: (route.name === "pack" && route.id === "board-games") || ((route.name === "game" || route.name === "play") && ["backgammon", "ludo", "chess"].includes(route.id)) },
     { href: "#/settings", label: copy.navSettings, icon: Settings, active: route.name === "settings" },
   ];
 
@@ -123,7 +124,7 @@ export function App() {
           {route.name === "settings" && <SettingsPage />}
           {route.name === "pack" && <PackPage packId={route.id} />}
           {route.name === "game" && <GameDetailPage gameId={route.id} />}
-          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : <NotFoundPage />)}
+          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : <NotFoundPage />)}
           {route.name === "not-found" && <NotFoundPage />}
         </AppErrorBoundary>
       </main>
