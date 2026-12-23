@@ -6,6 +6,8 @@ import { gameLibraryCopy } from "../platform/localization/game-library-copy";
 import { getGame, getPack } from "../catalog/game-catalog";
 import { Button, IconButton } from "../shared/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
+import { OnboardingDialog } from "./onboarding-dialog";
+import { AppErrorBoundary } from "./app-error-boundary";
 import { ReactionDuelPage } from "../games/reflex/reaction-duel/reaction-duel-page";
 import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
 import { ColorRushPage } from "../games/reflex/color-rush/color-rush-page";
@@ -36,11 +38,12 @@ function parseRoute(hash: string): Route {
 }
 
 export function App() {
-  const { settings, updateSettings, storageAvailable } = useAppSettings();
+  const { settings, updateSettings, storageAvailable, isLoaded } = useAppSettings();
   const t = (key: MessageKey) => translate(settings.locale, key);
   const copy = gameLibraryCopy[settings.locale];
   const isPersian = settings.locale === "fa";
   const [hash, setHash] = useState(() => window.location.hash);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const route = parseRoute(hash);
   const routeId = "id" in route ? route.id : "";
   const isDark = document.documentElement.dataset["theme"] !== "light";
@@ -60,11 +63,24 @@ export function App() {
     if (route.name === "game" || route.name === "play") pageTitle = getGame(routeId)?.title[settings.locale] ?? pageTitle;
     if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
     document.title = `${pageTitle} | ARAZ DUO`;
-    document.getElementById("main-content")?.scrollIntoView?.({
+    const main = document.getElementById("main-content");
+    main?.focus({ preventScroll: true });
+    main?.scrollIntoView?.({
       block: "start",
       behavior: settings.motion === "reduced" ? "auto" : "smooth",
     });
   }, [route.name, routeId, settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
@@ -75,6 +91,7 @@ export function App() {
 
   return (
     <div className={isPersian ? "app app--rtl" : "app"} dir={isPersian ? "rtl" : "ltr"} data-storage-available={storageAvailable}>
+      <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>{copy.skipToContent}</a>
       <header className="topbar">
         <a className="brand" href="#/" aria-label={t("brand") + " home"}>
           <span className="brand-mark">A<span>+</span></span><span>ARAZ <strong>DUO</strong></span>
@@ -96,14 +113,18 @@ export function App() {
         </div>
       </header>
 
-      <main id="main-content" className="app-content" dir={isPersian ? "rtl" : "ltr"}>
-        {route.name === "home" && <HomePage />}
-        {route.name === "library" && <LibraryPage />}
-        {route.name === "settings" && <SettingsPage />}
-        {route.name === "pack" && <PackPage packId={route.id} />}
-        {route.name === "game" && <GameDetailPage gameId={route.id} />}
-        {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : <NotFoundPage />)}
-        {route.name === "not-found" && <NotFoundPage />}
+      {!isOnline && <div className="status-banner status-banner--offline" role="status">{copy.offlineBanner}</div>}
+      {!storageAvailable && <div className="status-banner status-banner--storage" role="status">{copy.storageBanner}</div>}
+      <main id="main-content" className="app-content" dir={isPersian ? "rtl" : "ltr"} tabIndex={-1}>
+        <AppErrorBoundary>
+          {route.name === "home" && <HomePage />}
+          {route.name === "library" && <LibraryPage />}
+          {route.name === "settings" && <SettingsPage />}
+          {route.name === "pack" && <PackPage packId={route.id} />}
+          {route.name === "game" && <GameDetailPage gameId={route.id} />}
+          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : <NotFoundPage />)}
+          {route.name === "not-found" && <NotFoundPage />}
+        </AppErrorBoundary>
       </main>
 
       <footer className="footer">
@@ -117,7 +138,9 @@ export function App() {
           <item.icon size={19} aria-hidden="true" /><span>{item.label}</span>
         </a>)}
       </nav>
-      <p className="sr-only" aria-live="polite">{storageAvailable ? "" : copy.storageUnavailable}</p>
+      {isLoaded && !settings.onboardingCompleted && (
+        <OnboardingDialog copy={copy} onComplete={() => updateSettings({ onboardingCompleted: true })} />
+      )}
     </div>
   );
 }
