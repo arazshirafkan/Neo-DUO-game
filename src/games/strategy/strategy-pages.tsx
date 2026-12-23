@@ -65,7 +65,7 @@ function TicTacToePage() {
 
 function ConnectFourPage() {
   const gameState = useStrategyGame("connect-four", connectFourModule);
-  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
+  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const drop = (column: number) => {
     if (snapshot.currentPlayerId) session.applyAction(snapshot.currentPlayerId, { type: "drop", column });
@@ -74,7 +74,7 @@ function ConnectFourPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "مهره را در یکی از هفت ستون بینداز. مهره به پایین‌ترین خانه خالی می‌رود. اولین بازیکنی که چهار مهره را افقی، عمودی یا مورب به هم وصل کند برنده است." : "Drop a disc into one of seven columns. It falls to the lowest open cell. Connect four horizontally, vertically or diagonally to win."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="connect-four-wrap">
           <div className="connect-four-drop-row">
@@ -98,7 +98,7 @@ function ConnectFourPage() {
 
 function DotsAndBoxesPage() {
   const gameState = useStrategyGame("dots-and-boxes", dotsAndBoxesModule);
-  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
+  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const current = snapshot.currentPlayerId;
   const drawEdge = (action: DotsAndBoxesAction) => {
@@ -111,7 +111,7 @@ function DotsAndBoxesPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "به نوبت یک ضلع را رسم کنید. هرکس با بستن یک مربع، آن خانه را می‌گیرد و یک نوبت اضافه بازی می‌کند. در پایان، بازیکنی که مربع‌های بیشتری داشته باشد برنده است." : "Take turns drawing one edge. Complete a box to claim it and earn another turn. The player with the most boxes when all edges are drawn wins."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy}
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}
       scoreByPlayer={state?.scores}>
       {state && (
         <div className="dots-board-wrap">
@@ -146,7 +146,7 @@ function DotsAndBoxesPage() {
 
 function ReversiPage() {
   const gameState = useStrategyGame("reversi", reversiModule);
-  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
+  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const legal = useMemo(() => state && snapshot.currentPlayerId ? new Set(reversiEngine.getLegalActions(state, snapshot.currentPlayerId).map((move) => `${move.row},${move.column}`)) : new Set<string>(), [state, snapshot.currentPlayerId]);
   const discs = state ? state.board.flat().filter((cell) => cell !== null).length : 0;
@@ -182,7 +182,7 @@ function ReversiPage() {
 
 function NimPage() {
   const gameState = useStrategyGame("nim", nimModule);
-  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
+  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const take = (pileIndex: number, count: number) => {
     if (snapshot.currentPlayerId) session.applyAction(snapshot.currentPlayerId, { type: "take", pileIndex, count });
@@ -191,7 +191,7 @@ function NimPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "از یکی از سه دسته، هر تعداد مهره که می‌خواهی بردار؛ اما فقط از یک دسته در هر نوبت. کسی که آخرین مهره را بردارد برنده است." : "Take any positive number of objects from exactly one pile on your turn. The player who takes the last object wins."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="nim-piles">
           {state.piles.map((pile, pileIndex) => (
@@ -228,7 +228,7 @@ function getPlacedCells(fleet: readonly ShipPlacement[]): Set<string> {
 
 function BattleshipPage() {
   const gameState = useStrategyGame("battleship", battleshipModule);
-  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
+  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const currentId = snapshot.currentPlayerId;
   const opponentId = players.find((player) => player.id !== currentId)?.id ?? "";
