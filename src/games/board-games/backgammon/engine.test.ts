@@ -269,6 +269,24 @@ describe("Backgammon engine", () => {
     expect(backgammonEngine.getLegalActions(invalid, "p1")).toEqual([]);
   });
 
+  it("rejects remaining dice that were not present in the recorded roll and malformed player keys", () => {
+    const initial = backgammonEngine.createInitialState(players);
+    expect(backgammonEngine.validateState?.({
+      ...initial,
+      phase: "moving",
+      lastRoll: [2, 3],
+      remainingDice: [6],
+    })).toBe(false);
+    expect(backgammonEngine.validateState?.({
+      ...initial,
+      bar: { p1: 0, p2: 0, intruder: 0 },
+    })).toBe(false);
+    expect(backgammonEngine.validateState?.({
+      ...initial,
+      playerIds: ["", "p2"],
+    })).toBe(false);
+  });
+
   it("preserves checker totals and validates state after every legal move", () => {
     const module = createBackgammonModule(() => [3, 5]);
     const initial = { ...module.engine.createInitialState(players), phase: "awaiting-roll" as const };
