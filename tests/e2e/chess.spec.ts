@@ -80,7 +80,7 @@ test("supports undo, theme persistence and Persian RTL without mirroring the boa
   await page.getByRole("button", { name: /flip board/i }).click();
 
   await page.getByLabel("Board surface").selectOption({ index: 1 });
-  await page.getByLabel("Pieces").selectOption({ index: 1 });
+  await page.locator(".chess-theme-grid select").nth(2).selectOption({ index: 1 });
   await page.getByRole("button", { name: /فارسی/i }).click();
   await expect(page.locator(".chess-page")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { level: 1, name: "شطرنج" })).toBeVisible();
@@ -88,7 +88,7 @@ test("supports undo, theme persistence and Persian RTL without mirroring the boa
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "شطرنج" })).toBeVisible();
   await expect(page.getByLabel("سطح تخته")).toHaveValue("royal-gold");
-  await expect(page.getByLabel("مهره‌ها")).toHaveValue("jade-coral");
+  await expect(page.locator(".chess-theme-grid select").nth(2)).toHaveValue("jade-coral");
 });
 
 
