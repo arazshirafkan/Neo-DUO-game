@@ -2,7 +2,7 @@ export interface KeyValueStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
-  clear(): Promise<void>;
+  clear(prefix: string): Promise<void>;
 }
 
 export type StorageOperation = "read" | "write" | "remove" | "clear";
@@ -56,11 +56,19 @@ export class LocalStorageAdapter implements KeyValueStorage {
     }
   }
 
-  async clear(): Promise<void> {
+  async clear(prefix: string): Promise<void> {
+    if (typeof prefix !== "string" || prefix.trim().length === 0) {
+      throw new StorageAdapterError("clear", "A non-empty storage key prefix is required.");
+    }
     try {
-      this.storage.clear();
+      const matchingKeys: string[] = [];
+      for (let index = 0; index < this.storage.length; index += 1) {
+        const key = this.storage.key(index);
+        if (key?.startsWith(prefix)) matchingKeys.push(key);
+      }
+      for (const key of matchingKeys) this.storage.removeItem(key);
     } catch (cause) {
-      throw new StorageAdapterError("clear", "Could not clear local storage.", { cause });
+      throw new StorageAdapterError("clear", `Could not clear storage keys with prefix "${prefix}".`, { cause });
     }
   }
 }
