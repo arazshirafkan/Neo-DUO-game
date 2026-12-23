@@ -92,6 +92,49 @@ describe("GameSession", () => {
     });
   });
 
+  it("restores a playing session with its current player, state and turn number", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    const saved = original.snapshot();
+    const restored = new GameSession(counterGame, players);
+    expect(restored.restore(saved)).toMatchObject({
+      status: "playing", currentPlayerId: "p2", turnNumber: 2,
+      state: { count: 1, lastPlayerId: "p1" },
+    });
+    expect(restored.applyAction("p2", increment).ok).toBe(true);
+    expect(restored.snapshot().result).toEqual({ type: "win", winnerId: "p2" });
+  });
+
+  it("restores finished sessions and rejects inconsistent snapshots", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    original.applyAction("p2", increment);
+    const saved = original.snapshot();
+    const restored = new GameSession(counterGame, players);
+    expect(restored.restore(saved)).toMatchObject({ status: "finished", result: { type: "win", winnerId: "p2" } });
+    const invalid = new GameSession(counterGame, players);
+    expect(() => invalid.restore({ ...saved, currentPlayerId: "outsider" })).toThrow(TypeError);
+    const wrongGame = new GameSession({ ...counterGame, definition: { ...counterGame.definition, id: "another-game" } }, players);
+    expect(() => wrongGame.restore(saved)).toThrow(TypeError);
+  });
+
+  it("notifies subscribers only after committed state changes", () => {
+    const session = new GameSession(counterGame, players);
+    let notifications = 0;
+    const unsubscribe = session.subscribe(() => { notifications += 1; });
+    session.start();
+    session.applyAction("p1", increment);
+    session.pause();
+    session.resume();
+    session.reset();
+    expect(notifications).toBe(5);
+    unsubscribe();
+    session.start();
+    expect(notifications).toBe(5);
+  });
+
   it("supports pause, resume and reset", () => {
     const session = new GameSession(counterGame, players);
     session.start();
