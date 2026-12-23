@@ -69,11 +69,11 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("tot-future","this-or-that","پس‌انداز برای سفر یا بهتر کردن فضای خانه؟","Save for a future trip or improve your home?","deep","choice",[choice("a","پس‌انداز سفر","Save for a trip"),choice("b","بهبود خانه","Improve the home")],"future"),
   ],
   "deep-questions": [
-    card("deep-success","deep-questions","موفقیت برای تو بیشتر به چه معناست؟","What does success mean most to you?","medium"),
-    card("deep-support","deep-questions","وقتی روز سختی داری، چه نوع حمایتی برایت مفیدتر است؟","When you have a hard day, what kind of support helps most?","medium"),
-    card("deep-growth","deep-questions","در یک سال گذشته درباره خودت چه چیزی یاد گرفته‌ای؟","What have you learned about yourself over the past year?","medium"),
-    card("deep-future","deep-questions","دوست داری زندگی روزمره‌ات در چند سال آینده چه تغییری کند؟","What would you like to change about your everyday life in a few years?","deep"),
-    card("deep-calm","deep-questions","چه کار ساده‌ای در یک روز معمولی حالت را بهتر می‌کند؟","What simple thing can make an ordinary day better for you?","light"),
+    card("deep-success","deep-questions","موفقیت برای تو بیشتر به چه معناست؟","What does success mean most to you?","medium","question",undefined,"growth"),
+    card("deep-support","deep-questions","وقتی روز سختی داری، چه نوع حمایتی برایت مفیدتر است؟","When you have a hard day, what kind of support helps most?","medium","question",undefined,"support"),
+    card("deep-growth","deep-questions","در یک سال گذشته درباره خودت چه چیزی یاد گرفته‌ای؟","What have you learned about yourself over the past year?","medium","question",undefined,"growth"),
+    card("deep-future","deep-questions","دوست داری زندگی روزمره‌ات در چند سال آینده چه تغییری کند؟","What would you like to change about your everyday life in a few years?","deep","question",undefined,"future"),
+    card("deep-calm","deep-questions","چه کار ساده‌ای در یک روز معمولی حالت را بهتر می‌کند؟","What simple thing can make an ordinary day better for you?","light","question",undefined,"daily"),
   ],
   "relationship-challenges": [
     card("challenge-plan","relationship-challenges","با هم یک برنامه کم‌هزینه و لذت‌بخش برای آخر هفته طراحی کنید.","Plan an enjoyable, low-cost weekend activity together.","light","challenge"),
