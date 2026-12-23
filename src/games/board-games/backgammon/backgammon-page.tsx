@@ -179,7 +179,7 @@ export function BackgammonPage() {
               </label>
             ) : <strong>{player.name}</strong>}
             <small>{index === 0 ? copy.playerOne : copy.playerTwo}</small>
-            {state ? <div className="backgammon-player-stats"><span>{copy.bar}: {state.bar[player.id]}</span><span>{copy.off}: {state.borneOff[player.id]}</span>{match ? <span>{copy.matchScore}: {match.scores[player.id] ?? 0}/{match.target}</span> : null}</div> : null}
+            {state ? <div className="backgammon-player-stats"><span>{copy.bar}: {state.bar[player.id]}</span><span>{copy.off}: {state.borneOff[player.id]}</span>{match ? <span>{copy.matchScore}: <bdi dir="ltr">{match.scores[player.id] ?? 0}/{match.target}</bdi></span> : null}</div> : null}
           </Card>
         ))}
       </section>
@@ -289,7 +289,7 @@ export function BackgammonPage() {
 
         {snapshot.status === "playing" && state ? (
           <>
-            {match ? <div className="backgammon-match-banner"><span>{copy.gameNumber} {match.gameNumber}</span><strong>{match.scores[state.playerIds[0]] ?? 0} : {match.scores[state.playerIds[1]] ?? 0} / {match.target}</strong></div> : null}
+            {match ? <div className="backgammon-match-banner"><span>{copy.gameNumber} {match.gameNumber}</span><strong dir="ltr">{match.scores[state.playerIds[0]] ?? 0} : {match.scores[state.playerIds[1]] ?? 0} / {match.target}</strong></div> : null}
             {match?.crawfordActive ? <div className="backgammon-crawford-banner" role="status">{copy.crawford}</div> : null}
             {state.phase === "opening-roll" ? (
               <div className="backgammon-action-row">
@@ -353,7 +353,7 @@ export function BackgammonPage() {
           <Card className="backgammon-result backgammon-game-result">
             <span>{copy.gameWinner.replace("{name}", lastGameWinner?.name ?? "")}</span>
             <strong>{gameResultSummary}</strong>
-            <div className="backgammon-match-scoreline">{copy.matchScore}: {match.scores[state.playerIds[0]] ?? 0}/{match.target} · {match.scores[state.playerIds[1]] ?? 0}/{match.target}</div>
+            <div className="backgammon-match-scoreline">{copy.matchScore}: <bdi dir="ltr">{match.scores[state.playerIds[0]] ?? 0}/{match.target} · {match.scores[state.playerIds[1]] ?? 0}/{match.target}</bdi></div>
             {lastGame.crawfordGame ? <p className="backgammon-crawford-banner">{copy.crawford}</p> : null}
             <div className="backgammon-action-row">
               {snapshot.canUndo ? <Button variant="secondary" onClick={undo}>{copy.undo}</Button> : null}
@@ -366,7 +366,7 @@ export function BackgammonPage() {
           <Card className="backgammon-result">
             <span>{copy.winner.replace("{name}", winner?.name ?? "")}</span>
             <strong>{resultSummary}</strong>
-            {match ? <div className="backgammon-match-scoreline">{copy.matchScore}: {match.scores[state?.playerIds[0] ?? ""] ?? 0}/{match.target} · {match.scores[state?.playerIds[1] ?? ""] ?? 0}/{match.target}</div> : null}
+            {match ? <div className="backgammon-match-scoreline">{copy.matchScore}: <bdi dir="ltr">{match.scores[state?.playerIds[0] ?? ""] ?? 0}/{match.target} · {match.scores[state?.playerIds[1] ?? ""] ?? 0}/{match.target}</bdi></div> : null}
             <label className="backgammon-match-target">
               <span>{copy.matchTarget}</span>
               <select value={nextMatchTarget} onChange={(event) => {
@@ -393,7 +393,7 @@ export function BackgammonPage() {
           <ol>
             {match.history.map((game) => {
               const gameWinner = displayPlayers.find((player) => player.id === game.winnerId);
-              return <li key={game.gameNumber}><span>{copy.gameNumber} {game.gameNumber}</span><span>{gameWinner?.name ?? game.winnerId}</span><strong>+{game.points}</strong><small>{game.scoreAfter[state?.playerIds[0] ?? ""] ?? 0} : {game.scoreAfter[state?.playerIds[1] ?? ""] ?? 0}</small>{game.crawfordGame ? <em>{copy.crawford}</em> : null}</li>;
+              return <li key={game.gameNumber}><span>{copy.gameNumber} {game.gameNumber}</span><span>{gameWinner?.name ?? game.winnerId}</span><strong>+{game.points}</strong><small dir="ltr">{game.scoreAfter[state?.playerIds[0] ?? ""] ?? 0} : {game.scoreAfter[state?.playerIds[1] ?? ""] ?? 0}</small>{game.crawfordGame ? <em>{copy.crawford}</em> : null}</li>;
             })}
           </ol>
         </details>
