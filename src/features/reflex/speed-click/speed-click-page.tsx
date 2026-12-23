@@ -13,8 +13,8 @@ export function SpeedClickPage() {
   const t = useCallback((key: MessageKey) => translate(settings.locale, key), [settings.locale]);
   const [playerNames, setPlayerNames] = useState(() => [t("playerOne"), t("playerTwo")]);
   const players = useMemo(() => [
-    { id: "player-1", name: playerNames[0]!.trim() || t("playerOne") },
-    { id: "player-2", name: playerNames[1]!.trim() || t("playerTwo") },
+    { id: "player-1", name: playerNames[0]!.trim() || "Player 1" },
+    { id: "player-2", name: playerNames[1]!.trim() || "Player 2" },
   ], [playerNames]);
   const session = useMemo(
     () => new GameSession<SpeedClickState, SpeedClickAction>(speedClickModule, players),
