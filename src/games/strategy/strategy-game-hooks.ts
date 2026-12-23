@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { GameModule, Player } from "../../platform/games/game-types";
 import { GameSession } from "../../platform/session/game-session";
 import { GameSessionRepository } from "../../platform/storage/game-session-repository";
@@ -40,13 +40,12 @@ export function useStrategySession<State, Action>(
     () => new GameSessionRepository(new VersionedJsonStore(localStorage)),
     [localStorage],
   );
-  const [revision, setRevision] = useState(0);
   const [readySession, setReadySession] = useState<GameSession<State, Action> | null>(null);
   const [persistenceError, setPersistenceError] = useState(false);
-  const snapshot = useMemo(() => session.snapshot(), [session, revision]);
+  const subscribe = useCallback((listener: () => void) => session.subscribe(listener), [session]);
+  const getSnapshot = useCallback(() => session.snapshot(), [session]);
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const isRestoring = readySession !== session;
-
-  useEffect(() => session.subscribe(() => setRevision((value) => value + 1)), [session]);
 
   useEffect(() => {
     let active = true;
