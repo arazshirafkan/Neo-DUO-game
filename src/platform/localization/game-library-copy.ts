@@ -14,6 +14,8 @@ export interface GameLibraryCopy {
   readonly gamesCount: string;
   readonly packLabel: string;
   readonly comingSoon: string;
+  readonly playable: string;
+  readonly playNow: string;
   readonly inDevelopment: string;
   readonly viewDetails: string;
   readonly backToLibrary: string;
@@ -52,7 +54,7 @@ const en: GameLibraryCopy = {
   allGames: "All games", allPacks: "All packs", searchLabel: "Search the collection",
   searchPlaceholder: "Search games, packs, or ideas…", clearSearch: "Clear search",
   noResults: "No games match that search. Try another name or pack.", gamesCount: "games",
-  packLabel: "PACK", comingSoon: "Coming soon", inDevelopment: "In development",
+  packLabel: "PACK", comingSoon: "Coming soon", playable: "Playable", playNow: "Play now", inDevelopment: "In development",
   viewDetails: "View details", backToLibrary: "Back to library", aboutGame: "About this game",
   players: "players", duration: "typical session", localPlay: "Local two-player",
   launchUnavailable: "This game is not playable yet. Its complete rules engine and gameplay experience will be delivered in its dedicated development phase.",
@@ -74,7 +76,7 @@ const fa: GameLibraryCopy = {
   allGames: "همه بازی‌ها", allPacks: "همه پک‌ها", searchLabel: "جست‌وجو در مجموعه",
   searchPlaceholder: "نام بازی، پک یا ایده را جست‌وجو کن…", clearSearch: "پاک کردن جست‌وجو",
   noResults: "بازی‌ای با این جست‌وجو پیدا نشد. نام یا پک دیگری را امتحان کن.", gamesCount: "بازی",
-  packLabel: "پک", comingSoon: "به‌زودی", inDevelopment: "در حال توسعه",
+  packLabel: "پک", comingSoon: "به‌زودی", playable: "قابل بازی", playNow: "شروع بازی", inDevelopment: "در حال توسعه",
   viewDetails: "جزئیات بازی", backToLibrary: "بازگشت به کتابخانه", aboutGame: "درباره بازی",
   players: "بازیکن", duration: "مدت معمول بازی", localPlay: "دونفره محلی",
   launchUnavailable: "این بازی هنوز قابل اجرا نیست. موتور قوانین و تجربه کامل آن در فاز اختصاصی خودش ساخته و آزمایش می‌شود.",
