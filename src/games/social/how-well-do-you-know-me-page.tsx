@@ -9,7 +9,7 @@ import "./social-game.css";
 
 type Player = "player-1" | "player-2";
 type QuizGameId = "how-well-do-you-know-me" | "couple-quiz";
-type QuizCategory = "all" | "preferences" | "travel" | "habits" | "planning";
+type QuizCategory = "all" | "preferences" | "travel" | "habits" | "planning" | "shared";
 interface Props { gameId?: QuizGameId }
 
 export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: Props) {
@@ -47,7 +47,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     stop: fa ? "پایان بازی" : "End game",
     result: fa ? "نتیجه نهایی" : "Final results",
     rematch: fa ? "بازی دوباره" : "Play again",
-    category: fa ? "دسته سؤال‌ها" : "Question category", all: fa ? "همه" : "All", preferences: fa ? "سلیقه‌ها" : "Preferences", travel: fa ? "سفر" : "Travel", habits: fa ? "عادت‌ها" : "Habits", planning: fa ? "برنامه‌ریزی" : "Planning",
+    category: fa ? "دسته سؤال‌ها" : "Question category", all: fa ? "همه" : "All", preferences: fa ? "سلیقه‌ها" : "Preferences", travel: fa ? "سفر" : "Travel", habits: fa ? "عادت‌ها" : "Habits", planning: fa ? "برنامه‌ریزی آینده" : "Future plans", shared: fa ? "تجربه‌های مشترک" : "Shared experiences",
     scoreMode: fa ? "حالت بازی" : "Game mode", scored: fa ? "امتیازدهی" : "Scored quiz", conversation: fa ? "گفت‌وگوی بدون امتیاز" : "No-score conversation", matchConversation: fa ? "پاسخ‌ها هماهنگ بود؛ درباره دلیل انتخاب‌ها صحبت کنید." : "Your answers matched. Talk about why you chose them.",
   };
   const submit = () => {
@@ -79,7 +79,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
       {(gameId === "couple-quiz" || gameId === "how-well-do-you-know-me") && <fieldset className="social-game-actions"><legend>{copy.scoreMode}</legend><button type="button" className={scoreMode==="score"?"button button-primary":"button button-secondary"} onClick={()=>setScoreMode("score")}>{copy.scored}</button><button type="button" className={scoreMode==="conversation"?"button button-primary":"button button-secondary"} onClick={()=>setScoreMode("conversation")}>{copy.conversation}</button></fieldset>}
-      {gameId === "couple-quiz" && <fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","preferences","travel","habits","planning"] as const).map((value)=><button key={value} type="button" className={category===value?"button button-primary":"button button-secondary"} onClick={()=>setCategory(value)}>{copy[value]}</button>)}</fieldset>}
+      {gameId === "couple-quiz" && <fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","preferences","travel","habits","planning","shared"] as const).map((value)=><button key={value} type="button" className={category===value?"button button-primary":"button button-secondary"} onClick={()=>setCategory(value)}>{copy[value]}</button>)}</fieldset>}
       <p>{fa ? "پاسخ‌ها فقط در همین دستگاه پردازش می‌شوند و پس از پایان بازی پاک می‌شوند." : "Answers stay on this device and are cleared when the game ends."}</p>
       <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards,rounds:gameId==="couple-quiz"?Math.min(5,sessionCards.length):5})}>{copy.start}</button>
     </div>}
