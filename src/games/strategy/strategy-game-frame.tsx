@@ -10,6 +10,7 @@ interface StrategyGameFrameProps<State> {
   readonly title: string;
   readonly subtitle: string;
   readonly rules: string;
+  readonly sampleMove: string;
   readonly players: readonly Player[];
   readonly names: readonly [string, string];
   readonly updateName: (index: 0 | 1, value: string) => void;
@@ -26,7 +27,7 @@ interface StrategyGameFrameProps<State> {
 }
 
 export function StrategyGameFrame<State>({
-  gameId, title, subtitle, rules, players, names, updateName, snapshot,
+  gameId, title, subtitle, rules, sampleMove, players, names, updateName, snapshot,
   onStart, onRematch, onUndo, copy, scoreByPlayer, scoreLabel, isRestoring = false, persistenceError = false, children,
 }: StrategyGameFrameProps<State>) {
   const visiblePlayers = snapshot.players.length > 0 ? snapshot.players : players;
@@ -69,6 +70,7 @@ export function StrategyGameFrame<State>({
           <div className="strategy-ready-panel">
             <span className="eyebrow">{copy.rules}</span>
             <p>{rules}</p>
+            <div className="strategy-sample-move"><strong>{copy.sampleMove}</strong><p>{sampleMove}</p></div>
             <Button size="lg" onClick={onStart}>{copy.start}</Button>
           </div>
         )}
