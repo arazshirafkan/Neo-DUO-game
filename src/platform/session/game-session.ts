@@ -21,6 +21,13 @@ export type SessionActionResult<State> =
   | { readonly ok: true; readonly snapshot: GameSessionSnapshot<State> }
   | { readonly ok: false; readonly reason: SessionActionFailure };
 
+function cloneData<Value>(value: Value): Value {
+  if (typeof globalThis.structuredClone !== "function") {
+    throw new Error("structuredClone is required for safe game-state isolation.");
+  }
+  return globalThis.structuredClone(value);
+}
+
 export class GameSession<State, Action> {
   private readonly players: readonly Player[];
   private readonly turns: TurnManager;
@@ -46,11 +53,12 @@ export class GameSession<State, Action> {
 
   start(): GameSessionSnapshot<State> {
     if (this.status !== "ready") throw new Error("Only a ready session can be started.");
-    const initialState = this.game.engine.createInitialState(this.players);
+    const initialState = this.game.engine.createInitialState(cloneData(this.players));
     this.assertValidState(initialState);
-    this.state = initialState;
-    this.result = this.game.engine.getResult(initialState);
-    this.assertValidResult(this.result);
+    const initialResult = this.game.engine.getResult(cloneData(initialState));
+    this.assertValidResult(initialResult);
+    this.state = cloneData(initialState);
+    this.result = initialResult ? cloneData(initialResult) : null;
     this.status = this.result ? "finished" : "playing";
     this.revision += 1;
     return this.snapshot();
@@ -60,7 +68,7 @@ export class GameSession<State, Action> {
     if (this.status !== "playing" || this.state === null || playerId !== this.turns.currentPlayerId) {
       return [];
     }
-    return this.game.engine.getLegalActions(this.state, playerId);
+    return cloneData(this.game.engine.getLegalActions(cloneData(this.state), playerId));
   }
 
   applyAction(playerId: string, action: Action): SessionActionResult<State> {
@@ -70,21 +78,31 @@ export class GameSession<State, Action> {
     if (playerId !== this.turns.currentPlayerId) {
       return { ok: false, reason: "not-active-player" };
     }
-    if (!this.game.engine.isActionLegal(this.state, playerId, action)) {
+    if (!this.game.engine.isActionLegal(cloneData(this.state), playerId, cloneData(action))) {
       return { ok: false, reason: "illegal-action" };
     }
 
-    const nextState = this.game.engine.applyAction(this.state, playerId, action);
+    const nextState = this.game.engine.applyAction(cloneData(this.state), playerId, cloneData(action));
     this.assertValidState(nextState);
-    this.state = nextState;
-    this.result = this.game.engine.getResult(nextState);
-    this.assertValidResult(this.result);
+    const nextResult = this.game.engine.getResult(cloneData(nextState));
+    this.assertValidResult(nextResult);
+
+    const nextPlayerId = nextResult
+      ? undefined
+      : this.game.engine.getNextPlayerId?.(cloneData(nextState), playerId, cloneData(this.players));
+    if (nextPlayerId !== undefined && !this.players.some((player) => player.id === nextPlayerId)) {
+      throw new RangeError("Game engine selected a next player outside this session.");
+    }
+
+    // Commit the transition only after all engine output has been validated.
+    this.state = cloneData(nextState);
+    this.result = nextResult ? cloneData(nextResult) : null;
     if (this.result) {
       this.status = "finished";
+    } else if (nextPlayerId === undefined) {
+      this.turns.advance();
     } else {
-      const nextPlayerId = this.game.engine.getNextPlayerId?.(nextState, playerId, this.players);
-      if (nextPlayerId === undefined) this.turns.advance();
-      else this.turns.advanceTo(nextPlayerId);
+      this.turns.advanceTo(nextPlayerId);
     }
     this.revision += 1;
     return { ok: true, snapshot: this.snapshot() };
@@ -117,17 +135,17 @@ export class GameSession<State, Action> {
     return Object.freeze({
       gameId: this.game.definition.id,
       status: this.status,
-      state: this.state,
-      players: this.players.map((player) => ({ ...player })),
+      state: this.state === null ? null : cloneData(this.state),
+      players: Object.freeze(this.players.map((player) => Object.freeze({ ...player }))),
       currentPlayerId: this.status === "playing" || this.status === "paused" ? this.turns.currentPlayerId : null,
       turnNumber: this.status === "ready" ? 0 : this.turns.turnNumber,
       revision: this.revision,
-      result: this.result,
+      result: this.result ? cloneData(this.result) : null,
     });
   }
 
   private assertValidState(state: State): void {
-    if (this.game.engine.validateState && !this.game.engine.validateState(state)) {
+    if (this.game.engine.validateState && !this.game.engine.validateState(cloneData(state))) {
       throw new TypeError("Game engine produced an invalid state.");
     }
   }
