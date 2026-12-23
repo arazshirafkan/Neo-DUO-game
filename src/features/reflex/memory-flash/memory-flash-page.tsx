@@ -4,7 +4,7 @@ import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
 import { Button, Card } from "../../../shared/ui";
-import { memoryFlashModule, type MemoryFlashAction, type MemoryFlashState } from "./engine";
+import { memoryFlashModule, type MemoryFlashAction, type MemoryFlashState, type MemorySymbolId } from "./engine";
 
 const SYMBOLS = [
   { id: "circle", glyph: "●", key: "memoryCircle", className: "memory-symbol--lime" },
@@ -12,12 +12,7 @@ const SYMBOLS = [
   { id: "triangle", glyph: "▲", key: "memoryTriangle", className: "memory-symbol--blue" },
   { id: "diamond", glyph: "◆", key: "memoryDiamond", className: "memory-symbol--violet" },
 ] as const;
-type SymbolId = (typeof SYMBOLS)[number]["id"];
 type RoundMode = "idle" | "show" | "input" | "result";
-
-function createSequence(length: number): SymbolId[] {
-  return Array.from({ length }, () => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]!.id);
-}
 
 export function MemoryFlashPage() {
   const { settings } = useAppSettings();
@@ -47,12 +42,12 @@ function MemoryFlashSession({
   const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
   const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
   const [mode, setMode] = useState<RoundMode>("idle");
-  const [sequence, setSequence] = useState<SymbolId[]>([]);
   const [visibleIndex, setVisibleIndex] = useState(0);
   const [input, setInput] = useState<SymbolId[]>([]);
   const [correct, setCorrect] = useState<boolean | null>(null);
   const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
+  const sequence = state?.sequence ?? [];
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
 
@@ -79,8 +74,6 @@ function MemoryFlashSession({
 
   const startRound = () => {
     if (!isPlaying || !snapshot.currentPlayerId) return;
-    const length = 3 + (state?.rounds[snapshot.currentPlayerId] ?? 0);
-    setSequence(createSequence(length));
     setInput([]);
     setCorrect(null);
     setVisibleIndex(0);
@@ -88,18 +81,18 @@ function MemoryFlashSession({
   };
 
   const chooseSymbol = (symbol: SymbolId) => {
-    if (mode !== "input" || !snapshot.currentPlayerId) return;
+    if (mode !== "input" || !snapshot.currentPlayerId || !state) return;
     const next = [...input, symbol];
     setInput(next);
     const index = next.length - 1;
     if (sequence[index] !== symbol) {
-      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", length: sequence.length, correct: false });
+      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", sequence: next });
       setCorrect(false);
       setMode("result");
       return;
     }
     if (next.length === sequence.length) {
-      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", length: sequence.length, correct: true });
+      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", sequence: next });
       setCorrect(true);
       setMode("result");
     }
@@ -107,7 +100,6 @@ function MemoryFlashSession({
 
   const rematch = () => {
     setMode("idle");
-    setSequence([]);
     setInput([]);
     setCorrect(null);
     session.reset();
@@ -139,7 +131,7 @@ function MemoryFlashSession({
           {snapshot.status === "ready" ? <div className="reaction-ready"><span className="reaction-icon"><Brain size={25} /></span><h2>{t("readyToReact")}</h2><p>{t("memoryFlashRules")}</p><Button size="lg" onClick={startGame}>{t("startGame")}</Button></div> : null}
           {isPlaying ? <div className="reaction-active">
             <div className="current-turn">{t("currentPlayer")}: <strong>{activePlayer?.name}</strong></div>
-            {mode === "idle" || mode === "result" ? <div className="speed-round-ready"><span className="reaction-icon"><Zap size={25} /></span><h2>{mode === "result" ? (correct ? t("sequenceCorrect") : t("sequenceWrong")) : t("waitingRound")}</h2><p>{t("sequenceLength")}: {3 + (state?.rounds[snapshot.currentPlayerId ?? ""] ?? 0)}</p><Button size="lg" onClick={startRound}>{t("startRound")}</Button></div> : null}
+            {mode === "idle" || mode === "result" ? <div className="speed-round-ready"><span className="reaction-icon"><Zap size={25} /></span><h2>{mode === "result" ? (correct ? t("sequenceCorrect") : t("sequenceWrong")) : t("waitingRound")}</h2><p>{t("sequenceLength")}: {state?.sequence.length ?? 3}</p><Button size="lg" onClick={startRound}>{t("startRound")}</Button></div> : null}
             {mode === "show" ? <div className="memory-sequence-stage"><span>{t("rememberThis")}</span><strong>{sequence.length} / {visibleIndex + 1}</strong><div className="memory-symbol-stage">{shownSymbol ? <span className={`memory-symbol ${shownSymbol.className}`}>{shownSymbol.glyph}</span> : <span className="memory-symbol-placeholder">•</span>}</div></div> : null}
             {mode === "input" ? <div className="memory-input-stage"><span>{t("repeatSequence")}</span><div className="memory-input-progress">{input.map((id, index) => { const symbol = SYMBOLS.find((entry) => entry.id === id)!; return <span className={`memory-symbol ${symbol.className}`} key={`${id}-${index}`}>{symbol.glyph}</span>; })}</div><div className="memory-choice-grid" role="group" aria-label={t("repeatSequence")}>{SYMBOLS.map((symbol) => <button type="button" className={`memory-choice ${symbol.className}`} key={symbol.id} onClick={() => chooseSymbol(symbol.id)} aria-label={t(symbol.key)}>{symbol.glyph}</button>)}</div></div> : null}
           </div> : null}
