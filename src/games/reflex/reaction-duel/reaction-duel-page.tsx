@@ -156,7 +156,7 @@ function ReactionDuelSession({
               <span className="reaction-icon"><Zap size={25} aria-hidden="true" /></span>
               <h2>{t("readyToReact")}</h2>
               <p>{t("reactionRules")}</p>
-              <Button size="lg" onClick={startGame}>{t("startGame")}</Button>
+              <Button size="lg" disabled={persistenceStatus === "loading"} onClick={startGame}>{t("startGame")}</Button>
             </div>
           ) : null}
 
