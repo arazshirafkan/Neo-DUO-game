@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { ArrowLeft, ArrowRight, Palette, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
+import { usePersistentSessionSnapshot } from "../../../platform/session/use-persistent-session-snapshot";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
-import { Button, Card } from "../../../shared/ui";
+import { Button, Card, PersistenceNotice } from "../../../shared/ui";
 import { colorRushModule, type ColorId, type ColorRushAction, type ColorRushState } from "./engine";
 
 const ROUND_DURATION_MS = 5000;
@@ -42,19 +43,25 @@ function ColorRushSession({
   readonly t: (key: MessageKey) => string;
   readonly persian: boolean;
 }) {
-  const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
-  const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
+  const { snapshot, persistenceStatus, persistenceError } = usePersistentSessionSnapshot(session);
+  const sessionPlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const [roundActive, setRoundActive] = useState(false);
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
   const [feedback, setFeedback] = useState<"correctAnswer" | "wrongAnswer" | null>(null);
   const deadlineRef = useRef(0);
   const roundActiveRef = useRef(false);
-  const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
+  const activePlayer = sessionPlayers.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
 
-  useEffect(() => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })), [session]);
+  useEffect(() => {
+    if (persistenceStatus !== "restored" || snapshot.status !== "ready") return;
+    const restoredNames = sessionPlayers.map((player) => player.name);
+    if (restoredNames.some((name, index) => name !== playerNames[index])) setPlayerNames(restoredNames);
+  }, [persistenceStatus, snapshot.status, snapshot.revision, playerNames, setPlayerNames]);
+
+
 
   const finishRound = useCallback(() => {
     if (!roundActiveRef.current) return;
@@ -76,7 +83,7 @@ function ColorRushSession({
   }, [roundActive, finishRound]);
 
   const startGame = () => {
-    if (session.snapshot().status !== "ready") return;
+    if (persistenceStatus === "loading" || session.snapshot().status !== "ready") return;
     setFeedback(null);
     session.start();
   };
@@ -119,7 +126,7 @@ function ColorRushSession({
   };
 
   const result = snapshot.result;
-  const winner = result?.type === "win" ? players.find((player) => player.id === result.winnerId) : null;
+  const winner = result?.type === "win" ? sessionPlayers.find((player) => player.id === result.winnerId) : null;
   const targetColor = COLORS.find((color) => color.id === state?.challenge.target);
 
   return (
@@ -130,9 +137,10 @@ function ColorRushSession({
         <span className="game-pack-label">REFLEX / 03</span>
       </header>
       <section className="game-layout">
+        <PersistenceNotice status={persistenceStatus} hasActiveSave={snapshot.status !== "ready"} error={persistenceError} t={t} />
         <div className="game-intro"><div className="eyebrow"><Palette size={13} />{t("packReflex")}</div><h1>{t("colorRush")}<span>.</span></h1><p>{t("colorRushSubtitle")}</p></div>
         <div className="game-players">
-          {players.map((player, index) => <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
+          {sessionPlayers.map((player, index) => <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
             <div className="game-player-heading"><span className={index === 0 ? "player-avatar player-avatar--lime" : "player-avatar player-avatar--pink"}>{index + 1}</span><label htmlFor={`color-player-name-${index}`}>{t(index === 0 ? "playerOne" : "playerTwo")}</label></div>
             <input id={`color-player-name-${index}`} value={playerNames[index]} maxLength={24} disabled={snapshot.status !== "ready"} onChange={(event) => setPlayerNames((current) => current.map((name, nameIndex) => nameIndex === index ? event.target.value : name))} />
             <div className="game-player-stats"><span>{t("score")}</span><strong>{state?.scores[player.id] ?? 0}</strong><span>{t("attempts")}</span><strong>{state?.rounds[player.id] ?? 0}/5</strong></div>
