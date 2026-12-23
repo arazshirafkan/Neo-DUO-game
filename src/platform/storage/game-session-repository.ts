@@ -70,7 +70,12 @@ export class GameSessionRepository {
     session: GameSession<State, Action>,
     onError: (error: unknown) => void,
   ): GameSessionPersistenceHandle {
-    const flush = () => this.save(session.snapshot());
+    let pending: Promise<void> = Promise.resolve();
+    const flush = (): Promise<void> => {
+      const snapshot = session.snapshot();
+      pending = pending.catch(() => undefined).then(() => this.save(snapshot));
+      return pending;
+    };
     const unsubscribe = session.subscribe(() => {
       void flush().catch(onError);
     });
