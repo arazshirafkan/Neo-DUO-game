@@ -3,7 +3,8 @@ import "./strategy.css";
 import type { GameModule } from "../../platform/games/game-types";
 import { getGame } from "../../catalog/game-catalog";
 import { Button } from "../../shared/ui";
-import { useStrategySetup, useStrategySession, StrategyGameFrame } from "./strategy-game-frame";
+import { StrategyGameFrame } from "./strategy-game-frame";
+import { useStrategySetup, useStrategySession } from "./strategy-game-hooks";
 import { battleshipEngine, battleshipModule, BATTLESHIP_FLEET, BATTLESHIP_SIZE, type BattleshipAction, type ShipPlacement, type ShipOrientation } from "./battleship/engine";
 import { connectFourModule, CONNECT_FOUR_COLUMNS } from "./connect-four/engine";
 import { dotsAndBoxesModule, DOTS_BOXES_SIZE, type DotsAndBoxesAction } from "./dots-and-boxes/engine";
@@ -36,7 +37,7 @@ export function StrategyGamePage({ gameId }: { readonly gameId: string }) {
 
 function TicTacToePage() {
   const gameState = useStrategyGame("tic-tac-toe-pro", ticTacToeModule);
-  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
+  const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const play = (index: number) => {
     if (snapshot.currentPlayerId) session.applyAction(snapshot.currentPlayerId, { type: "place", index });
@@ -45,7 +46,7 @@ function TicTacToePage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "بازیکن‌ها به نوبت خانه‌ای خالی را انتخاب می‌کنند. هرکس زودتر سه نشان را در یک ردیف، ستون یا قطر قرار دهد برنده است. اگر صفحه پر شود و کسی برنده نباشد، بازی مساوی است." : "Take turns placing your mark in an empty cell. Connect three marks in a row, column or diagonal to win. A full board without a winner is a draw."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="tic-tac-toe-board" role="group" aria-label={game.title[settings.locale]}>
           {state.board.map((cell, index) => (
@@ -157,7 +158,7 @@ function ReversiPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "مهره را جایی بگذار که حداقل یک مهره حریف بین مهره جدید و یکی از مهره‌های خودت در یک خط قرار بگیرد. مهره‌های محصورشده برمی‌گردند. اگر حریف حرکت قانونی نداشته باشد، نوبتش رد می‌شود." : "Place a disc so at least one straight line of opponent discs is trapped between your new disc and another of yours. Trapped discs flip. If your opponent has no legal move, their turn is skipped."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} scoreByPlayer={counts} scoreLabel={copy.discs}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} scoreByPlayer={counts} scoreLabel={copy.discs} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="reversi-board-wrap">
           <div className="reversi-status">{copy.discs}: {discs}</div>
@@ -284,7 +285,7 @@ function BattleshipPage() {
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "هر بازیکن ناوگان پنج‌کشتی خود را روی صفحه ۱۰×۱۰ می‌چیند. سپس به نوبت مختصات حریف را هدف بگیرید. کشتی‌های حریف تا زمان اصابت پنهان می‌مانند. با غرق کردن تمام ناوگان حریف برنده می‌شوی." : "Each player places a five-ship fleet on a 10×10 grid. Take turns firing at coordinates on your opponent's hidden waters. Sink the entire enemy fleet to win."}
       players={players} names={names} updateName={updateName} snapshot={snapshot}
-      onStart={startWithHandoff} onRematch={rematchWithHandoff} copy={copy}>
+      onStart={startWithHandoff} onRematch={rematchWithHandoff} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && currentId && (
         pendingHandoff ? (
           <div className="battleship-handoff" role="status">
