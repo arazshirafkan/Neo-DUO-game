@@ -47,9 +47,8 @@ export function WhoKnowsWhoPage() {
   const predictor = session.round % 2 === 1 ? "player-1" : "player-2";
   const subject = predictor === "player-1" ? "player-2" : "player-1";
   const activeName = session.activePlayer === "player-1" ? playerNames["player-1"] : playerNames["player-2"];
-  const visibleAnswers = session.phase === "revealed" ? session.answers : {};
+  const visibleAnswers = session.answers;
   const isMatch = session.phase === "revealed" && normalizeAnswer(session.answers[predictor] ?? "") === normalizeAnswer(session.answers[subject] ?? "");
-  const hasFirstAnswer = session.answers[predictor] !== undefined || session.answers[subject] !== undefined;
 
   const start = () => {
     setScores({ "player-1": 0, "player-2": 0 });
@@ -122,7 +121,7 @@ export function WhoKnowsWhoPage() {
               <div className="social-game-actions">
                 <button type="button" className="button button-primary" onClick={submit} disabled={!answer.trim()}>{copy.submit}</button>
                 <button type="button" className="button button-secondary" onClick={() => { dispatch({ type: "skip", cards: WHO_KNOWS_WHO_CARDS }); setHandoffReady(false); setAnswer(""); }}><SkipForward size={16} />{copy.skip}</button>
-                <button type="button" className="button button-ghost" onClick={() => { dispatch({ type: "finish" }); setHandoffReady(false); }}><X size={16} />{copy.stop}</button>
+                <button type="button" className="button button-ghost" onClick={() => { dispatch({ type: "finish" }); setHandoffReady(false); setAnswer(""); }}><X size={16} />{copy.stop}</button>
               </div>
             </>
           )}
@@ -132,7 +131,7 @@ export function WhoKnowsWhoPage() {
       {session.phase === "revealed" && (
         <div className="social-game-panel">
           <div className="social-game-topline"><span>{copy.round} {session.round} / {session.rounds}</span><span>{copy.score}: {scores["player-1"]} – {scores["player-2"]}</span></div>
-          <span className="eyebrow">{copy.reveal}</span>
+          <h2>{copy.reveal}</h2>
           <div className="social-answer-reveal"><div><small>{copy.predictor} · {playerNames[predictor]}</small><strong>{visibleAnswers[predictor]}</strong></div><div><small>{copy.subject} · {playerNames[subject]}</small><strong>{visibleAnswers[subject]}</strong></div></div>
           <p className={isMatch ? "social-result social-result--match" : "social-result"} role="status">{isMatch ? <CheckCircle2 size={18} /> : null}{isMatch ? copy.matched : copy.missed}</p>
           <button type="button" className="button button-primary" onClick={next}>{copy.next}</button>
