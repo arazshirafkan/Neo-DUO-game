@@ -39,6 +39,12 @@ async function installBackgammonContext(page: import("@playwright/test").Page) {
 
 test("Backgammon plays a legal move, restores IndexedDB state, and falls back to LocalStorage", async ({ page }) => {
   await installBackgammonContext(page);
+  page.on("console", (message) => {
+    if (message.type() === "warning" || message.type() === "error") {
+      console.log("BROWSER", message.type().toUpperCase() + ":", message.text());
+    }
+  });
+  page.on("dialog", (dialog) => { void dialog.accept(); });
   await page.goto("/#/play/backgammon");
 
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
@@ -86,6 +92,7 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
   await expect.poll(readSavedSession).toContain('"status":"playing"');
   const savedSessionRaw = await readSavedSession();
   expect(savedSessionRaw).toContain('"status":"playing"');
+  const beforeReloadTimeOrigin = await page.evaluate(() => performance.timeOrigin);
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
@@ -111,12 +118,15 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
     database.close();
     return {
       origin: location.origin,
+      timeOrigin: performance.timeOrigin,
       databaseNames: await indexedDB.databases(),
       keys: keys.map(String),
       localStorageKeys: Object.keys(localStorage),
+      sessionStorageKeys: Object.keys(sessionStorage),
     };
   });
   console.log("Backgammon storage after IndexedDB restore:", JSON.stringify(storageAfterIndexedDbRestore));
+  expect(storageAfterIndexedDbRestore.timeOrigin).not.toBe(beforeReloadTimeOrigin);
 
   // Reuse the verified snapshot and simulate a browser where IndexedDB is denied.
   await page.evaluate((raw) => {
