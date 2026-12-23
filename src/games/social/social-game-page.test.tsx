@@ -115,6 +115,15 @@ describe("Party and Couples content packs", () => {
     expect(screen.queryByText(/what does success mean most to you/i)).not.toBeInTheDocument();
   });
 
+
+  it("filters Deep Questions by topic as well as intensity", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^support$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/when you have a hard day, what kind of support helps most/i)).toBeInTheDocument();
+    expect(screen.queryByText(/what does success mean most to you/i)).not.toBeInTheDocument();
+  });
+
   it("compares private Would You Rather choices without judging differences", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="would-you-rather" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
