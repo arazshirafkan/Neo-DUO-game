@@ -15,7 +15,7 @@ export interface SocialSessionState {
   readonly skipped: number;
 }
 export type SocialSessionAction =
-  | { readonly type: "start"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number }
+  | { readonly type: "start"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number; readonly rounds?: number }
   | { readonly type: "submit"; readonly player: SocialPlayerId; readonly answer: string }
   | { readonly type: "reveal" }
   | { readonly type: "skip"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number }
@@ -51,7 +51,7 @@ export function reduceSocialSession(
   switch (action.type) {
     case "start":
       if (state.phase !== "ready") return state;
-      return drawNext(state, action.cards, action.random);
+      return drawNext({ ...state, rounds: Number.isFinite(action.rounds) ? Math.max(1, Math.min(30, Math.floor(action.rounds!))) : state.rounds }, action.cards, action.random);
     case "submit": {
       if (state.phase !== "answering" || !state.currentCard || action.player !== state.activePlayer) return state;
       const answer = action.answer.trim();
