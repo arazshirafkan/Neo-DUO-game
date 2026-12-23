@@ -36,6 +36,7 @@ export function App() {
   const isPersian = settings.locale === "fa";
   const [hash, setHash] = useState(() => window.location.hash);
   const route = parseRoute(hash);
+  const routeId = "id" in route ? route.id : "";
   const isDark = document.documentElement.dataset["theme"] !== "light";
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export function App() {
       block: "start",
       behavior: settings.motion === "reduced" ? "auto" : "smooth",
     });
-  }, [route.name, "id" in route ? route.id : "", settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
+  }, [route.name, routeId, settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
 
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
