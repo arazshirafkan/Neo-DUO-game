@@ -15,7 +15,7 @@ describe("Word Battle gameplay", () => {
     fireEvent.click(screen.getByRole("button", { name: /start round/i }));
     fireEvent.change(screen.getByPlaceholderText(/enter one word/i), { target: { value: "cat" } });
     fireEvent.click(screen.getByRole("button", { name: /submit word/i }));
-    expect(screen.getByText((_, element) => element?.classList.contains("social-player-badge") === true && element.textContent?.replace(/\\s+/g, " ").includes("Turn: Player 2") === true)).toBeInTheDocument();
+    expect(screen.getByText((_, element) => element?.classList.contains("social-player-badge") === true && element.textContent?.replace(/\s+/g, " ").includes("Turn: Player 2") === true)).toBeInTheDocument();
     expect(screen.getByText("cat")).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/enter one word/i), { target: { value: "CAT" } });
     fireEvent.click(screen.getByRole("button", { name: /submit word/i }));
