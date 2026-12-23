@@ -29,7 +29,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     intro: gameId === "couple-quiz" ? (fa ? "از دسته‌های مختلف سؤال انتخاب کنید. یک نفر پاسخ واقعی را خصوصی می‌نویسد و دیگری حدس می‌زند؛ سپس نقش‌ها عوض می‌شوند." : "Choose from themed question categories. One player privately answers, the other predicts, and roles then switch.") : (fa ? "صاحب پاسخ ابتدا جواب واقعی خودش را خصوصی می‌نویسد؛ نفر دوم حدس می‌زند. بعد از آشکارسازی، نقش‌ها عوض می‌شوند." : "The answer owner privately enters their real answer first. The other player predicts it. Roles switch after each reveal."),
-    start: fa ? "شروع پنج دور" : "Start five rounds",
+    start: gameId === "couple-quiz" ? (fa ? "شروع آزمون" : "Start quiz") : (fa ? "شروع پنج دور" : "Start five rounds"),
     author: fa ? "صاحب پاسخ" : "Answer owner",
     guesser: fa ? "حدس‌زننده" : "Predictor",
     prompt: fa ? "پرسش" : "Question",
@@ -78,7 +78,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
       </div>
       {gameId === "couple-quiz" && <fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","preferences","travel","habits","planning"] as const).map((value)=><button key={value} type="button" className={category===value?"button button-primary":"button button-secondary"} onClick={()=>setCategory(value)}>{copy[value]}</button>)}</fieldset>}
       <p>{fa ? "پاسخ‌ها فقط در همین دستگاه پردازش می‌شوند و پس از پایان بازی پاک می‌شوند." : "Answers stay on this device and are cleared when the game ends."}</p>
-      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards})}>{copy.start}</button>
+      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards,rounds:gameId==="couple-quiz"?Math.min(5,sessionCards.length):5})}>{copy.start}</button>
     </div>}
     {session.phase === "answering" && session.currentCard && <div className="social-game-panel">
       <div className="social-game-topline"><span>{fa ? "دور" : "Round"} {session.round} / {session.rounds}</span><span>{names[session.activePlayer]}</span></div>
