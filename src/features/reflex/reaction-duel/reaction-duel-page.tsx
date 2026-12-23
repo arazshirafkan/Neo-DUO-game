@@ -56,7 +56,7 @@ export function ReactionDuelPage() {
   const react = () => {
     if (!isPlaying || !snapshot.currentPlayerId) return;
     const falseStart = signal !== "go" || signalAt.current === null;
-    const milliseconds = falseStart ? 0 : Math.max(0, Math.round(performance.now() - signalAt.current!));
+    const milliseconds = falseStart ? 0 : Math.max(1, Math.round(performance.now() - signalAt.current!));
     const action: ReactionDuelAction = { type: "record-reaction", milliseconds, falseStart };
     const result = session.applyAction(snapshot.currentPlayerId, action);
     if (!result.ok) return;
