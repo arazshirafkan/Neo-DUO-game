@@ -19,11 +19,11 @@ describe("Memory Flash engine", () => {
     const first = memoryFlashEngine.applyAction(initial, "p1", complete(3, true));
     const second = memoryFlashEngine.applyAction(first, "p1", complete(4, false));
     const third = memoryFlashEngine.applyAction(second, "p1", complete(5, true));
-    expect(initial.scores.p1).toBe(0);
-    expect(first.scores.p1).toBe(3);
-    expect(second.scores.p1).toBe(3);
-    expect(third.scores.p1).toBe(8);
-    expect(third.bestLevel.p1).toBe(5);
+    expect(initial.scores["p1"]).toBe(0);
+    expect(first.scores["p1"]).toBe(3);
+    expect(second.scores["p1"]).toBe(3);
+    expect(third.scores["p1"]).toBe(8);
+    expect(third.bestLevel["p1"]).toBe(5);
   });
 
   it("rejects malformed sequence lengths and exhausted players", () => {
