@@ -55,22 +55,29 @@ function validateState(value: unknown): value is DotsAndBoxesState {
   const edgeCount = horizontal.flat().filter(Boolean).length + vertical.flat().filter(Boolean).length;
   const ownedCount = owners.flat().filter((owner) => owner !== null).length;
   const scoreEntries = Object.entries(value["scores"]);
+  const scoreIds = scoreEntries.map(([id]) => id);
   const scoreTotal = scoreEntries.reduce((total, [, score]) => total + (typeof score === "number" ? score : Number.NaN), 0);
-  if (scoreEntries.length !== 2 || !scoreEntries.every(([, score]) => Number.isSafeInteger(score) && (score as number) >= 0)) return false;
+  if (scoreEntries.length !== 2 || scoreIds.some((id) => id.trim().length === 0) ||
+      new Set(scoreIds).size !== 2 ||
+      !scoreEntries.every(([, score]) => Number.isSafeInteger(score) && (score as number) >= 0)) return false;
   for (let row = 0; row < DOTS_BOXES_SIZE; row += 1) {
     for (let column = 0; column < DOTS_BOXES_SIZE; column += 1) {
-      if (owners[row]?.[column] !== null &&
-          !(horizontal[row]?.[column] && horizontal[row + 1]?.[column] &&
-            vertical[row]?.[column] && vertical[row]?.[column + 1])) return false;
+      const owner = owners[row]?.[column];
+      const hasAllEdges = Boolean(horizontal[row]?.[column] && horizontal[row + 1]?.[column] &&
+        vertical[row]?.[column] && vertical[row]?.[column + 1]);
+      if (owner !== null && (!scoreIds.includes(owner as string) || !hasAllEdges)) return false;
+      if (hasAllEdges && owner === null) return false;
     }
   }
   const actualScores = new Map<string, number>();
   for (const owner of owners.flat()) if (owner) actualScores.set(owner, (actualScores.get(owner) ?? 0) + 1);
-  return Number.isSafeInteger(value["moveCount"]) && value["moveCount"] === edgeCount &&
+  return Number.isSafeInteger(value["moveCount"]) && value["moveCount"] === edgeCount && edgeCount <= 40 &&
     Number.isSafeInteger(value["lastCompletedBoxes"]) && (value["lastCompletedBoxes"] as number) >= 0 &&
     (value["lastCompletedBoxes"] as number) <= 2 &&
+    (edgeCount > 0 || value["lastCompletedBoxes"] === 0) &&
+    (edgeCount < 40 || ownedCount === DOTS_BOXES_SIZE * DOTS_BOXES_SIZE) &&
     Number.isSafeInteger(scoreTotal) && scoreTotal === ownedCount &&
-    scoreEntries.every(([id, score]) => (actualScores.get(id) ?? 0) === score) && edgeCount <= 40;
+    scoreEntries.every(([id, score]) => (actualScores.get(id) ?? 0) === score);
 }
 
 export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesAction> = {
@@ -85,8 +92,8 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
       lastCompletedBoxes: 0,
     };
   },
-  getLegalActions(state) {
-    if (state.moveCount >= 40) return [];
+  getLegalActions(state, playerId) {
+    if (!validateState(state) || !Object.hasOwn(state.scores, playerId) || state.moveCount >= 40) return [];
     const actions: DotsAndBoxesAction[] = [];
     for (let row = 0; row <= DOTS_BOXES_SIZE; row += 1) {
       for (let column = 0; column < DOTS_BOXES_SIZE; column += 1) {
@@ -101,7 +108,7 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
     return actions;
   },
   isActionLegal(state, _playerId, action) {
-    if (action.type !== "draw-edge" || !Object.hasOwn(state.scores, _playerId) || !Number.isSafeInteger(action.row) || !Number.isSafeInteger(action.column)) return false;
+    if (!validateState(state) || action.type !== "draw-edge" || !Object.hasOwn(state.scores, _playerId) || !Number.isSafeInteger(action.row) || !Number.isSafeInteger(action.column)) return false;
     const inBounds = action.orientation === "horizontal"
       ? action.row >= 0 && action.row <= DOTS_BOXES_SIZE && action.column >= 0 && action.column < DOTS_BOXES_SIZE
       : action.orientation === "vertical" && action.row >= 0 && action.row < DOTS_BOXES_SIZE && action.column >= 0 && action.column <= DOTS_BOXES_SIZE;
