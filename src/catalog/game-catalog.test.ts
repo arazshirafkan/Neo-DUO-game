@@ -7,6 +7,8 @@ describe("game catalogue", () => {
     expect(GAME_CATALOG).toHaveLength(37);
     expect(GAME_CATALOG.filter((game) => game.pack === "board-games").map((game) => game.id))
       .toEqual(["backgammon", "ludo", "chess"]);
+    expect(GAME_CATALOG.filter((game) => game.status === "playable").map((game) => game.id))
+      .toEqual(["reaction-duel"]);
   });
 
   it("uses unique stable IDs and complete bilingual two-player metadata", () => {
@@ -21,7 +23,7 @@ describe("game catalogue", () => {
       expect(game.title.fa.trim()).not.toBe("");
       expect(game.description.en.trim()).not.toBe("");
       expect(game.description.fa.trim()).not.toBe("");
-      expect(game.status).toBe("planned");
+      expect(["planned", "playable"]).toContain(game.status);
     }
   });
 });
