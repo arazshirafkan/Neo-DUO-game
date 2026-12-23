@@ -10,6 +10,7 @@ import { OnboardingDialog } from "./onboarding-dialog";
 import { StrategyGamePage } from "../games/strategy/strategy-pages";
 import { WhoKnowsWhoPage } from "../games/social/who-knows-who-page";
 import { SocialGamePage } from "../games/social/social-game-page";
+import { WordBattlePage } from "../games/social/word-battle-page";
 import { AppErrorBoundary } from "./app-error-boundary";
 import { ReactionDuelPage } from "../games/reflex/reaction-duel/reaction-duel-page";
 import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
@@ -131,7 +132,7 @@ export function App() {
           {route.name === "settings" && <SettingsPage />}
           {route.name === "pack" && <PackPage packId={route.id} />}
           {route.name === "game" && <GameDetailPage gameId={route.id} />}
-          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : route.id === "chess" ? <Suspense fallback={<p role="status">{isPersian ? "در حال بارگذاری شطرنج…" : "Loading Chess…"}</p>}><ChessPage /></Suspense> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : route.id === "who-knows-who" ? <WhoKnowsWhoPage /> : ["truth-or-dare","word-battle","guess-the-picture","two-truths-one-lie","would-you-rather","how-well-do-you-know-me","our-memories","couple-quiz","this-or-that","deep-questions","relationship-challenges"].includes(route.id) ? <SocialGamePage gameId={route.id as import("../games/social/shared/content").SocialGameId} /> : <NotFoundPage />)}
+          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : route.id === "chess" ? <Suspense fallback={<p role="status">{isPersian ? "در حال بارگذاری شطرنج…" : "Loading Chess…"}</p>}><ChessPage /></Suspense> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : route.id === "who-knows-who" ? <WhoKnowsWhoPage /> : route.id === "word-battle" ? <WordBattlePage /> : ["truth-or-dare","guess-the-picture","two-truths-one-lie","would-you-rather","how-well-do-you-know-me","our-memories","couple-quiz","this-or-that","deep-questions","relationship-challenges"].includes(route.id) ? <SocialGamePage gameId={route.id as import("../games/social/shared/content").SocialGameId} /> : <NotFoundPage />)}
           {route.name === "not-found" && <NotFoundPage />}
         </AppErrorBoundary>
       </main>
