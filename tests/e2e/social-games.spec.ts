@@ -50,3 +50,14 @@ test("Word Battle alternates turns and rejects a repeated word", async ({ page }
   await expect(page.getByRole("heading", { name: /player 1/i })).toBeVisible();
   await expect(page.getByText(/already been used/i)).toBeVisible();
 });
+
+test("Guess the Picture reveals staged hints and alternates the guesser", async ({ page }) => {
+  await page.goto("/#/play/guess-the-picture");
+  await page.getByRole("button", { name: /start game/i }).click();
+  await expect(page.getByRole("img")).toBeVisible();
+  await page.getByRole("button", { name: /reveal hint/i }).click();
+  await expect(page.locator("ol li")).toHaveCount(1);
+  await page.getByRole("button", { name: /skip riddle/i }).click();
+  await page.getByRole("button", { name: /next riddle/i }).click();
+  await expect(page.getByText(/guesser: player 2/i)).toBeVisible();
+});
