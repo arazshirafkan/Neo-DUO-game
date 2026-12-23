@@ -63,7 +63,7 @@ export function OnboardingDialog({ copy, onComplete }: OnboardingDialogProps) {
           <li><span>02</span><p>{copy.onboardingStepTwo}</p></li>
           <li><span>03</span><p>{copy.onboardingStepThree}</p></li>
         </ol>
-        <button ref={primaryButtonRef} type="button" className="button button-primary onboarding-start" onClick={onComplete}>
+        <button ref={primaryButtonRef} type="button" className="ui-button ui-button--primary ui-button--lg onboarding-start" onClick={onComplete}>
           {copy.onboardingStart}
         </button>
       </section>
