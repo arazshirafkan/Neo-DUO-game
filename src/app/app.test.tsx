@@ -91,6 +91,19 @@ describe("ARAZ DUO product experience", () => {
     expect(await screen.findByRole("button", { name: /start round/i })).toBeInTheDocument();
   });
 
+  it("launches Memory Flash and reveals the sequence input", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "memory flash" } });
+    fireEvent.click(screen.getByRole("link", { name: /memory flash/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Memory Flash" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    expect(await screen.findByRole("group", { name: /repeat the sequence/i }, { timeout: 5000 })).toBeInTheDocument();
+  });
+
   it("switches themes and persists user settings", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
