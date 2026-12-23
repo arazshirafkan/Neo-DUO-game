@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "../../../platform/games/game-types";
 import {
+  CHESS_INITIAL_FEN,
   chessEngine,
   createChessStateFromFen,
   createChessStateFromPgn,
@@ -148,5 +149,18 @@ describe("Chess rules engine", () => {
     expect(restored.fen).toBe(state.fen);
     expect(chessEngine.validateState(restored)).toBe(true);
     expect(chessEngine.validateState({ ...state, fen: "not a FEN" })).toBe(false);
+  });
+
+  it("rejects a saved state whose initial FEN disagrees with the PGN setup header", () => {
+    const imported = createChessStateFromFen(
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
+      players,
+    );
+    const corrupted = {
+      ...imported,
+      initialFen: CHESS_INITIAL_FEN,
+      positionHistory: [CHESS_INITIAL_FEN],
+    };
+    expect(chessEngine.validateState(corrupted)).toBe(false);
   });
 });
