@@ -26,7 +26,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 **Planned:**
 - Chess, Party, Couples, Co-op and Chaos games.
 
-A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon currently calculates and displays points per game; cumulative match-series scoring, configurable match target and the Crawford rule are still Phase 6 completion criteria.
+A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon now supports full match-series scoring, configurable match targets and the Crawford rule; Ludo is implemented and awaiting its merge into main.
 
 ## Technology
 - React + TypeScript (strict mode)
