@@ -58,6 +58,40 @@ describe("GameSession", () => {
     expect(notifications).toBe(1);
   });
 
+  it("undoes a move and restores the previous state, player and turn", () => {
+    const session = new GameSession(counterGame, players);
+    session.start();
+    expect(session.applyAction("p1", increment).ok).toBe(true);
+    expect(session.snapshot().canUndo).toBe(true);
+    expect(session.undoLastAction()).toBe(true);
+    expect(session.snapshot()).toMatchObject({
+      status: "playing",
+      state: { count: 0, lastPlayerId: null },
+      currentPlayerId: "p1",
+      turnNumber: 1,
+      canUndo: false,
+    });
+    expect(session.undoLastAction()).toBe(false);
+  });
+
+  it("can undo the winning move from a finished game", () => {
+    const session = new GameSession(counterGame, players);
+    session.start();
+    session.applyAction("p1", increment);
+    session.applyAction("p2", increment);
+    expect(session.snapshot().status).toBe("finished");
+    expect(session.snapshot().canUndo).toBe(true);
+    expect(session.undoLastAction()).toBe(true);
+    expect(session.snapshot()).toMatchObject({
+      status: "playing",
+      state: { count: 1, lastPlayerId: "p1" },
+      currentPlayerId: "p2",
+      turnNumber: 2,
+      result: null,
+      canUndo: true,
+    });
+  });
+
   it("runs a complete turn-based game and records the result", () => {
     const session = new GameSession(counterGame, players);
     expect(session.snapshot().status).toBe("ready");
