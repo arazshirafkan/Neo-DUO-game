@@ -16,6 +16,7 @@ import { MemoryFlashPage } from "../games/reflex/memory-flash/memory-flash-page"
 import { TimedChallengePage } from "../games/reflex/shared/timed-challenge-page";
 import { BackgammonPage } from "../games/board-games/backgammon/backgammon-page";
 import { LudoPage } from "../games/board-games/ludo/ludo-page";
+import { ChessPage } from "../games/board-games/chess/chess-page";
 
 type Route =
   | { readonly name: "home" }
@@ -125,7 +126,7 @@ export function App() {
           {route.name === "settings" && <SettingsPage />}
           {route.name === "pack" && <PackPage packId={route.id} />}
           {route.name === "game" && <GameDetailPage gameId={route.id} />}
-          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : <NotFoundPage />)}
+          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : route.id === "chess" ? <ChessPage /> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : <NotFoundPage />)}
           {route.name === "not-found" && <NotFoundPage />}
         </AppErrorBoundary>
       </main>
