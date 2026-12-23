@@ -52,7 +52,7 @@ function TicTacToePage() {
         <div className="tic-tac-toe-board" role="group" aria-label={game.title[settings.locale]}>
           {state.board.map((cell, index) => (
             <button key={index} type="button" className={`tic-tac-toe-cell ${cell ? "has-mark" : ""} ${cell === state.playerIds[0] ? "mark-one" : cell === state.playerIds[1] ? "mark-two" : ""}`}
-              disabled={cell !== null || snapshot.status !== "playing"}
+              disabled={cell !== null || snapshot.status !== "playing" || isRestoring}
               aria-label={`${copy.cell} ${index + 1}${cell ? `, ${cell === state.playerIds[0] ? copy.playerOne : copy.playerTwo}` : ""}`}
               onClick={() => play(index)}>
               {cell ? (cell === state.playerIds[0] ? "×" : "○") : ""}
@@ -81,7 +81,7 @@ function ConnectFourPage() {
         <div className="connect-four-wrap">
           <div className="connect-four-drop-row">
             {Array.from({ length: CONNECT_FOUR_COLUMNS }, (_, column) => (
-              <button key={column} type="button" className="connect-four-drop" disabled={state.board[0]?.[column] !== null}
+              <button key={column} type="button" className="connect-four-drop" disabled={snapshot.status !== "playing" || isRestoring || state.board[0]?.[column] !== null}
                 aria-label={`${copy.dropInColumn} ${column + 1}`} onClick={() => drop(column)}>↓</button>
             ))}
           </div>
@@ -103,10 +103,11 @@ function DotsAndBoxesPage() {
   const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
   const current = snapshot.currentPlayerId;
+  const canDraw = snapshot.status === "playing" && !isRestoring;
   const drawEdge = (action: DotsAndBoxesAction) => {
     if (current) session.applyAction(current, action);
   };
-  const keyDraw = (event: KeyboardEvent<SVGLineElement>, action: DotsAndBoxesAction) => {
+  const keyDraw = (event: KeyboardEvent<SVGRectElement>, action: DotsAndBoxesAction) => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); drawEdge(action); }
   };
   if (!game) return null;
@@ -125,17 +126,35 @@ function DotsAndBoxesPage() {
             ) : null))}
             {state.horizontal.map((row, rowIndex) => row.map((drawn, column) => {
               const action: DotsAndBoxesAction = { type: "draw-edge", orientation: "horizontal", row: rowIndex, column };
-              return <line key={`h-${rowIndex}-${column}`} x1={40 + column * 90 + 5} y1={40 + rowIndex * 90} x2={40 + (column + 1) * 90 - 5} y2={40 + rowIndex * 90}
-                className={`dots-edge ${drawn ? "is-drawn" : ""}`} role={drawn ? undefined : "button"} tabIndex={drawn ? -1 : 0}
-                aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.horizontal}`}
-                onClick={() => !drawn && drawEdge(action)} onKeyDown={(event) => !drawn && keyDraw(event, action)} />;
+              const x = 45 + column * 90;
+              const y = 40 + rowIndex * 90;
+              return (
+                <g key={`h-${rowIndex}-${column}`}>
+                  <line x1={x} y1={y} x2={x + 80} y2={y} className={`dots-edge-visual ${drawn ? "is-drawn" : ""}`} pointerEvents="none" />
+                  <rect x={x} y={y - 12} width="80" height="24" rx="8" className={`dots-edge-hitbox ${drawn ? "is-drawn" : ""}`}
+                    fill="transparent" role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
+                    aria-disabled={drawn ? undefined : !canDraw}
+                    aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.horizontal}`}
+                    onClick={() => !drawn && canDraw && drawEdge(action)}
+                    onKeyDown={(event) => !drawn && canDraw && keyDraw(event, action)} />
+                </g>
+              );
             }))}
             {state.vertical.map((row, rowIndex) => row.map((drawn, column) => {
               const action: DotsAndBoxesAction = { type: "draw-edge", orientation: "vertical", row: rowIndex, column };
-              return <line key={`v-${rowIndex}-${column}`} x1={40 + column * 90} y1={40 + rowIndex * 90 + 5} x2={40 + column * 90} y2={40 + (rowIndex + 1) * 90 - 5}
-                className={`dots-edge ${drawn ? "is-drawn" : ""}`} role={drawn ? undefined : "button"} tabIndex={drawn ? -1 : 0}
-                aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.vertical}`}
-                onClick={() => !drawn && drawEdge(action)} onKeyDown={(event) => !drawn && keyDraw(event, action)} />;
+              const x = 40 + column * 90;
+              const y = 45 + rowIndex * 90;
+              return (
+                <g key={`v-${rowIndex}-${column}`}>
+                  <line x1={x} y1={y} x2={x} y2={y + 80} className={`dots-edge-visual ${drawn ? "is-drawn" : ""}`} pointerEvents="none" />
+                  <rect x={x - 12} y={y} width="24" height="80" rx="8" className={`dots-edge-hitbox ${drawn ? "is-drawn" : ""}`}
+                    fill="transparent" role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
+                    aria-disabled={drawn ? undefined : !canDraw}
+                    aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.vertical}`}
+                    onClick={() => !drawn && canDraw && drawEdge(action)}
+                    onKeyDown={(event) => !drawn && canDraw && keyDraw(event, action)} />
+                </g>
+              );
             }))}
             {Array.from({ length: DOTS_BOXES_SIZE + 1 }, (_, row) => Array.from({ length: DOTS_BOXES_SIZE + 1 }, (_, column) => (
               <circle key={`dot-${row}-${column}`} cx={40 + column * 90} cy={40 + row * 90} r="8" className="dots-dot" />
@@ -153,6 +172,7 @@ function ReversiPage() {
   const state = snapshot.state;
   const legal = useMemo(() => state && snapshot.currentPlayerId ? new Set(reversiEngine.getLegalActions(state, snapshot.currentPlayerId).map((move) => `${move.row},${move.column}`)) : new Set<string>(), [state, snapshot.currentPlayerId]);
   const discs = state ? state.board.flat().filter((cell) => cell !== null).length : 0;
+  const canMove = snapshot.status === "playing" && !isRestoring;
   const counts = state ? Object.fromEntries(players.map((player) => [player.id, state.board.flat().filter((cell) => cell === player.id).length])) : undefined;
   const place = (row: number, column: number) => {
     if (snapshot.currentPlayerId) session.applyAction(snapshot.currentPlayerId, { type: "place", row, column });
@@ -171,7 +191,7 @@ function ReversiPage() {
               const canPlace = legal.has(`${rowIndex},${column}`);
               return (
                 <button key={`${rowIndex}-${column}`} type="button" className={`reversi-cell ${canPlace ? "is-legal" : ""}`}
-                  disabled={!canPlace} aria-label={`${copy.cell} ${rowIndex + 1}, ${column + 1}`}
+                  disabled={!canPlace || !canMove} aria-label={`${copy.cell} ${rowIndex + 1}, ${column + 1}`}
                   onClick={() => place(rowIndex, column)}>
                   {cell && <span className={`reversi-disc ${cell === state.playerIds[0] ? "disc-one" : "disc-two"}`} />}
                 </button>
@@ -188,6 +208,7 @@ function NimPage() {
   const gameState = useStrategyGame("nim", nimModule);
   const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game, isRestoring, persistenceError } = gameState;
   const state = snapshot.state;
+  const canMove = snapshot.status === "playing" && !isRestoring;
   const take = (pileIndex: number, count: number) => {
     if (snapshot.currentPlayerId) session.applyAction(snapshot.currentPlayerId, { type: "take", pileIndex, count });
   };
@@ -205,7 +226,7 @@ function NimPage() {
               <div className="nim-tokens">{Array.from({ length: pile }, (_, index) => <span key={index} className="nim-token" />)}</div>
               <div className="nim-take-actions">
                 {Array.from({ length: pile }, (_, index) => (
-                  <Button key={index} size="sm" variant="secondary" onClick={() => take(pileIndex, index + 1)}>
+                  <Button key={index} size="sm" variant="secondary" disabled={!canMove} onClick={() => take(pileIndex, index + 1)}>
                     {copy.take} {index + 1}
                   </Button>
                 ))}
@@ -263,6 +284,7 @@ function BattleshipPage() {
   const ownShots = state && currentId ? new Set(state.shots[currentId] ?? []) : new Set<string>();
   const incomingShots = state && opponentId ? new Set(state.shots[opponentId] ?? []) : new Set<string>();
   const pendingHandoff = handoffRequired;
+  const canMove = snapshot.status === "playing" && !isRestoring;
 
   const placeShip = (row: number, column: number) => {
     if (!currentId || !nextShip || !state) return;
@@ -305,8 +327,8 @@ function BattleshipPage() {
             <div className="battleship-tools">
               <div><strong>{copy.placeShip}: {nextShip?.id ?? copy.completed}</strong><span>{copy.shipsRemaining}: {BATTLESHIP_FLEET.length - currentFleet.length}</span></div>
               <div className="battleship-orientation">
-                <Button size="sm" variant={orientation === "horizontal" ? "primary" : "secondary"} onClick={() => setOrientation("horizontal")}>{copy.horizontal}</Button>
-                <Button size="sm" variant={orientation === "vertical" ? "primary" : "secondary"} onClick={() => setOrientation("vertical")}>{copy.vertical}</Button>
+                <Button size="sm" disabled={!canMove} variant={orientation === "horizontal" ? "primary" : "secondary"} onClick={() => setOrientation("horizontal")}>{copy.horizontal}</Button>
+                <Button size="sm" disabled={!canMove} variant={orientation === "vertical" ? "primary" : "secondary"} onClick={() => setOrientation("vertical")}>{copy.vertical}</Button>
               </div>
             </div>
             <div className="battleship-grid" role="group" aria-label={copy.ownWaters}>
@@ -317,7 +339,7 @@ function BattleshipPage() {
                 const action: BattleshipAction = nextShip ? { type: "place-ship", shipId: nextShip.id, row, column, orientation } : { type: "fire", row, column };
                 const valid = nextShip ? battleshipEngine.isActionLegal(state, currentId, action) : false;
                 return <button key={key} type="button" className={`battleship-cell ${ownShips.has(key) ? "is-ship" : ""} ${valid ? "is-valid-placement" : ""}`}
-                  disabled={!valid} aria-label={`${copy.cell} ${row + 1}, ${column + 1}`} onClick={() => placeShip(row, column)} />;
+                  disabled={!valid || !canMove} aria-label={`${copy.cell} ${row + 1}, ${column + 1}`} onClick={() => placeShip(row, column)} />;
               })}
             </div>
             {message && <p className="strategy-inline-message" role="alert">{message}</p>}
@@ -345,7 +367,7 @@ function BattleshipPage() {
                   const fired = ownShots.has(key);
                   const hit = fired && targetShips.has(key);
                   return <button key={key} type="button" className={`battleship-cell ${fired ? (hit ? "is-hit" : "is-miss") : ""}`}
-                    disabled={fired} aria-label={copy.fire.replace("{row}", String(row + 1)).replace("{column}", String(column + 1))}
+                    disabled={fired || !canMove} aria-label={copy.fire.replace("{row}", String(row + 1)).replace("{column}", String(column + 1))}
                     onClick={() => fire(row, column)} />;
                 })}
               </div>
