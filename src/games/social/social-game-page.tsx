@@ -20,6 +20,7 @@ export function SocialGamePage({ gameId }: Props) {
   const [truthDareMode, setTruthDareMode] = useState<"mixed" | "truth" | "dare">("mixed");
   const [deepFilter, setDeepFilter] = useState<"all" | "medium" | "deep">("all");
   const [choiceCategory, setChoiceCategory] = useState<ChoiceCategory>("all");
+  const [choiceIntensity, setChoiceIntensity] = useState<"all" | "light" | "medium" | "deep">("all");
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
     start: fa ? "شروع بازی" : "Start game", round: fa ? "دور" : "Round",
@@ -41,7 +42,7 @@ export function SocialGamePage({ gameId }: Props) {
   if (!game || !cards.length) return null;
   const choiceGame = gameId === "would-you-rather" || gameId === "this-or-that";
   const choiceCategories: readonly ChoiceCategory[] = gameId === "would-you-rather" ? ["all","travel","lifestyle","time","learning"] : ["all","food","travel","entertainment","habits"];
-  const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : gameId === "deep-questions" && deepFilter !== "all" ? cards.filter((item) => item.intensity === deepFilter) : choiceGame && choiceCategory !== "all" ? cards.filter((item) => item.category === choiceCategory) : cards;
+  const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : gameId === "deep-questions" && deepFilter !== "all" ? cards.filter((item) => item.intensity === deepFilter) : choiceGame ? cards.filter((item) => (choiceCategory === "all" || item.category === choiceCategory) && (choiceIntensity === "all" || item.intensity === choiceIntensity)) : cards;
   const activeName = session.activePlayer === "player-1" ? names["player-1"] : names["player-2"];
   const submit = (value: string) => {
     if (!value.trim()) return;
@@ -62,7 +63,7 @@ export function SocialGamePage({ gameId }: Props) {
       </div>
       {gameId === "truth-or-dare" && <fieldset className="social-game-actions"><legend>{copy.deckMode}</legend><button type="button" className={truthDareMode === "mixed" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("mixed")}>{copy.mixed}</button><button type="button" className={truthDareMode === "truth" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("truth")}>{copy.truth}</button><button type="button" className={truthDareMode === "dare" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("dare")}>{copy.dare}</button></fieldset>}
       {gameId === "deep-questions" && <fieldset className="social-game-actions"><legend>{copy.intensity}</legend><button type="button" className={deepFilter === "all" ? "button button-primary" : "button button-secondary"} onClick={()=>setDeepFilter("all")}>{copy.all}</button><button type="button" className={deepFilter === "medium" ? "button button-primary" : "button button-secondary"} onClick={()=>setDeepFilter("medium")}>{copy.medium}</button><button type="button" className={deepFilter === "deep" ? "button button-primary" : "button button-secondary"} onClick={()=>setDeepFilter("deep")}>{copy.deep}</button></fieldset>}
-      {choiceGame && <fieldset className="social-game-actions"><legend>{copy.category}</legend>{choiceCategories.map((value)=><button key={value} type="button" className={choiceCategory===value?"button button-primary":"button button-secondary"} onClick={()=>setChoiceCategory(value)}>{copy[value]}</button>)}</fieldset>}
+      {choiceGame && <><fieldset className="social-game-actions"><legend>{copy.category}</legend>{choiceCategories.map((value)=><button key={value} type="button" className={choiceCategory===value?"button button-primary":"button button-secondary"} onClick={()=>setChoiceCategory(value)}>{copy[value]}</button>)}</fieldset><fieldset className="social-game-actions"><legend>{copy.intensity}</legend>{(["all","light","medium","deep"] as const).map((value)=><button key={value} type="button" className={choiceIntensity===value?"button button-primary":"button button-secondary"} onClick={()=>setChoiceIntensity(value)}>{copy[value]}</button>)}</fieldset></>}
       <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards,rounds:Math.min(gameId==="deep-questions"?5:4,sessionCards.length)})}>{copy.start}</button>
     </div>}
     {session.phase === "answering" && session.currentCard && <div className="social-game-panel">
