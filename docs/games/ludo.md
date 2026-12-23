@@ -1,6 +1,6 @@
 # Ludo — ARAZ DUO Rules and Product Specification
 
-**Status:** Implementation complete on `feat/phase-7-ludo-clean`; CI run `51330108166` passed TypeScript, ESLint, 194 unit tests, production build and 38 desktop/mobile Playwright tests. Pending PR merge into `main`.  
+**Status:** Complete in `main`; PR #31 merged as `5cd86c3ea23e4e2e966ba0abf18a5c9efd24dd89`. CI run `51331531669` passed TypeScript, ESLint, 194 unit tests, production build and 38 desktop/mobile Playwright tests. GitHub Pages deployment run `51332043280` is queued; live smoke-test remains pending.  
 **Mode:** Two local players on one device  
 **Languages:** English and Persian  
 **Players:** Exactly two, using opposite corners  
