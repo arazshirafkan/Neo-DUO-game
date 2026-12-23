@@ -52,7 +52,7 @@ export function WordBattlePage() {
   useEffect(() => {
     if (!running || winner) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState === "hidden") return;
       setRemaining((value) => {
         if (value <= 1) {
           setWinner(getWordBattleWinner(active));
