@@ -32,42 +32,63 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isTimedChallenge(value: unknown): value is TimedChallenge {
-  if (!isRecord(value) || typeof value.prompt !== "string" || value.prompt.length === 0 ||
-      typeof value.answerId !== "string" || !Array.isArray(value.options) || value.options.length !== 4) return false;
-  const ids = value.options.map((option) => isRecord(option) ? option.id : undefined);
+  if (!isRecord(value)) return false;
+  const prompt = value["prompt"];
+  const answerId = value["answerId"];
+  const options = value["options"];
+  if (typeof prompt !== "string" || prompt.length === 0 ||
+      typeof answerId !== "string" || !Array.isArray(options) || options.length !== 4) return false;
+  const ids = options.map((option) => isRecord(option) ? option["id"] : undefined);
   if (!ids.every((id): id is string => typeof id === "string" && id.length > 0) || new Set(ids).size !== 4) return false;
-  if (!ids.includes(value.answerId)) return false;
-  return value.options.every((option) =>
-    isRecord(option) && typeof option.id === "string" && typeof option.label === "string" &&
-    (option.color === undefined || typeof option.color === "string"),
+  if (!ids.includes(answerId)) return false;
+  return options.every((option) =>
+    isRecord(option) && typeof option["id"] === "string" && typeof option["label"] === "string" &&
+    (option["color"] === undefined || typeof option["color"] === "string"),
   );
 }
 
 function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
-  const rounds = state.rounds;
-  const scores = state.scores;
-  const correctAnswers = state.correctAnswers;
-  const bestTimes = state.bestTimes;
-  const totalTimes = state.totalTimes;
-  if (!isRecord(rounds) || !isRecord(scores) || !isRecord(correctAnswers) ||
-      !isRecord(bestTimes) || !isRecord(totalTimes)) return false;
+  const roundsValue = state["rounds"];
+  const scoresValue = state["scores"];
+  const correctValue = state["correctAnswers"];
+  const bestValue = state["bestTimes"];
+  const totalValue = state["totalTimes"];
+  if (!isRecord(roundsValue) || !isRecord(scoresValue) || !isRecord(correctValue) ||
+      !isRecord(bestValue) || !isRecord(totalValue)) return false;
+  const rounds = roundsValue;
+  const scores = scoresValue;
+  const correct = correctValue;
+  const best = bestValue;
+  const total = totalValue;
+  const maps = [rounds, scores, correct, best, total];
   const ids = Object.keys(rounds);
-  if (ids.length !== 2 || new Set(ids).size !== 2) return false;
-  const hasExactKeys = (map: Record<string, unknown>) =>
-    Object.keys(map).length === 2 && ids.every((id) => Object.hasOwn(map, id));
-  if (![rounds, scores, correctAnswers, bestTimes, totalTimes].every(hasExactKeys)) return false;
-  if (!ids.every((id) =>
-    Number.isSafeInteger(rounds[id]) && (rounds[id] as number) >= 0 && (rounds[id] as number) <= 5 &&
-    Number.isSafeInteger(scores[id]) && (scores[id] as number) >= 0 && (scores[id] as number) <= 25 &&
-    Number.isSafeInteger(correctAnswers[id]) && (correctAnswers[id] as number) >= 0 &&
-    (correctAnswers[id] as number) <= (rounds[id] as number) &&
-    (bestTimes[id] === null || (Number.isSafeInteger(bestTimes[id]) && (bestTimes[id] as number) > 0 && (bestTimes[id] as number) <= 5_000)) &&
-    Number.isSafeInteger(totalTimes[id]) && (totalTimes[id] as number) >= 0 &&
-    (totalTimes[id] as number) <= (rounds[id] as number) * 5_000 &&
-    (scores[id] as number) <= (correctAnswers[id] as number) * 5 &&
-    (bestTimes[id] === null ? (correctAnswers[id] as number) === 0 : (correctAnswers[id] as number) > 0),
-  )) return false;
+  if (ids.length !== 2 || maps.some((map) => Object.keys(map).length !== 2)) return false;
+  if (!ids.every((id) => maps.every((map) => Object.hasOwn(map, id)))) return false;
+  if (!ids.every((id) => {
+    const round = rounds[id];
+    const score = scores[id];
+    const correctCount = correct[id];
+    const bestTime = best[id];
+    const totalTime = total[id];
+    return Number.isSafeInteger(round) && (round as number) >= 0 && (round as number) <= 5 &&
+      Number.isSafeInteger(score) && (score as number) >= 0 && (score as number) <= 25 &&
+      Number.isSafeInteger(correctCount) && (correctCount as number) >= 0 && (correctCount as number) <= (round as number) &&
+      (bestTime === null || (Number.isSafeInteger(bestTime) && (bestTime as number) > 0 && (bestTime as number) <= 5_000)) &&
+      Number.isSafeInteger(totalTime) && (totalTime as number) >= 0 && (totalTime as number) <= (round as number) * 5_000 &&
+      (score as number) <= (correctCount as number) * 5 &&
+      (bestTime === null ? (correctCount as number) === 0 : (correctCount as number) > 0);
+  })) return false;
   return Math.max(...ids.map((id) => rounds[id] as number)) - Math.min(...ids.map((id) => rounds[id] as number)) <= 1;
+}
+
+function validateState(value: unknown): value is TimedChallengeState {
+  if (!isRecord(value)) return false;
+  const challengeIndex = value["challengeIndex"];
+  if (value["maxRounds"] !== 5 || !Number.isSafeInteger(challengeIndex) ||
+      (challengeIndex as number) < 0 || (challengeIndex as number) > 5 ||
+      !isTimedChallenge(value["challenge"]) || !hasTwoPlayerMaps(value)) return false;
+  const rounds = value["rounds"] as Record<string, number>;
+  return challengeIndex === Math.min(...Object.values(rounds));
 }
 
 export function createTimedChallengeModule(
@@ -124,7 +145,7 @@ export function createTimedChallengeModule(
         ...state.bestTimes,
         [playerId]: correct
           ? Math.min(state.bestTimes[playerId] ?? action.responseMs, action.responseMs)
-          : state.bestTimes[playerId],
+          : state.bestTimes[playerId]!,
       };
       const totalTimes = { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs };
       const pairedRoundComplete = Object.keys(rounds).every((id) => rounds[id]! > state.challengeIndex);
