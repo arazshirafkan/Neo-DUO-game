@@ -17,6 +17,8 @@ describe("Reaction Duel engine", () => {
 
   it("scores reaction times using deterministic thresholds", () => {
     expect(scoreReaction(120)).toBe(5);
+    expect(scoreReaction(0)).toBe(0);
+    expect(scoreReaction(60_001)).toBe(0);
     expect(scoreReaction(175)).toBe(4);
     expect(scoreReaction(220)).toBe(3);
     expect(scoreReaction(300)).toBe(2);
@@ -38,6 +40,9 @@ describe("Reaction Duel engine", () => {
   it("rejects illegal and exhausted attempts", () => {
     const initial = reactionDuelEngine.createInitialState(players);
     expect(reactionDuelEngine.isActionLegal(initial, "p1", record(-1))).toBe(false);
+    expect(reactionDuelEngine.isActionLegal(initial, "p1", record(0))).toBe(false);
+    expect(reactionDuelEngine.isActionLegal(initial, "p1", record(60_001))).toBe(false);
+    expect(reactionDuelEngine.isActionLegal(initial, "p1", record(0, true))).toBe(true);
     expect(reactionDuelEngine.isActionLegal(initial, "missing", record(100))).toBe(false);
     let state = initial;
     for (let attempt = 0; attempt < 5; attempt += 1) state = reactionDuelEngine.applyAction(state, "p1", record(140));
