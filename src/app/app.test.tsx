@@ -92,15 +92,15 @@ describe("ARAZ DUO product experience", () => {
     expect(screen.getByRole("link", { name: /explore the collection/i })).toBeInTheDocument();
   });
 
-  it("opens pack and game detail routes without advertising unfinished games as playable", async () => {
+  it("opens the board-games pack and launches the playable backgammon game", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("link", { name: /board games/i }));
     expect(await screen.findByRole("heading", { name: /classic board games/i })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Classic Board Games | ARAZ DUO"));
     fireEvent.click(screen.getByRole("link", { name: /backgammon/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Backgammon" })).toBeInTheDocument();
-    expect(screen.getByText(/not playable yet/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /in development/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    expect(await screen.findByRole("button", { name: /start match/i })).toBeInTheDocument();
   });
 
   it("launches the first fully playable Reflex game", async () => {
