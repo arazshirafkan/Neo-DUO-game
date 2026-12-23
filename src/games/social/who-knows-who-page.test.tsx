@@ -25,6 +25,14 @@ describe("Who Knows Who playable flow", () => {
   });
 
 
+
+  it("allows a configurable round count", () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText(/round count/i), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    expect(screen.getByText(/round 1 \/ 3/i)).toBeInTheDocument();
+  });
+
   it("allows the first player to edit their private answer before the reveal", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
