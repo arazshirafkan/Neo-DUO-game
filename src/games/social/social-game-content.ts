@@ -59,6 +59,7 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("quiz-travel","couple-quiz","برای تعطیلات، طبیعت را ترجیح می‌دهم یا شهر؟","For a holiday, would I prefer nature or a city?","light","question",undefined,"travel"),
     card("quiz-morning","couple-quiz","من صبح زود را ترجیح می‌دهم یا شب‌زنده‌داری؟","Do I prefer early mornings or late nights?","light","question",undefined,"habits"),
     card("quiz-plan","couple-quiz","برای برنامه‌ریزی، جزئیات دقیق را دوست دارم یا انعطاف؟","Do I prefer detailed plans or flexibility?","light","question",undefined,"planning"),
+    card("quiz-shared","couple-quiz","کدام تجربه مشترک را بیشتر دوست دارم دوباره تکرار کنیم؟","Which shared experience would I most like us to repeat?","medium","question",undefined,"shared"),
   ],
   "this-or-that": [
     card("tot-tea","this-or-that","چای یا قهوه؟","Tea or coffee?","light","choice",[choice("a","چای","Tea"),choice("b","قهوه","Coffee")],"food"),
