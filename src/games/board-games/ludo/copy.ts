@@ -9,6 +9,7 @@ export interface LudoCopy {
   readonly playersLabel: string;
   readonly startGame: string;
   readonly rematch: string;
+  readonly undo: string;
   readonly rollDice: string;
   readonly currentTurn: string;
   readonly waiting: string;
@@ -58,6 +59,7 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     playersLabel: "Players",
     startGame: "Start game",
     rematch: "Play again",
+    undo: "Undo last action",
     rollDice: "Roll dice",
     currentTurn: "Your turn",
     waiting: "Waiting for the next roll",
