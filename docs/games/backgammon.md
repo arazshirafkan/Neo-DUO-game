@@ -1,6 +1,6 @@
 # Backgammon — Rules, UX and implementation notes
 
-**Status:** Match-play engine and UI implemented on the Phase 6 branch; full CI/browser acceptance is still pending  
+**Status:** Shipped in main via PR #30; unit, production-build and desktop/mobile browser CI checks passed  
 **Mode:** Two local players sharing one device  
 **Languages:** Persian and English  
 **Persistence:** IndexedDB with LocalStorage fallback
