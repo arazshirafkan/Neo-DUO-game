@@ -99,16 +99,16 @@ describe("timed challenge engine", () => {
     session.start();
     expect(session.applyAction("p1", { type: "answer", optionId: "unknown", responseMs: 100 }).ok).toBe(false);
     expect(session.applyAction("p1", { type: "answer", optionId: "3", responseMs: 500 }).ok).toBe(true);
-    expect(session.snapshot().state!.scores.p1).toBe(0);
-    expect(session.snapshot().state!.correctAnswers.p1).toBe(0);
+    expect(session.snapshot().state!.scores["p1"]).toBe(0);
+    expect(session.snapshot().state!.correctAnswers["p1"]).toBe(0);
   });
 
   it("records timeouts as incorrect answers", () => {
     const session = createSession();
     session.start();
     expect(session.applyAction("p1", { type: "answer", optionId: null, responseMs: 5_000 }).ok).toBe(true);
-    expect(session.snapshot().state!.scores.p1).toBe(0);
-    expect(session.snapshot().state!.rounds.p1).toBe(1);
+    expect(session.snapshot().state!.scores["p1"]).toBe(0);
+    expect(session.snapshot().state!.rounds["p1"]).toBe(1);
   });
 
   it("exposes only options belonging to the current challenge", () => {
