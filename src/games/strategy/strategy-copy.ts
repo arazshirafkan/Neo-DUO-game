@@ -44,6 +44,7 @@ export interface StrategyCopy {
   readonly restoring: string;
   readonly persistenceUnavailable: string;
   readonly undo: string;
+  readonly sampleMove: string;
 }
 
 const english: StrategyCopy = {
@@ -90,6 +91,7 @@ const english: StrategyCopy = {
   restoring: "Restoring your last game…",
   persistenceUnavailable: "Game progress could not be saved in this browser. You can keep playing, but this session may not survive a reload.",
   undo: "Undo move",
+  sampleMove: "Example move",
 };
 
 const persian: StrategyCopy = {
@@ -136,6 +138,7 @@ const persian: StrategyCopy = {
   restoring: "در حال بازیابی آخرین بازی…",
   persistenceUnavailable: "ذخیره بازی در این مرورگر در دسترس نیست. می‌توانی ادامه بدهی، اما ممکن است با بارگذاری دوباره پیشرفتت از دست برود.",
   undo: "برگرداندن حرکت",
+  sampleMove: "نمونه حرکت",
 };
 
 export const strategyCopy: Record<AppLocale, StrategyCopy> = { en: english, fa: persian };
