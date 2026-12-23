@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { GAME_CATALOG, GAME_PACK_CATALOG } from "./game-catalog";
+
+describe("game catalogue", () => {
+  it("contains the six packs and three classic board games", () => {
+    expect(GAME_PACK_CATALOG).toHaveLength(7);
+    expect(GAME_CATALOG).toHaveLength(37);
+    expect(GAME_CATALOG.filter((game) => game.pack === "board-games").map((game) => game.id))
+      .toEqual(["backgammon", "ludo", "chess"]);
+  });
+
+  it("uses unique stable IDs and complete bilingual two-player metadata", () => {
+    const ids = GAME_CATALOG.map((game) => game.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const game of GAME_CATALOG) {
+      expect(GAME_PACK_CATALOG.some((pack) => pack.id === game.pack)).toBe(true);
+      expect(game.minPlayers).toBe(2);
+      expect(game.maxPlayers).toBe(2);
+      expect(game.estimatedMinutes).toBeGreaterThan(0);
+      expect(game.title.en.trim()).not.toBe("");
+      expect(game.title.fa.trim()).not.toBe("");
+      expect(game.description.en.trim()).not.toBe("");
+      expect(game.description.fa.trim()).not.toBe("");
+      expect(game.status).toBe("planned");
+    }
+  });
+});

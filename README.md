@@ -25,7 +25,7 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 Requirements: Node.js 22.12+ and npm 10.9+.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -56,6 +56,7 @@ No backend is required for the initial local two-player experience. Future onlin
 - [Architecture overview](./docs/architecture/overview.md)
 - [Frontend platform decision](./docs/architecture/decisions/0001-frontend-platform.md)
 - [Engineering quality gates](./docs/quality/quality-gates.md)
+- [Design system](./docs/design-system/README.md)
 
 ## Product principles
 Quality over quantity. Complete games over placeholder cards. Accessible, responsive, bilingual UX. Independent and testable game engines. No provider lock-in.

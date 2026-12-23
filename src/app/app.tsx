@@ -1,28 +1,79 @@
-import { ArrowDownRight, ArrowUpRight, Globe2, Moon, Sparkles, Sun, Swords } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Grid2X2, Home, Settings, Globe2, Moon, Sun } from "lucide-react";
 import { useAppSettings } from "./providers/use-app-settings";
 import { translate, type MessageKey } from "../platform/localization/messages";
-import { Button, Card, IconButton, SectionHeading } from "../shared/ui";
+import { gameLibraryCopy } from "../platform/localization/game-library-copy";
+import { getGame, getPack } from "../catalog/game-catalog";
+import { Button, IconButton } from "../shared/ui";
+import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
 
-const packKeys: readonly MessageKey[] = ["packReflex", "packStrategy", "packParty", "packCoop", "packChaos", "packCouples"];
-const boardKeys: readonly MessageKey[] = ["boardBackgammon", "boardLudo", "boardChess"];
-const packSymbols = ["↯", "⌘", "✳", "◉", "✦", "♡"];
-const packColors = ["lime", "violet", "pink", "blue", "orange", "rose"];
+type Route =
+  | { readonly name: "home" }
+  | { readonly name: "library" }
+  | { readonly name: "settings" }
+  | { readonly name: "pack"; readonly id: string }
+  | { readonly name: "game"; readonly id: string }
+  | { readonly name: "not-found" };
+
+function parseRoute(hash: string): Route {
+  if (!hash || hash === "#/" || hash === "#home" || hash === "#packs" || hash === "#board-games") return { name: "home" };
+  const path = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (path === "/games") return { name: "library" };
+  if (path === "/settings") return { name: "settings" };
+  const packMatch = path.match(/^\/packs\/([a-z0-9-]+)$/);
+  if (packMatch?.[1]) return { name: "pack", id: packMatch[1] };
+  const gameMatch = path.match(/^\/games\/([a-z0-9-]+)$/);
+  if (gameMatch?.[1]) return { name: "game", id: gameMatch[1] };
+  return { name: "not-found" };
+}
 
 export function App() {
   const { settings, updateSettings, storageAvailable } = useAppSettings();
   const t = (key: MessageKey) => translate(settings.locale, key);
+  const copy = gameLibraryCopy[settings.locale];
   const isPersian = settings.locale === "fa";
-  const isDark = settings.theme === "dark" ||
-    (settings.theme === "system" && document.documentElement.dataset["theme"] !== "light");
+  const [hash, setHash] = useState(() => window.location.hash);
+  const route = parseRoute(hash);
+  const isDark = document.documentElement.dataset["theme"] !== "light";
+
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHashChange);
+    if (!window.location.hash) window.history.replaceState(null, "", "#/");
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    let pageTitle = isPersian ? "آرکید دونفره" : "Two-player arcade";
+    if (route.name === "library") pageTitle = copy.allGames;
+    if (route.name === "settings") pageTitle = copy.navSettings;
+    if (route.name === "pack") pageTitle = getPack(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "game") pageTitle = getGame(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
+    document.title = `${pageTitle} | ARAZ DUO`;
+    document.getElementById("main-content")?.scrollIntoView?.({
+      block: "start",
+      behavior: settings.motion === "reduced" ? "auto" : "smooth",
+    });
+  }, [route.name, "id" in route ? route.id : "", settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
+
+  const navItems = [
+    { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
+    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || (route.name === "game" && !["backgammon", "ludo", "chess"].includes(route.id)) },
+    { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: route.name === "pack" && route.id === "board-games" },
+    { href: "#/settings", label: copy.navSettings, icon: Settings, active: route.name === "settings" },
+  ];
 
   return (
-    <main className={isPersian ? "app app--rtl" : "app"} dir={isPersian ? "rtl" : "ltr"}>
+    <div className={isPersian ? "app app--rtl" : "app"} dir={isPersian ? "rtl" : "ltr"} data-storage-available={storageAvailable}>
       <header className="topbar">
-        <a className="brand" href="#home" aria-label={t("brand") + " home"}>
+        <a className="brand" href="#/" aria-label={t("brand") + " home"}>
           <span className="brand-mark">A<span>+</span></span><span>ARAZ <strong>DUO</strong></span>
         </a>
         <nav className="top-nav" aria-label={isPersian ? "ناوبری اصلی" : "Main navigation"}>
-          <a href="#packs">{t("navGames")}</a><a href="#board-games">{t("navBoardGames")}</a>
+          {navItems.map((item) => <a key={item.href} href={item.href} className={item.active ? "is-active" : ""} aria-current={item.active ? "page" : undefined}>
+            <item.icon size={15} aria-hidden="true" />{item.label}
+          </a>)}
         </nav>
         <div className="header-actions">
           <IconButton
@@ -31,62 +82,32 @@ export function App() {
             onClick={() => updateSettings({ theme: isDark ? "light" : "dark" })}
           />
           <Button variant="ghost" size="md" className="language-toggle" onClick={() => updateSettings({ locale: isPersian ? "en" : "fa" })}>
-            <Globe2 size={16} aria-hidden="true" />{t("languageToggle")}
+            <Globe2 size={16} aria-hidden="true" />{copy.languageToggle}
           </Button>
         </div>
       </header>
 
-      <section className="hero" id="home">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="status-dot" />{t("heroEyebrow")}</div>
-          <h1>{t("heroTitleTop")}<br /><span>{t("heroTitleAccent")}</span><br />{t("heroTitleBottom")}</h1>
-          <p className="hero-intro">{t("heroIntro")}</p>
-          <a className="primary-link" href="#packs">{t("explore")}<ArrowDownRight size={18} aria-hidden="true" /></a>
-          <div className="hero-note"><span className="player-pips"><i>1</i><i>2</i></span>{t("madeFor")}</div>
-        </div>
-        <div className="hero-visual" aria-label={isPersian ? "تصویر گرافیکی دو بازیکن" : "Abstract two-player artwork"}>
-          <div className="visual-orbit visual-orbit--one" /><div className="visual-orbit visual-orbit--two" />
-          <div className="player-tile player-tile--one"><span>✳</span><small>{t("playerLabel")}</small><strong>01</strong></div>
-          <div className="player-tile player-tile--two"><span>✦</span><small>{t("playerLabel")}</small><strong>02</strong></div>
-          <div className="versus">VS</div><span className="visual-spark visual-spark--one">✦</span><span className="visual-spark visual-spark--two">✳</span>
-        </div>
-      </section>
-
-      <section className="content-section" id="packs">
-        <SectionHeading eyebrow={t("packSectionEyebrow")} title={t("packSectionTitle")} description={t("packSectionDescription")} />
-        <div className="pack-grid">
-          {packKeys.map((key, index) => (
-            <Card className="pack-card" interactive key={key}>
-              <span className={`pack-symbol pack-symbol--${packColors[index]}`}>{packSymbols[index]}</span>
-              <div><span className="pack-number">0{index + 1} / PACK</span><h3>{t(key)}</h3></div>
-              <ArrowUpRight className="pack-arrow" size={18} aria-hidden="true" />
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="board-section" id="board-games">
-        <div className="board-heading">
-          <div className="eyebrow">{t("boardSectionEyebrow")}</div><h2>{t("boardSectionTitle")}<span>.</span></h2>
-          <Swords size={28} aria-hidden="true" />
-        </div>
-        <div className="board-grid">
-          {boardKeys.map((key, index) => (
-            <Card className="board-card" key={key}><span>0{index + 1}</span><strong>{t(key)}</strong><Sparkles size={16} aria-hidden="true" /></Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="preview-banner">
-        <span className="preview-icon"><Sparkles size={22} aria-hidden="true" /></span>
-        <div><div className="eyebrow">{t("previewEyebrow")}</div><p>{t("previewBody")}</p></div>
-      </section>
+      <main id="main-content" className="app-content" dir={isPersian ? "rtl" : "ltr"}>
+        {route.name === "home" && <HomePage />}
+        {route.name === "library" && <LibraryPage />}
+        {route.name === "settings" && <SettingsPage />}
+        {route.name === "pack" && <PackPage packId={route.id} />}
+        {route.name === "game" && <GameDetailPage gameId={route.id} />}
+        {route.name === "not-found" && <NotFoundPage />}
+      </main>
 
       <footer className="footer">
-        <a className="brand" href="#home"><span className="brand-mark">A<span>+</span></span><span>ARAZ <strong>DUO</strong></span></a>
+        <a className="brand" href="#/"><span className="brand-mark">A<span>+</span></span><span>ARAZ <strong>DUO</strong></span></a>
         <small>{t("footer")}</small><small>© {new Date().getFullYear()} ARAZ DUO</small>
+        <span className="footer-privacy"><span className="privacy-dot" />{isPersian ? "بدون حساب کاربری؛ داده‌ها روی دستگاه می‌مانند." : "No account. Your play stays on this device."}</span>
       </footer>
-      <p className="sr-only" aria-live="polite">{storageAvailable ? "" : t("storageUnavailable")}</p>
-    </main>
+
+      <nav className="mobile-nav" aria-label={isPersian ? "ناوبری موبایل" : "Mobile navigation"}>
+        {navItems.filter((item) => item.href !== "#/packs/board-games").map((item) => <a key={item.href} href={item.href} className={item.active ? "is-active" : ""} aria-current={item.active ? "page" : undefined}>
+          <item.icon size={19} aria-hidden="true" /><span>{item.label}</span>
+        </a>)}
+      </nav>
+      <p className="sr-only" aria-live="polite">{storageAvailable ? "" : copy.storageUnavailable}</p>
+    </div>
   );
 }

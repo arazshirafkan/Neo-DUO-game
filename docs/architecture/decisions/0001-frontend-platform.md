@@ -7,7 +7,7 @@
 ARAZ DUO is planned as a long-lived browser product with a substantial library of independent games, bilingual interfaces, theme customization, local persistence, and demanding responsive UX. The existing prototype is static HTML, CSS, and vanilla JavaScript and has no build, type-check, or automated test pipeline.
 
 ## Decision
-Adopt React + TypeScript strict mode + Vite as the application foundation. Use Tailwind CSS for utility composition with design tokens and authored CSS for branded components. Use Vitest and Testing Library for unit/component tests and Playwright for browser-level tests. Use Lucide React for interface icons.
+Adopt React + TypeScript strict mode + Vite as the application foundation. Use Tailwind CSS for utility composition with design tokens and authored CSS for branded components. Use Vitest and Testing Library for unit/component tests and Playwright for browser-level tests. Use Lucide React for interface icons. Use native hash routing for the first static product experience to keep deep links host-portable without an extra dependency; reconsider a routing package only if route complexity requires it.
 
 Game engines remain framework-agnostic TypeScript modules. React is a presentation and orchestration layer, not a game-rules engine.
 
