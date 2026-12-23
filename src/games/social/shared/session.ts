@@ -81,7 +81,7 @@ export function getSocialSessionSnapshot(state: SocialSessionState): SocialSessi
     ...state,
     currentCard: state.currentCard ? { ...state.currentCard } : null,
     usedCardIds: [...state.usedCardIds],
-    answers: { ...state.answers },
+    answers: {},
     scores: { ...state.scores },
   };
 }
