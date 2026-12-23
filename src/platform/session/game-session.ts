@@ -24,6 +24,14 @@ function cloneData<Value>(value: Value): Value {
   return globalThis.structuredClone(value);
 }
 
+function freezeData<Value>(value: Value): Value {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const nested of Object.values(value)) freezeData(nested);
+  }
+  return value;
+}
+
 export class GameSession<State, Action> {
   private players: readonly Player[];
   private readonly turns: TurnManager;
@@ -199,12 +207,12 @@ export class GameSession<State, Action> {
     this.cachedSnapshot = Object.freeze({
       gameId: this.game.definition.id,
       status: this.status,
-      state: this.state === null ? null : cloneData(this.state),
+      state: this.state === null ? null : freezeData(cloneData(this.state)),
       players: Object.freeze(this.players.map((player) => Object.freeze({ ...player }))),
       currentPlayerId: this.status === "playing" || this.status === "paused" ? this.turns.currentPlayerId : null,
       turnNumber: this.status === "ready" ? 0 : this.turns.turnNumber,
       revision: this.revision,
-      result: this.result ? cloneData(this.result) : null,
+      result: this.result ? freezeData(cloneData(this.result)) : null,
     });
     this.cachedSnapshotRevision = this.revision;
     return this.cachedSnapshot;
