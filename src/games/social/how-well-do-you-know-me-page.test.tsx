@@ -13,7 +13,7 @@ describe("How Well Do You Know Me gameplay", () => {
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Tea" } });
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
-    expect(screen.getByRole("heading", { name: /pass the device to the predictor/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /pass the device to the next player/i })).toBeInTheDocument();
     expect(screen.queryByText("Tea")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /continue/i }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "tea" } });
