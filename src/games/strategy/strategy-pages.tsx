@@ -128,7 +128,7 @@ function DotsAndBoxesPage() {
               return (
                 <g key={`h-${rowIndex}-${column}`}>
                   <line x1={x} y1={y} x2={x + 80} y2={y} className={`dots-edge-visual ${drawn ? "is-drawn" : ""}`} pointerEvents="none" />
-                  <rect x={x} y={y - 12} width="80" height="24" rx="8" className="dots-edge-hitbox"
+                  <rect x={x} y={y - 12} width="80" height="24" rx="8" className={`dots-edge-hitbox ${drawn ? "is-drawn" : ""}`}
                     fill="transparent" role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
                     aria-disabled={drawn ? undefined : !canDraw}
                     aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.horizontal}`}
@@ -144,7 +144,7 @@ function DotsAndBoxesPage() {
               return (
                 <g key={`v-${rowIndex}-${column}`}>
                   <line x1={x} y1={y} x2={x} y2={y + 80} className={`dots-edge-visual ${drawn ? "is-drawn" : ""}`} pointerEvents="none" />
-                  <rect x={x - 12} y={y} width="24" height="80" rx="8" className="dots-edge-hitbox"
+                  <rect x={x - 12} y={y} width="24" height="80" rx="8" className={`dots-edge-hitbox ${drawn ? "is-drawn" : ""}`}
                     fill="transparent" role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
                     aria-disabled={drawn ? undefined : !canDraw}
                     aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.vertical}`}
