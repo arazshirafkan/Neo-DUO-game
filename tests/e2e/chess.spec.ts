@@ -1,0 +1,82 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("araz-duo:settings", JSON.stringify({
+      schemaVersion: 2,
+      data: {
+        locale: "en",
+        theme: "system",
+        soundEnabled: true,
+        motion: "system",
+        favoriteGameIds: [],
+        onboardingCompleted: true,
+      },
+    }));
+  });
+});
+
+async function openChess(page: Page) {
+  await page.goto("/");
+  await page.getByRole("link", { name: /board games/i }).click();
+  await page.getByRole("link", { name: /^chess$/i }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Chess" })).toBeVisible();
+  await page.getByRole("link", { name: /play now/i }).click();
+  await page.getByRole("button", { name: /start game/i }).click();
+  return page.getByRole("grid", { name: "Chess board" });
+}
+
+async function playMove(board: ReturnType<Page["getByRole"]>, from: RegExp, to: RegExp) {
+  await board.getByRole("gridcell", { name: from }).click();
+  await board.getByRole("gridcell", { name: to }).click();
+}
+
+test("plays legal moves and restores the current chess position", async ({ page }) => {
+  const board = await openChess(page);
+  await playMove(board, /e2, White pawn/, /e4, Empty square/);
+  await expect(board.getByRole("gridcell", { name: /e4, White pawn/ })).toBeVisible();
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+
+  await playMove(board, /e7, Black pawn/, /e5, Empty square/);
+  await playMove(board, /g1, White knight/, /f3, Empty square/);
+  await expect(page.locator(".chess-history-list")).toContainText("Nf3");
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+
+  await page.reload();
+  const restoredBoard = page.getByRole("grid", { name: "Chess board" });
+  await expect(restoredBoard.getByRole("gridcell", { name: /f3, White knight/ })).toBeVisible();
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+  await expect(page.locator(".chess-history-list")).toContainText("e4");
+  await expect(page.locator(".chess-history-list")).toContainText("e5");
+});
+
+test("recognizes checkmate and reports the winning player", async ({ page }) => {
+  const board = await openChess(page);
+  await playMove(board, /f2, White pawn/, /f3, Empty square/);
+  await playMove(board, /e7, Black pawn/, /e5, Empty square/);
+  await playMove(board, /g2, White pawn/, /g4, Empty square/);
+  await playMove(board, /d8, Black queen/, /h4, Empty square/);
+  await expect(page.locator(".chess-result")).toContainText("Checkmate");
+  await expect(page.locator(".chess-result")).toContainText("Player two · Black");
+  await expect(page.getByRole("button", { name: /play again/i })).toBeVisible();
+});
+
+test("supports undo, theme persistence and Persian RTL without mirroring the board", async ({ page }) => {
+  const board = await openChess(page);
+  await playMove(board, /e2, White pawn/, /e4, Empty square/);
+  await playMove(board, /e7, Black pawn/, /e5, Empty square/);
+  await page.getByRole("button", { name: /undo move/i }).click();
+  await expect(board.getByRole("gridcell", { name: /e7, Black pawn/ })).toBeVisible();
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+
+  await page.getByLabel("Board surface").selectOption({ index: 1 });
+  await page.getByLabel("Pieces").selectOption({ index: 1 });
+  await page.getByRole("button", { name: /فارسی/i }).click();
+  await expect(page.locator(".chess-page")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1, name: "شطرنج" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "صفحه شطرنج" })).toHaveAttribute("dir", "ltr");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "شطرنج" })).toBeVisible();
+  await expect(page.getByLabel("سطح تخته")).toHaveValue("royal-gold");
+  await expect(page.getByLabel("مهره‌ها")).toHaveValue("marble");
+});
