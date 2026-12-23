@@ -58,7 +58,7 @@ test("Quick Math Duel generates answer choices", async ({ page }) => {
   await openPlayableGame(page, "Quick Math Duel");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
-  const choices = page.getByRole("group", { name: /solve now/i });
+  const choices = page.getByRole("group", { name: /choose the answer/i });
   await expect(choices).toBeVisible();
   await expect(choices.getByRole("button")).toHaveCount(4);
   await choices.getByRole("button").first().click();
@@ -68,7 +68,7 @@ test("Pattern Race generates a sequence and answer choices", async ({ page }) =>
   await openPlayableGame(page, "Pattern Race");
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /start round/i }).click();
-  const choices = page.getByRole("group", { name: /choose next/i });
+  const choices = page.getByRole("group", { name: /choose the next symbol/i });
   await expect(choices).toBeVisible();
   await expect(choices.getByRole("button")).toHaveCount(4);
   await choices.getByRole("button").first().click();
