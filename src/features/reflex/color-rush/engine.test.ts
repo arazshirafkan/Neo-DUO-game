@@ -75,8 +75,8 @@ describe("Color Rush engine", () => {
     const actions = colorRushEngine.getLegalActions(state, "p1");
     expect(actions.map((action) => action.colorId)).toEqual(expect.arrayContaining(["red", "blue", "green", "yellow", null]));
     const timedOut = colorRushEngine.applyAction(state, "p1", answer(null, 5_000));
-    expect(timedOut.scores.p1).toBe(0);
-    expect(timedOut.rounds.p1).toBe(1);
+    expect(timedOut.scores["p1"]).toBe(0);
+    expect(timedOut.rounds["p1"]).toBe(1);
   });
 
   it("ends after five paired rounds and selects the higher score", () => {
