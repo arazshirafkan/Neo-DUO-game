@@ -1,0 +1,48 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { AppSettingsProvider } from "../../app/providers/app-settings-provider";
+import { SOCIAL_GAME_IDS, validateSocialContentPack } from "./shared/content";
+import { SOCIAL_GAME_CONTENT } from "./social-game-content";
+import { SocialGamePage } from "./social-game-page";
+
+const implemented = SOCIAL_GAME_IDS.filter((id) => id !== "who-knows-who");
+
+describe("Party and Couples content packs", () => {
+  it("contains reviewed, complete bilingual content for every implemented game", () => {
+    for (const id of implemented) {
+      const result = validateSocialContentPack(SOCIAL_GAME_CONTENT[id], id);
+      expect(result.valid, id).toBe(true);
+      if (result.valid) {
+        expect(result.cards.length, id).toBeGreaterThanOrEqual(4);
+        expect(result.cards.every((item) => item.reviewStatus === "reviewed"), id).toBe(true);
+      }
+    }
+  });
+
+  it.each(implemented)("runs a private two-player round for %s", (gameId) => {
+    render(<AppSettingsProvider><SocialGamePage gameId={gameId} /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByRole("heading", { name: /ready to play/i })).not.toBeInTheDocument();
+    const firstInput = screen.getByRole("textbox");
+    fireEvent.change(firstInput, { target: { value: "answer one" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    expect(screen.getByRole("heading", { name: /pass the device/i })).toBeInTheDocument();
+    expect(screen.queryByText("answer one")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "answer two" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    expect(screen.getByRole("heading", { name: /answers revealed/i })).toBeInTheDocument();
+    expect(screen.getByText("answer one")).toBeInTheDocument();
+    expect(screen.getByText("answer two")).toBeInTheDocument();
+  });
+
+  it("allows a player to stop and start a clean session without retaining answers", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "private response" } });
+    fireEvent.click(screen.getByRole("button", { name: /end game/i }));
+    expect(screen.queryByText("private response")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /play again/i }));
+    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
+  });
+});
