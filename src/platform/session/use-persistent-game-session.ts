@@ -1,72 +1,155 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { GameModule, Player } from "../games/game-types";
+import { useEffect, useMemo, useState } from "react";
 import { GameSession } from "./game-session";
-import { GameSessionRepository } from "../storage/game-session-repository";
 import { IndexedDBStorageAdapter, LocalStorageAdapter } from "../storage/storage-adapter";
+import { GameSessionRepository } from "../storage/game-session-repository";
 import { VersionedJsonStore } from "../storage/versioned-json-store";
+import type { GameModule, Player } from "../games/game-types";
+
+type RestoreAttempt = "missing" | "ready" | "restored" | "invalid";
+
+async function restoreFromRepository<State, Action>(
+  repository: GameSessionRepository,
+  session: GameSession<State, Action>,
+  gameId: string,
+): Promise<RestoreAttempt> {
+  const saved = await repository.load<State>(gameId);
+  if (saved.status === "missing") return "missing";
+  if (saved.status === "invalid") {
+    await repository.remove(gameId).catch(() => undefined);
+    return "invalid";
+  }
+  if (saved.value.snapshot.status === "ready") return "ready";
+
+  try {
+    session.restore(saved.value.snapshot);
+    return "restored";
+  } catch {
+    // A corrupt or obsolete engine snapshot must not be retried forever.
+    await repository.remove(gameId).catch(() => undefined);
+    return "invalid";
+  }
+}
 
 export function usePersistentGameSession<State, Action>(
-  module: GameModule<State, Action>,
+  game: GameModule<State, Action>,
   players: readonly Player[],
 ) {
-  const session = useMemo(() => new GameSession(module, players), [module, players]);
+  const gameId = game.definition.id;
+  const session = useMemo(() => new GameSession(game, players), [game, players]);
   const [readySession, setReadySession] = useState<GameSession<State, Action> | null>(null);
   const [persistenceError, setPersistenceError] = useState(false);
-  const subscribe = useCallback((listener: () => void) => session.subscribe(listener), [session]);
-  const getSnapshot = useCallback(() => session.snapshot(), [session]);
-  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  const isRestoring = readySession !== session;
 
   useEffect(() => {
-    const indexedDb = new IndexedDBStorageAdapter();
-    const localStorage = new LocalStorageAdapter();
-    const indexedRepository = new GameSessionRepository(new VersionedJsonStore(indexedDb));
-    const localRepository = new GameSessionRepository(new VersionedJsonStore(localStorage));
     let active = true;
+    let indexedDb: IndexedDBStorageAdapter | null = null;
     let handle: ReturnType<GameSessionRepository["attach"]> | null = null;
 
     const restoreAndAttach = async () => {
-      let repository = indexedRepository;
+      let indexedRepository: GameSessionRepository | null = null;
+      let localRepository: GameSessionRepository | null = null;
+
       try {
-        const saved = await repository.load<State>(module.definition.id);
-        if (saved.status === "found" && saved.value.snapshot.status !== "ready") {
-          session.restore(saved.value.snapshot);
-        } else if (saved.status === "invalid") {
-          await repository.remove(module.definition.id);
-        }
+        indexedDb = new IndexedDBStorageAdapter();
+        indexedRepository = new GameSessionRepository(new VersionedJsonStore(indexedDb));
       } catch {
-        if (!active) return;
-        repository = localRepository;
+        // Some privacy modes and embedded browsers do not expose IndexedDB.
+      }
+
+      try {
+        localRepository = new GameSessionRepository(
+          new VersionedJsonStore(new LocalStorageAdapter()),
+        );
+      } catch {
+        // Access to localStorage can also be denied by browser policy.
+      }
+
+      let indexedDbUsable = false;
+      let fallbackRequired = indexedRepository === null;
+      let selectedRepository: GameSessionRepository | null = null;
+      let unrecoveredCorruption = false;
+
+      if (indexedRepository) {
         try {
-          const saved = await repository.load<State>(module.definition.id);
-          if (saved.status === "found" && saved.value.snapshot.status !== "ready") {
-            session.restore(saved.value.snapshot);
-          } else if (saved.status === "invalid") {
-            await repository.remove(module.definition.id);
-          }
+          const result = await restoreFromRepository(indexedRepository, session, gameId);
+          if (!active) return;
+          indexedDbUsable = true;
+          selectedRepository = indexedRepository;
+          fallbackRequired = result === "missing" || result === "invalid";
+          unrecoveredCorruption = result === "invalid";
         } catch {
-          if (active) setPersistenceError(true);
+          indexedDbUsable = false;
+          fallbackRequired = true;
         }
       }
 
+      if (fallbackRequired && localRepository) {
+        try {
+          const fallbackResult = await restoreFromRepository(localRepository, session, gameId);
+          if (!active) return;
+
+          if (fallbackResult === "restored") {
+            if (indexedDbUsable && indexedRepository) {
+              try {
+                // Migrate a save created while IndexedDB was unavailable.
+                await indexedRepository.save(session.snapshot());
+                selectedRepository = indexedRepository;
+                unrecoveredCorruption = false;
+              } catch {
+                // Keep using the working LocalStorage fallback.
+                selectedRepository = localRepository;
+              }
+            } else {
+              selectedRepository = localRepository;
+            }
+          } else {
+            selectedRepository = indexedDbUsable ? indexedRepository : localRepository;
+            if (fallbackResult === "invalid") unrecoveredCorruption = true;
+          }
+        } catch {
+          selectedRepository = indexedDbUsable ? indexedRepository : null;
+          unrecoveredCorruption = true;
+        }
+      }
+
+      if (!selectedRepository) {
+        selectedRepository = indexedDbUsable ? indexedRepository : localRepository;
+      }
       if (!active) return;
-      handle = repository.attach(session, () => setPersistenceError(true));
+
+      if (selectedRepository) {
+        handle = selectedRepository.attach(session, () => {
+          if (active) setPersistenceError(true);
+        });
+      } else {
+        setPersistenceError(true);
+      }
+      if (unrecoveredCorruption) setPersistenceError(true);
       setReadySession(session);
     };
 
-    void restoreAndAttach();
+    void restoreAndAttach().catch(() => {
+      if (!active) return;
+      setPersistenceError(true);
+      setReadySession(session);
+    });
+
     return () => {
       active = false;
       if (handle) {
         void handle.flush().catch(() => undefined).finally(() => {
           handle?.dispose();
-          indexedDb.close();
+          indexedDb?.close();
         });
       } else {
-        indexedDb.close();
+        indexedDb?.close();
       }
     };
-  }, [session, module.definition.id]);
+  }, [gameId, players, session]);
 
-  return { session, snapshot, isRestoring, persistenceError };
+  return {
+    session,
+    snapshot: session.snapshot(),
+    isRestoring: readySession !== session,
+    persistenceError,
+  };
 }
