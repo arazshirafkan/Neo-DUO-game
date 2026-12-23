@@ -62,7 +62,7 @@ function AppShell() {
         </div>
       </header>
 
-      <main id="main-content" className="main-content">
+      <main id="main-content" className="main-content" dir={settings.locale === "fa" ? "rtl" : "ltr"}>
         {route.name === "home" && <HomePage />}
         {route.name === "library" && <LibraryPage />}
         {route.name === "settings" && <SettingsPage />}
