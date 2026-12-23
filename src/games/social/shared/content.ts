@@ -59,7 +59,7 @@ const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
 const isLocalizedCopy = (value: unknown): value is LocalizedCopy =>
-  isRecord(value) && isNonEmptyString(value.fa) && isNonEmptyString(value.en);
+  isRecord(value) && isNonEmptyString(value["fa"]) && isNonEmptyString(value["en"]);
 
 const isGameId = (value: unknown): value is SocialGameId =>
   typeof value === "string" && (SOCIAL_GAME_IDS as readonly string[]).includes(value);
@@ -97,14 +97,14 @@ export function validateSocialContentPack(
     if (!["question", "choice", "challenge", "picture-riddle"].includes(String(type))) issues.push({ path: `${path}.type`, message: "Unsupported prompt type." });
     if (!isNonEmptyString(category)) issues.push({ path: `${path}.category`, message: "A category is required." });
     if (!["light", "medium", "deep"].includes(String(intensity))) issues.push({ path: `${path}.intensity`, message: "Unsupported intensity." });
-    if (choices !== undefined && (!Array.isArray(choices) || !choices.every((choice) => isRecord(choice) && isNonEmptyString(choice.id) && isLocalizedCopy(choice.label)))) {
+    if (choices !== undefined && (!Array.isArray(choices) || !choices.every((choice) => isRecord(choice) && isNonEmptyString(choice["id"]) && isLocalizedCopy(choice["label"])))) {
       issues.push({ path: `${path}.choices`, message: "Choices must have stable IDs and bilingual labels." });
     } else if (type === "choice" && (!Array.isArray(choices) || choices.length < 2)) {
       issues.push({ path: `${path}.choices`, message: "Choice prompts require at least two options." });
-    } else if (Array.isArray(choices) && new Set(choices.filter(isRecord).map((choice) => choice.id)).size !== choices.length) {
+    } else if (Array.isArray(choices) && new Set(choices.filter(isRecord).map((choice) => choice["id"])).size !== choices.length) {
       issues.push({ path: `${path}.choices`, message: "Choice IDs must be unique." });
     }
-    if (answerId !== undefined && (!isNonEmptyString(answerId) || !Array.isArray(choices) || !choices.some((choice) => isRecord(choice) && choice.id === answerId))) {
+    if (answerId !== undefined && (!isNonEmptyString(answerId) || !Array.isArray(choices) || !choices.some((choice) => isRecord(choice) && choice["id"] === answerId))) {
       issues.push({ path: `${path}.answerId`, message: "Answer ID must reference an existing choice." });
     }
     if (hints !== undefined && (!Array.isArray(hints) || !hints.every(isLocalizedCopy))) issues.push({ path: `${path}.hints`, message: "Hints must include both locales." });
@@ -118,8 +118,8 @@ export function validateSocialContentPack(
       isNonEmptyString(category) && ["light", "medium", "deep"].includes(String(intensity)) &&
       isStringArray(safetyTags) && Number.isInteger(contentVersion) && Number(contentVersion) >= 1 &&
       (reviewStatus === "draft" || reviewStatus === "reviewed") &&
-      (choices === undefined || (Array.isArray(choices) && choices.every((choice) => isRecord(choice) && isNonEmptyString(choice.id) && isLocalizedCopy(choice.label)))) &&
-      (answerId === undefined || (isNonEmptyString(answerId) && Array.isArray(choices) && choices.some((choice) => isRecord(choice) && choice.id === answerId))) &&
+      (choices === undefined || (Array.isArray(choices) && choices.every((choice) => isRecord(choice) && isNonEmptyString(choice["id"]) && isLocalizedCopy(choice["label"])))) &&
+      (answerId === undefined || (isNonEmptyString(answerId) && Array.isArray(choices) && choices.some((choice) => isRecord(choice) && choice["id"] === answerId))) &&
       (hints === undefined || (Array.isArray(hints) && hints.every(isLocalizedCopy)))
     ) {
       cards.push(value as unknown as SocialContentCard);
@@ -148,5 +148,6 @@ export function selectNextCard<T extends { id: string }>(
   const rawIndex = random();
   const safeRandom = Number.isFinite(rawIndex) ? Math.min(Math.max(rawIndex, 0), 0.999999999) : 0;
   const card = pool[Math.floor(safeRandom * pool.length)];
+  if (!card) return null;
   return { card, usedIds: [...(deckReset ? [] : usedIds), card.id], deckReset };
 }
