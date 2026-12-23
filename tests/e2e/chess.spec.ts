@@ -53,6 +53,16 @@ test("plays legal moves and restores the current chess position", async ({ page 
   await expect(page.locator(".chess-history-list")).toContainText("e5");
 });
 
+test("supports drag-and-drop as a desktop enhancement", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.toLowerCase().includes("mobile"), "Touch devices use tap-to-move.");
+  const board = await openChess(page);
+  await board.getByRole("gridcell", { name: /e2, White pawn/ }).dragTo(
+    board.getByRole("gridcell", { name: /e4, Empty square/ }),
+  );
+  await expect(board.getByRole("gridcell", { name: /e4, White pawn/ })).toBeVisible();
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+});
+
 test("supports keyboard-only selection and movement across the board", async ({ page }) => {
   const board = await openChess(page);
   const source = board.getByRole("gridcell", { name: /e2, White pawn/ });
