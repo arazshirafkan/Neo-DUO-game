@@ -108,6 +108,19 @@ describe("Chess rules engine", () => {
     expect(chessEngine.getLegalActions(state, "white")).toContainEqual(claim);
     const finished = chessEngine.applyAction(state, "white", claim);
     expect(chessEngine.getResult(finished)).toEqual({ type: "draw", reason: "threefold-repetition" });
+    expect(chessEngine.validateState(finished)).toBe(true);
+  });
+
+  it("automatically ends the game after fivefold repetition", () => {
+    let state = chessEngine.createInitialState(players);
+    for (let repetition = 0; repetition < 4; repetition += 1) {
+      state = move(state, "white", "g1", "f3");
+      state = move(state, "black", "g8", "f6");
+      state = move(state, "white", "f3", "g1");
+      state = move(state, "black", "f6", "g8");
+    }
+    expect(chessEngine.getResult(state)).toEqual({ type: "draw", reason: "fivefold-repetition" });
+    expect(chessEngine.getLegalActions(state, "white")).toHaveLength(0);
   });
 
   it("offers a fifty-move draw claim and applies the automatic 75-move rule", () => {
