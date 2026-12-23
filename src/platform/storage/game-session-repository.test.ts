@@ -29,6 +29,27 @@ const counterGame: GameModule<CounterState, CounterAction> = {
   },
 };
 
+class FirstWriteBlockedStorage extends MemoryStorage {
+  private writes = 0;
+  private signalStarted!: () => void;
+  private releaseFirst!: () => void;
+  readonly firstStarted = new Promise<void>((resolve) => { this.signalStarted = resolve; });
+  private readonly firstGate = new Promise<void>((resolve) => { this.releaseFirst = resolve; });
+
+  releaseFirstWrite(): void {
+    this.releaseFirst();
+  }
+
+  override async setItem(key: string, value: string): Promise<void> {
+    this.writes += 1;
+    if (this.writes === 1) {
+      this.signalStarted();
+      await this.firstGate;
+    }
+    await super.setItem(key, value);
+  }
+}
+
 describe("GameSessionRepository", () => {
   it("persists session transitions and restores the active player", async () => {
     const storage = new MemoryStorage();
@@ -75,6 +96,28 @@ describe("GameSessionRepository", () => {
     await expect(repository.load("counter-duel")).resolves.toMatchObject({
       status: "invalid", reason: "invalid-data",
     });
+  });
+
+  it("serializes automatic writes so an older snapshot cannot overwrite a newer one", async () => {
+    const storage = new FirstWriteBlockedStorage();
+    const repository = new GameSessionRepository(new VersionedJsonStore(storage));
+    const session = new GameSession(counterGame, players);
+    const handle = repository.attach(session, (error) => { throw error; });
+
+    session.start();
+    await storage.firstStarted;
+    session.applyAction("p1", increment);
+    const finalFlush = handle.flush();
+    storage.releaseFirstWrite();
+    await finalFlush;
+    handle.dispose();
+
+    const loaded = await repository.load<CounterState>("counter-duel");
+    expect(loaded.status).toBe("found");
+    if (loaded.status === "found") {
+      expect(loaded.value.snapshot.state).toEqual({ count: 1 });
+      expect(loaded.value.snapshot.revision).toBe(2);
+    }
   });
 
   it("rejects unsafe game ids", async () => {
