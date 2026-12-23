@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import "./strategy.css";
 import type { GameModule } from "../../platform/games/game-types";
 import { getGame } from "../../catalog/game-catalog";
@@ -234,15 +234,8 @@ function BattleshipPage() {
   const [orientation, setOrientation] = useState<ShipOrientation>("horizontal");
   const [handoffRequired, setHandoffRequired] = useState(false);
   const [message, setMessage] = useState("");
-  const [previousPlayerId, setPreviousPlayerId] = useState<string | null>(null);
-
-  useLayoutEffect(() => {
-    if (previousPlayerId && currentId && previousPlayerId !== currentId) setHandoffRequired(true);
-    setPreviousPlayerId(currentId);
-  }, [currentId, previousPlayerId]);
 
   const rematchWithHandoff = () => {
-    setPreviousPlayerId(null);
     setHandoffRequired(false);
     setMessage("");
     setOrientation("horizontal");
@@ -270,7 +263,8 @@ function BattleshipPage() {
     const action: BattleshipAction = { type: "place-ship", shipId: nextShip.id, row, column, orientation };
     if (!battleshipEngine.isActionLegal(state, currentId, action)) { setMessage(copy.invalidMove); return; }
     setMessage("");
-    session.applyAction(currentId, action);
+    const result = session.applyAction(currentId, action);
+    if (result.ok && result.snapshot.currentPlayerId !== currentId) setHandoffRequired(true);
   };
   const fire = (row: number, column: number) => {
     if (!currentId || !state) return;
@@ -283,7 +277,8 @@ function BattleshipPage() {
       return cells.every((cell) => cell === key || ownShots.has(cell));
     });
     setMessage(sunk ? copy.sunk : hit ? copy.hit : copy.miss);
-    session.applyAction(currentId, { type: "fire", row, column });
+    const result = session.applyAction(currentId, { type: "fire", row, column });
+    if (result.ok && result.snapshot.currentPlayerId !== currentId) setHandoffRequired(true);
   };
 
   return (
