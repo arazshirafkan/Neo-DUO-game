@@ -101,7 +101,7 @@ test("imports a validated PGN after confirming replacement of the current game",
   await page.getByLabel("Load PGN").fill("1. d4 d5 2. c4 e6");
   await page.getByRole("button", { name: "Load PGN" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Importing a PGN replaces the current game.");
+  await expect(dialog).toContainText("Loading this position replaces the current game.");
   await dialog.getByRole("button", { name: "Load PGN" }).click();
 
   await expect(board.getByRole("gridcell", { name: /d4, White pawn/ })).toBeVisible();
@@ -114,7 +114,7 @@ test("imports a validated PGN after confirming replacement of the current game",
   await page.getByLabel("Load FEN").fill("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
   await page.getByRole("button", { name: "Load FEN" }).click();
   const fenDialog = page.getByRole("dialog");
-  await expect(fenDialog).toContainText("Importing a PGN replaces the current game.");
+  await expect(fenDialog).toContainText("Loading this position replaces the current game.");
   await fenDialog.getByRole("button", { name: "Load FEN" }).click();
   await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
   await expect(board.getByRole("gridcell", { name: /e7, Black pawn/ })).toBeVisible();
