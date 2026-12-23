@@ -1,7 +1,7 @@
 # Phase 7 — Ludo: Engineering Plan
 
-**Status:** Implementation complete; awaiting PR merge  
-**Branch:** feat/phase-7-ludo-clean  
+**Status:** Completed; merged into main via PR #31  
+**Main commit:** `5cd86c3ea23e4e2e966ba0abf18a5c9efd24dd89`  
 **Scope:** Complete two-player local Ludo, integrated into ARAZ DUO with the shared board-theme system.
 
 ## 1. Baseline audit
@@ -141,8 +141,8 @@ The board geometry follows the common 15×15 cross layout with a 52-square share
 ## 8. Completion report
 
 **Implementation branch:** `feat/phase-7-ludo-clean`  
-**Validated commit:** `90c92fab2f228bcd6ee28ce43ecaab410da5099c`  
-**CI run:** [51330108166](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51330108166)
+**PR head validated:** `98a89810758a187229a5b2e368fc559ac8f5ab8d`  
+**CI run:** [51331531669](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51331531669)
 
 ### Delivered
 - Hardened Ludo engine with legal-path blockade scanning, safe-square capture rules, six-to-enter, exact home finish, capture/home bonus rolls and third-consecutive-six forfeiture.
@@ -163,6 +163,5 @@ The board geometry follows the common 15×15 cross layout with a 52-square share
 - CI run 51330108166: success.
 
 ### Remaining release steps
-- Merge the reviewed feature branch into `main`.
-- Verify the Pages deployment and perform a live URL smoke test after merge.
+- Verify the Pages deployment and perform a live URL smoke test after deployment run `51332043280`.
 - Keep the final manual accessibility and visual review in the global Phase 11 release audit.
