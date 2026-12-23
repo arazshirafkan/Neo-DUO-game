@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { GameSession } from "../../platform/session/game-session";
+import type { GameModule } from "../../platform/games/game-types";
 import { getGame } from "../../catalog/game-catalog";
 import { Button } from "../../shared/ui";
 import { useStrategySetup, useStrategySession, StrategyGameFrame } from "./strategy-game-frame";
@@ -12,7 +12,7 @@ import { ticTacToeEngine, ticTacToeModule } from "./tic-tac-toe/engine";
 
 type StrategyGameId = "tic-tac-toe-pro" | "connect-four" | "dots-and-boxes" | "reversi" | "battleship" | "nim";
 
-function useStrategyGame<State, Action>(gameId: StrategyGameId, module: Parameters<typeof useStrategySession<State, Action>>[0]) {
+function useStrategyGame<State, Action>(gameId: StrategyGameId, module: GameModule<State, Action>) {
   const setup = useStrategySetup();
   const { session, snapshot } = useStrategySession(module, setup.players);
   const game = getGame(gameId);
@@ -156,7 +156,7 @@ function ReversiPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "مهره را جایی بگذار که حداقل یک مهره حریف بین مهره جدید و یکی از مهره‌های خودت در یک خط قرار بگیرد. مهره‌های محصورشده برمی‌گردند. اگر حریف حرکت قانونی نداشته باشد، نوبتش رد می‌شود." : "Place a disc so at least one straight line of opponent discs is trapped between your new disc and another of yours. Trapped discs flip. If your opponent has no legal move, their turn is skipped."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} scoreByPlayer={counts}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} scoreByPlayer={counts} scoreLabel={copy.discs}>
       {state && (
         <div className="reversi-board-wrap">
           <div className="reversi-status">{copy.discs}: {discs}</div>
@@ -229,7 +229,6 @@ function BattleshipPage() {
   const { copy, settings, players, names, updateName, session, snapshot, start, rematch, game } = gameState;
   const state = snapshot.state;
   const currentId = snapshot.currentPlayerId;
-  const currentIndex = players.findIndex((player) => player.id === currentId);
   const opponentId = players.find((player) => player.id !== currentId)?.id ?? "";
   const [orientation, setOrientation] = useState<ShipOrientation>("horizontal");
   const [handoffRequired, setHandoffRequired] = useState(false);
