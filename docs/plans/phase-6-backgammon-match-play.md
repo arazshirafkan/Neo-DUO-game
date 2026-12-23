@@ -23,7 +23,7 @@ Reference rules: World Backgammon Association General Rules §4.4; U.S. Backgamm
 - Add an intermediate `game-finished` engine phase for a completed game inside an unfinished match. The overall GameSession remains active until the match target is reached.
 - Keep the existing `finished` phase for a completed match.
 - Add explicit `set-match-target` and `start-next-game` actions. The match target can only change before the opening roll of game one.
-- Preserve legacy v1 Backgammon snapshots. Existing in-progress saves migrate to the default match target; old finished single-game saves must still restore with the same result.
+- Preserve legacy v1 Backgammon snapshots. Existing in-progress saves migrate to a one-game compatibility session so the current game and cube behavior remain unchanged; after it ends, the user can start a new match using the normal default target. Old finished single-game saves must still restore with the same result.
 - Add no backend or provider-specific service.
 
 ## Implementation sequence
