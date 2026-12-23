@@ -1,7 +1,7 @@
 # Phase 7 — Ludo: Engineering Plan
 
 **Status:** Implementation complete; awaiting PR merge  
-**Branch:** feat/phase-7-ludo-final  
+**Branch:** feat/phase-7-ludo-clean  
 **Scope:** Complete two-player local Ludo, integrated into ARAZ DUO with the shared board-theme system.
 
 ## 1. Baseline audit
@@ -140,7 +140,7 @@ The board geometry follows the common 15×15 cross layout with a 52-square share
 
 ## 8. Completion report
 
-**Implementation branch:** `feat/phase-7-ludo-final`  
+**Implementation branch:** `feat/phase-7-ludo-clean`  
 **Validated commit:** `90c92fab2f228bcd6ee28ce43ecaab410da5099c`  
 **CI run:** [51330108166](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51330108166)
 
