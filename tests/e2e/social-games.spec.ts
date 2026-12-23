@@ -74,5 +74,5 @@ test("Two Truths and a Lie hides author input until the guesser takes over", asy
   await expect(page.getByText("I like tea")).toHaveCount(0);
   await page.getByRole("button", { name: /show statements/i }).click();
   await expect(page.getByRole("radio")).toHaveCount(3);
-  await page.getByRole("button", { name: /lock in guess/i }).isDisabled();
+  await expect(page.getByRole("button", { name: /lock in guess/i })).toBeDisabled();
 });
