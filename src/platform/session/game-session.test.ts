@@ -39,6 +39,24 @@ describe("GameSession", () => {
     expect(session.snapshot()).toBe(playing);
   });
 
+  it("invalidates a cached snapshot when restore reuses the same revision", () => {
+    const renamedPlayers = [{ id: "p1", name: "First" }, { id: "p2", name: "Second" }];
+    const saved = new GameSession(counterGame, renamedPlayers).snapshot();
+    const session = new GameSession(counterGame, players);
+    const previous = session.snapshot();
+    expect(saved.revision).toBe(previous.revision);
+
+    let notifications = 0;
+    session.subscribe(() => { notifications += 1; });
+    session.restore(saved);
+
+    const restored = session.snapshot();
+    expect(restored).not.toBe(previous);
+    expect(restored.players).toEqual(renamedPlayers);
+    expect(session.snapshot()).toBe(restored);
+    expect(notifications).toBe(1);
+  });
+
   it("runs a complete turn-based game and records the result", () => {
     const session = new GameSession(counterGame, players);
     expect(session.snapshot().status).toBe("ready");
@@ -80,7 +98,10 @@ describe("GameSession", () => {
   it("isolates engine state and snapshots from caller mutation", () => {
     const session = new GameSession(counterGame, players);
     const initial = session.start();
-    if (initial.state) expect(Reflect.set(initial.state, "count", 99)).toBe(true);
+    if (initial.state) {
+      expect(Object.isFrozen(initial.state)).toBe(true);
+      expect(Reflect.set(initial.state, "count", 99)).toBe(false);
+    }
     expect(session.snapshot().state).toEqual({ count: 0, lastPlayerId: null });
     const actions = [...session.getLegalActions("p1")];
     actions.push({ type: "invalid" } as unknown as CounterAction);
