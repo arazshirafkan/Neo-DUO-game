@@ -61,6 +61,21 @@ describe("Party and Couples content packs", () => {
     expect(screen.queryByText(/tell a short story in a dramatic documentary voice/i)).not.toBeInTheDocument();
   });
 
+
+  it("compares private Would You Rather choices without judging differences", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="would-you-rather" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    const firstOption = screen.getAllByRole("button").find((button) => !/submit private answer|skip|end game/i.test(button.textContent ?? ""));
+    expect(firstOption).toBeDefined();
+    fireEvent.click(firstOption!);
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+    const secondOptions = screen.getAllByRole("button").filter((button) => !/submit private answer|skip|end game/i.test(button.textContent ?? ""));
+    fireEvent.click(secondOptions[0]!);
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    expect(screen.getByText(/you both chose the same option/i)).toBeInTheDocument();
+  });
+
   it("allows a player to stop and start a clean session without retaining answers", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
