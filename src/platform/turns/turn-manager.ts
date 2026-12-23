@@ -47,6 +47,14 @@ export class TurnManager {
     this.currentIndex = index;
   }
 
+  restore(playerId: string, turnNumber: number): void {
+    if (!Number.isSafeInteger(turnNumber) || turnNumber < 1) {
+      throw new RangeError("Restored turn number must be a positive integer.");
+    }
+    this.setCurrentPlayer(playerId);
+    this.turn = turnNumber;
+  }
+
   reset(): void {
     this.currentIndex = 0;
     this.turn = 1;
