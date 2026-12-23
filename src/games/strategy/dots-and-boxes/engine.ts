@@ -70,7 +70,7 @@ function validateState(value: unknown): value is DotsAndBoxesState {
     Number.isSafeInteger(value["lastCompletedBoxes"]) && (value["lastCompletedBoxes"] as number) >= 0 &&
     (value["lastCompletedBoxes"] as number) <= 2 &&
     Number.isSafeInteger(scoreTotal) && scoreTotal === ownedCount &&
-    scoreEntries.every(([id, score]) => actualScores.get(id) === score) && edgeCount <= 40;
+    scoreEntries.every(([id, score]) => (actualScores.get(id) ?? 0) === score) && edgeCount <= 40;
 }
 
 export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesAction> = {
