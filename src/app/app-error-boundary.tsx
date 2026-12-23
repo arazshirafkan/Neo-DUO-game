@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 
 interface AppErrorBoundaryProps {
   readonly children: ReactNode;
@@ -13,10 +13,6 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
 
   static getDerivedStateFromError(): AppErrorBoundaryState {
     return { hasError: true };
-  }
-
-  override componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // Errors stay local in v1; do not transmit player data or stack traces.
   }
 
   override render() {
