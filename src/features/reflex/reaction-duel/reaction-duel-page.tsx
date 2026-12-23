@@ -13,12 +13,10 @@ export function ReactionDuelPage() {
   const { settings } = useAppSettings();
   const t = useCallback((key: MessageKey) => translate(settings.locale, key), [settings.locale]);
   const [playerNames, setPlayerNames] = useState(() => [t("playerOne"), t("playerTwo")]);
-  const playerOneLabel = t("playerOne");
-  const playerTwoLabel = t("playerTwo");
   const players = useMemo(() => [
-    { id: "player-1", name: playerNames[0]!.trim() || playerOneLabel },
-    { id: "player-2", name: playerNames[1]!.trim() || playerTwoLabel },
-  ], [playerNames, playerOneLabel, playerTwoLabel]);
+    { id: "player-1", name: playerNames[0]!.trim() || "Player 1" },
+    { id: "player-2", name: playerNames[1]!.trim() || "Player 2" },
+  ], [playerNames]);
   const session = useMemo(
     () => new GameSession<ReactionDuelState, ReactionDuelAction>(reactionDuelModule, players),
     [players],
