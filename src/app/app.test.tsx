@@ -66,7 +66,7 @@ describe("ARAZ DUO product experience", () => {
       const saved = JSON.parse(localStorage.getItem("araz-duo:settings") ?? "{}") as { data?: { favoriteGameIds?: string[] } };
       expect(saved.data?.favoriteGameIds).toContain("backgammon");
     });
-    fireEvent.click(screen.getByRole("button", { name: /favorites/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^favorites$/i }));
     expect(screen.getByRole("heading", { level: 3, name: "Backgammon" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 3, name: "Chess" })).not.toBeInTheDocument();
   });
