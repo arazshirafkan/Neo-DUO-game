@@ -89,6 +89,14 @@ describe("Party and Couples content packs", () => {
     expect(screen.queryByText(/sea or mountains/i)).not.toBeInTheDocument();
   });
 
+
+  it("includes hobby and future-planning categories in This or That", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="this-or-that" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^hobbies$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/a nature hike or painting at home/i)).toBeInTheDocument();
+  });
+
   it("filters Deep Questions by the visible intensity setting", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
