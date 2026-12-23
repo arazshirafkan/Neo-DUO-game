@@ -11,7 +11,7 @@ describe("Who Knows Who playable flow", () => {
   it("runs a private two-player round and reveals answers only after both submit", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
-    expect(screen.getByText(/prompt/i)).toBeInTheDocument();
+    expect(screen.getByText("Prompt", { exact: true })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Tea" } });
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
     expect(screen.getByRole("heading", { name: /pass the device/i })).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("Who Knows Who playable flow", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
     fireEvent.click(screen.getByRole("button", { name: /skip prompt/i }));
-    expect(screen.getByText((_, element) => element?.textContent?.includes("Round 2 / 5") ?? false)).toBeInTheDocument();
+    expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent?.replace(/\s+/g, "") === "Round2/5")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /end game/i }));
     expect(screen.getByText(/game complete/i)).toBeInTheDocument();
   });
