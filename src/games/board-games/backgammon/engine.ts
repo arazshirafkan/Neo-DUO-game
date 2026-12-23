@@ -71,7 +71,7 @@ function rawMovesForDie(state: BackgammonState, playerId: string, die: number): 
   if (playerIndex < 0 || !Number.isInteger(die) || die < 1 || die > 6) return [];
   const moves: BackgammonMoveAction[] = [];
   const direction = playerIndex === 0 ? -1 : 1;
-  if (state.bar[playerId] > 0) {
+  if ((state.bar[playerId] ?? 0) > 0) {
     const destination = playerIndex === 0 ? BACKGAMMON_POINT_COUNT - die : die - 1;
     if (!isBlocked(state.points[destination]!, playerId)) moves.push({ type: "move", from: "bar", to: destination, die });
     return moves;
