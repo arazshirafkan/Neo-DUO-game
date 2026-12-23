@@ -107,6 +107,28 @@ test("all six strategy games launch and render their playable boards", async ({ 
       )).length,
     );
     expect(unnamedButtons).toBe(0);
+
+    if (game.id === "tic-tac-toe-pro") {
+      const cell = page.getByRole("button", { name: "Cell 1" });
+      await cell.click();
+      await expect(cell).toContainText("×");
+    } else if (game.id === "connect-four") {
+      await page.getByRole("button", { name: /drop a piece in column 1/i }).click();
+      await expect(page.locator(".connect-four-cell.disc-one")).toHaveCount(1);
+    } else if (game.id === "dots-and-boxes") {
+      await page.getByRole("button", { name: /edge 1, 1, horizontal/i }).click();
+      await expect(page.locator(".dots-edge-hitbox.is-drawn")).toHaveCount(1);
+    } else if (game.id === "reversi") {
+      await page.locator(".reversi-cell.is-legal").first().click();
+      await expect(page.locator(".reversi-disc")).toHaveCount(5);
+    } else if (game.id === "battleship") {
+      await page.locator(".battleship-cell.is-valid-placement").first().click();
+      await expect(page.locator(".battleship-cell.is-ship")).toHaveCount(5);
+    } else if (game.id === "nim") {
+      await page.getByRole("button", { name: /take 1/i }).first().click();
+      await expect(page.locator(".nim-token")).toHaveCount(11);
+    }
+
     const hasHorizontalOverflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > window.innerWidth,
     );
