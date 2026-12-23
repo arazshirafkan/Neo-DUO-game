@@ -5,6 +5,7 @@ export * from "./players/player-manager";
 export * from "./scoring/score-manager";
 export * from "./session/game-session";
 export * from "./settings/app-settings";
+export * from "./settings/app-settings-repository";
 export * from "./storage/storage-adapter";
 export * from "./storage/versioned-json-store";
 export * from "./turns/turn-manager";

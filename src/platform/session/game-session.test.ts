@@ -44,6 +44,20 @@ describe("GameSession", () => {
     });
   });
 
+  it("supports games that grant an extra turn to the same player", () => {
+    const bonusTurnGame: GameModule<CounterState, CounterAction> = {
+      ...counterGame,
+      engine: { ...counterGame.engine, getNextPlayerId: () => "p1" },
+    };
+    const session = new GameSession(bonusTurnGame, players);
+    session.start();
+    session.applyAction("p1", increment);
+    expect(session.snapshot()).toMatchObject({ currentPlayerId: "p1", turnNumber: 2 });
+    const result = session.applyAction("p1", increment);
+    expect(result.ok).toBe(true);
+    expect(session.snapshot().result).toEqual({ type: "win", winnerId: "p1" });
+  });
+
   it("rejects out-of-turn and illegal actions without mutating state", () => {
     const session = new GameSession(counterGame, players);
     session.start();
@@ -64,7 +78,12 @@ describe("GameSession", () => {
     expect(session.snapshot().turnNumber).toBe(0);
   });
 
-  it("validates the player count at construction", () => {
+  it("validates the player count and winner identity", () => {
     expect(() => new GameSession(counterGame, [players[0]!])).toThrow(RangeError);
+    const invalidWinner: GameModule<CounterState, CounterAction> = {
+      ...counterGame,
+      engine: { ...counterGame.engine, getResult: () => ({ type: "win", winnerId: "p3" }) },
+    };
+    expect(() => new GameSession(invalidWinner, players).start()).toThrow(TypeError);
   });
 });

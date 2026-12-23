@@ -37,6 +37,7 @@ export interface GameEngine<State, Action> {
   isActionLegal(state: Readonly<State>, playerId: string, action: Action): boolean;
   applyAction(state: Readonly<State>, playerId: string, action: Action): State;
   getResult(state: Readonly<State>): GameResult | null;
+  getNextPlayerId?(state: Readonly<State>, currentPlayerId: string, players: readonly Player[]): string;
   validateState?(state: unknown): state is State;
 }
 

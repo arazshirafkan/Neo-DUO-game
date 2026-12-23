@@ -50,6 +50,7 @@ export class GameSession<State, Action> {
     this.assertValidState(initialState);
     this.state = initialState;
     this.result = this.game.engine.getResult(initialState);
+    this.assertValidResult(this.result);
     this.status = this.result ? "finished" : "playing";
     this.revision += 1;
     return this.snapshot();
@@ -77,10 +78,13 @@ export class GameSession<State, Action> {
     this.assertValidState(nextState);
     this.state = nextState;
     this.result = this.game.engine.getResult(nextState);
+    this.assertValidResult(this.result);
     if (this.result) {
       this.status = "finished";
     } else {
-      this.turns.advance();
+      const nextPlayerId = this.game.engine.getNextPlayerId?.(nextState, playerId, this.players);
+      if (nextPlayerId === undefined) this.turns.advance();
+      else this.turns.advanceTo(nextPlayerId);
     }
     this.revision += 1;
     return { ok: true, snapshot: this.snapshot() };
@@ -125,6 +129,12 @@ export class GameSession<State, Action> {
   private assertValidState(state: State): void {
     if (this.game.engine.validateState && !this.game.engine.validateState(state)) {
       throw new TypeError("Game engine produced an invalid state.");
+    }
+  }
+
+  private assertValidResult(result: GameResult | null): void {
+    if (result?.type === "win" && !this.players.some((player) => player.id === result.winnerId)) {
+      throw new TypeError("Game engine returned a winner who is not part of this session.");
     }
   }
 }

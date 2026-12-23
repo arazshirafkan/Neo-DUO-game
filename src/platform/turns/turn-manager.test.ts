@@ -12,14 +12,18 @@ describe("TurnManager", () => {
     expect(turns.turnNumber).toBe(3);
   });
 
-  it("supports setting a known player and resetting", () => {
+  it("supports bonus turns and setting a known player", () => {
     const turns = new TurnManager(["p1", "p2", "p3"]);
+    turns.advanceTo("p1");
+    expect(turns.currentPlayerId).toBe("p1");
+    expect(turns.turnNumber).toBe(2);
     turns.setCurrentPlayer("p3");
     expect(turns.currentPlayerId).toBe("p3");
     turns.reset();
     expect(turns.currentPlayerId).toBe("p1");
     expect(turns.turnNumber).toBe(1);
     expect(() => turns.setCurrentPlayer("missing")).toThrow(RangeError);
+    expect(() => turns.advanceTo("missing")).toThrow(RangeError);
   });
 
   it("rejects empty or duplicate player ids", () => {

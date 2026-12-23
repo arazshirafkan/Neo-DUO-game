@@ -31,6 +31,14 @@ export class TurnManager {
     return this.currentPlayerId;
   }
 
+  advanceTo(playerId: string): string {
+    const index = this.playerIds.indexOf(playerId);
+    if (index < 0) throw new RangeError(`Unknown player "${playerId}".`);
+    this.currentIndex = index;
+    this.turn += 1;
+    return this.currentPlayerId;
+  }
+
   setCurrentPlayer(playerId: string): void {
     const index = this.playerIds.indexOf(playerId);
     if (index < 0) {
