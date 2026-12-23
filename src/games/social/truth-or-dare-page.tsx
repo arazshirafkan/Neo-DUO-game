@@ -24,6 +24,7 @@ export function TruthOrDarePage() {
   const [skipped, setSkipped] = useState(0);
   const [intensityFilter, setIntensityFilter] = useState<"all" | "light" | "medium" | "deep">("all");
   const [categoryFilter, setCategoryFilter] = useState<"all" | "lighthearted" | "growth">("all");
+  const [skipBehavior, setSkipBehavior] = useState<"count" | "quiet">("count");
   const availableCards = cards.filter((item) => (intensityFilter === "all" || item.intensity === intensityFilter) && (categoryFilter === "all" || item.category === categoryFilter));
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
@@ -42,7 +43,7 @@ export function TruthOrDarePage() {
     rematch: fa ? "بازی دوباره" : "Play again",
     safety: fa ? "هیچ‌کس مجبور به پاسخ‌گویی یا انجام چالش نیست." : "No one is required to answer or complete a challenge.",
     intensity: fa ? "سطح محتوا" : "Content intensity", all: fa ? "همه" : "All", light: fa ? "سبک" : "Light", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
-    category: fa ? "دسته محتوا" : "Content category", lighthearted: fa ? "سرگرم‌کننده" : "Lighthearted", growth: fa ? "رشد و ارتباط" : "Growth & connection", noPrompts: fa ? "برای این فیلترها محتوایی نیست." : "No prompts match these filters.",
+    category: fa ? "دسته محتوا" : "Content category", skipBehavior: fa ? "رفتار رد کردن" : "Skip behavior", countSkips: fa ? "ثبت تعداد ردها" : "Count skipped prompts", quietSkip: fa ? "رد کردن بدون ثبت" : "Skip without tracking", lighthearted: fa ? "سرگرم‌کننده" : "Lighthearted", growth: fa ? "رشد و ارتباط" : "Growth & connection", noPrompts: fa ? "برای این فیلترها محتوایی نیست." : "No prompts match these filters.",
   };
   const begin = () => {
     setActive("player-1");
@@ -68,7 +69,7 @@ export function TruthOrDarePage() {
   };
   const finishTurn = (didComplete: boolean) => {
     if (didComplete) setCompleted((value) => value + 1);
-    else setSkipped((value) => value + 1);
+    else if (skipBehavior === "count") setSkipped((value) => value + 1);
     if (round >= 8) {
       setPhase("finished");
       setCard(null);
@@ -96,7 +97,7 @@ export function TruthOrDarePage() {
         <label>{fa ? "بازیکن اول" : "Player 1"}<input maxLength={24} value={names["player-1"]} onChange={(e)=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
-      <p>{copy.safety}</p><fieldset className="social-game-actions"><legend>{copy.intensity}</legend>{(["all","light","medium","deep"] as const).map((value)=><button key={value} type="button" className={intensityFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setIntensityFilter(value)}>{copy[value]}</button>)}</fieldset><fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","lighthearted","growth"] as const).map((value)=><button key={value} type="button" className={categoryFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setCategoryFilter(value)}>{copy[value]}</button>)}</fieldset>{availableCards.length===0 && <p role="status">{copy.noPrompts}</p>}<button className="button button-primary" type="button" disabled={availableCards.length===0} onClick={begin}>{copy.start}</button>
+      <p>{copy.safety}</p><fieldset className="social-game-actions"><legend>{copy.intensity}</legend>{(["all","light","medium","deep"] as const).map((value)=><button key={value} type="button" className={intensityFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setIntensityFilter(value)}>{copy[value]}</button>)}</fieldset><fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","lighthearted","growth"] as const).map((value)=><button key={value} type="button" className={categoryFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setCategoryFilter(value)}>{copy[value]}</button>)}</fieldset><fieldset className="social-game-actions"><legend>{copy.skipBehavior}</legend><button type="button" className={skipBehavior==="count"?"button button-primary":"button button-secondary"} onClick={()=>setSkipBehavior("count")}>{copy.countSkips}</button><button type="button" className={skipBehavior==="quiet"?"button button-primary":"button button-secondary"} onClick={()=>setSkipBehavior("quiet")}>{copy.quietSkip}</button></fieldset>{availableCards.length===0 && <p role="status">{copy.noPrompts}</p>}<button className="button button-primary" type="button" disabled={availableCards.length===0} onClick={begin}>{copy.start}</button>
     </div>}
     {phase === "choosing" && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round} / 8</span><span>{copy.turn}: {names[active]}</span></div>
