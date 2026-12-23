@@ -64,7 +64,9 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("tot-tea","this-or-that","چای یا قهوه؟","Tea or coffee?","light","choice",[choice("a","چای","Tea"),choice("b","قهوه","Coffee")],"food"),
     card("tot-sea","this-or-that","دریا یا کوهستان؟","Sea or mountains?","light","choice",[choice("a","دریا","Sea"),choice("b","کوهستان","Mountains")],"travel"),
     card("tot-movie","this-or-that","فیلم یا کتاب؟","A movie or a book?","medium","choice",[choice("a","فیلم","Movie"),choice("b","کتاب","Book")],"entertainment"),
-    card("tot-plan","this-or-that","برنامه‌ریزی یا بداهه‌پردازی؟","Planning or spontaneity?","deep","choice",[choice("a","برنامه‌ریزی","Planning"),choice("b","بداهه","Spontaneity")],"habits"),
+    card("tot-plan","this-or-that","برنامه‌ریزی آخر هفته یا تصمیم‌گیری در لحظه؟","Plan the weekend ahead or decide as you go?","deep","choice",[choice("a","برنامه‌ریزی","Plan ahead"),choice("b","بداهه","Spontaneously")],"daily"),
+    card("tot-hobby","this-or-that","پیاده‌روی در طبیعت یا نقاشی در خانه؟","A nature hike or painting at home?","medium","choice",[choice("a","پیاده‌روی","Nature hike"),choice("b","نقاشی","Painting")],"hobbies"),
+    card("tot-future","this-or-that","پس‌انداز برای سفر یا بهتر کردن فضای خانه؟","Save for a future trip or improve your home?","deep","choice",[choice("a","پس‌انداز سفر","Save for a trip"),choice("b","بهبود خانه","Improve the home")],"future"),
   ],
   "deep-questions": [
     card("deep-success","deep-questions","موفقیت برای تو بیشتر به چه معناست؟","What does success mean most to you?","medium"),
