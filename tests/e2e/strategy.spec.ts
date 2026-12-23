@@ -96,6 +96,7 @@ test("all six strategy games launch and render their playable boards", async ({ 
   for (const game of games) {
     await page.goto(`/#/play/${game.id}`);
     await expect(page.getByRole("heading", { name: game.title })).toBeVisible();
+    await expect(page.getByText("Example move")).toBeVisible();
     await page.getByRole("button", { name: "Start game" }).click();
     await expect(game.board(page)).toBeVisible();
     const unnamedButtons = await page.getByRole("button").evaluateAll((buttons) =>
