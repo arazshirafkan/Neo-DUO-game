@@ -181,6 +181,7 @@ export function LudoPage() {
                 <h2>{copy.rulesTitle}</h2>
               </div>
               <p>{copy.rulesText}</p>
+              <div className="ludo-rules-legend"><span><b className="is-safe">✦</b>{copy.safeSquare}</span><span><b className="is-home" />{copy.homeLane}</span></div>
               <p className="ludo-three-sixes-note">{copy.threeSixes}</p>
               <Button size="lg" onClick={start} disabled={isRestoring}>{copy.startGame}</Button>
             </Card>
@@ -226,6 +227,7 @@ export function LudoPage() {
             <Card className="ludo-rules-card">
               <h2>{copy.rulesTitle}</h2>
               <p>{copy.rulesText}</p>
+              <div className="ludo-rules-legend"><span><b className="is-safe">✦</b>{copy.safeSquare}</span><span><b className="is-home" />{copy.homeLane}</span></div>
               <p className="ludo-three-sixes-note">{copy.threeSixes}</p>
             </Card>
           </aside>
