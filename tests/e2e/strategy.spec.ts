@@ -82,5 +82,17 @@ test("all six strategy games launch and render their playable boards", async ({ 
     await expect(page.getByRole("heading", { name: game.title })).toBeVisible();
     await page.getByRole("button", { name: "Start game" }).click();
     await expect(game.board(page)).toBeVisible();
+    const unnamedButtons = await page.getByRole("button").evaluateAll((buttons) =>
+      buttons.filter((button) => !(
+        button.getAttribute("aria-label")?.trim() ||
+        button.getAttribute("title")?.trim() ||
+        button.textContent?.trim()
+      )).length,
+    );
+    expect(unnamedButtons).toBe(0);
+    const hasHorizontalOverflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasHorizontalOverflow).toBe(false);
   }
 });
