@@ -60,6 +60,7 @@ function ColorRushSession({
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
   const [feedback, setFeedback] = useState<"correctAnswer" | "wrongAnswer" | null>(null);
   const deadlineRef = useRef(0);
+  const roundActiveRef = useRef(false);
   const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
   const isPlaying = snapshot.status === "playing";
@@ -67,21 +68,24 @@ function ColorRushSession({
 
   useEffect(() => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })), [session]);
 
+  const finishRound = useCallback(() => {
+    if (!roundActiveRef.current) return;
+    roundActiveRef.current = false;
+    setRoundActive(false);
+    const playerId = session.snapshot().currentPlayerId;
+    if (playerId) session.applyAction(playerId, { type: "answer", correct: false, responseMs: ROUND_DURATION_MS });
+    setFeedback("wrongAnswer");
+  }, [session]);
+
   useEffect(() => {
     if (!roundActive) return;
     const interval = window.setInterval(() => {
       const remaining = Math.max(0, deadlineRef.current - performance.now());
       setRemainingMs(remaining);
-      if (remaining <= 0) {
-        window.clearInterval(interval);
-        setRoundActive(false);
-        const playerId = session.snapshot().currentPlayerId;
-        if (playerId) session.applyAction(playerId, { type: "answer", correct: false, responseMs: ROUND_DURATION_MS });
-        setFeedback("wrongAnswer");
-      }
+      if (remaining <= 0) finishRound();
     }, 40);
     return () => window.clearInterval(interval);
-  }, [roundActive, session]);
+  }, [roundActive, finishRound]);
 
   const startGame = () => {
     if (session.snapshot().status !== "ready") return;
@@ -95,20 +99,31 @@ function ColorRushSession({
     setRemainingMs(ROUND_DURATION_MS);
     setFeedback(null);
     deadlineRef.current = performance.now() + ROUND_DURATION_MS;
+    roundActiveRef.current = true;
     setRoundActive(true);
   };
 
   const answer = (colorId: ColorId) => {
-    if (!roundActive || !snapshot.currentPlayerId) return;
-    const responseMs = Math.max(1, Math.min(ROUND_DURATION_MS, Math.round(performance.now() - (deadlineRef.current - ROUND_DURATION_MS))));
+    if (!roundActiveRef.current || !snapshot.currentPlayerId) return;
+    const now = performance.now();
+    if (now >= deadlineRef.current) {
+      finishRound();
+      return;
+    }
+    const responseMs = Math.max(1, Math.round(now - (deadlineRef.current - ROUND_DURATION_MS)));
     const correct = colorId === challenge.target;
+    roundActiveRef.current = false;
     const result = session.applyAction(snapshot.currentPlayerId, { type: "answer", correct, responseMs });
-    if (!result.ok) return;
+    if (!result.ok) {
+      roundActiveRef.current = true;
+      return;
+    }
     setRoundActive(false);
     setFeedback(correct ? "correctAnswer" : "wrongAnswer");
   };
 
   const rematch = () => {
+    roundActiveRef.current = false;
     setRoundActive(false);
     setFeedback(null);
     setRemainingMs(ROUND_DURATION_MS);
