@@ -17,6 +17,7 @@ export function WordBattlePage() {
   const [entry, setEntry] = useState("");
   const [remaining, setRemaining] = useState(15);
   const [running, setRunning] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [winner, setWinner] = useState<Player | null>(null);
   const [reason, setReason] = useState<"timeout" | "invalid" | "duplicate" | null>(null);
   const [scores, setScores] = useState<Record<Player, number>>({ "player-1": 0, "player-2": 0 });
@@ -38,6 +39,7 @@ export function WordBattlePage() {
     stop: fa ? "پایان بازی" : "End game",
     again: fa ? "دور بعد" : "Next round",
     rematch: fa ? "بازی دوباره" : "Rematch",
+    finished: fa ? "نتیجه نهایی" : "Final score",
     timeout: fa ? "زمان تمام شد." : "Time ran out.",
     invalid: fa ? "این واژه در فهرست این دسته نیست." : "That word is not in this category's word bank.",
     duplicate: fa ? "این واژه قبلاً استفاده شده است." : "That word has already been used.",
@@ -73,6 +75,7 @@ export function WordBattlePage() {
     setRemaining(15);
     setReason(null);
     setWinner(null);
+    setEnded(false);
     setRunning(true);
   };
   const submit = () => {
@@ -104,6 +107,7 @@ export function WordBattlePage() {
     setScores({ "player-1": 0, "player-2": 0 });
     setRunning(false);
     setWinner(null);
+    setEnded(false);
     setReason(null);
     setUsed([]);
     setEntry("");
@@ -118,12 +122,13 @@ export function WordBattlePage() {
     setWinner(null);
     setRunning(false);
     setEntry("");
+    setEnded(true);
   };
 
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
     <header className="social-game-header"><span className="eyebrow">{fa ? "بازی مهمانی · دونفره" : "PARTY GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{copy.ready}</h1><p>{copy.intro}</p></header>
-    {!running && !winner && <div className="social-game-panel">
+    {!running && !winner && !ended && <div className="social-game-panel">
       <div className="social-player-fields">
         <label>{fa ? "بازیکن اول" : "Player 1"}<input maxLength={24} value={names["player-1"]} onChange={(e)=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
@@ -141,6 +146,7 @@ export function WordBattlePage() {
       <div><strong>{copy.words}</strong><p>{used.join(" · ") || "—"}</p></div>
       <button className="button button-ghost" type="button" onClick={finish}><X size={16}/>{copy.stop}</button>
     </div>}
+    {ended && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.finished}</span><div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"]}</strong><strong>{names["player-2"]}: {scores["player-2"]}</strong></div><button className="button button-primary" type="button" onClick={reset}>{copy.rematch}</button></div>}
     {winner && <div className="social-game-panel social-game-results">
       <span className="eyebrow">{copy.winner}</span><h2>{names[winner]}</h2>
       <p>{reason === "timeout" ? copy.timeout : reason === "duplicate" ? copy.duplicate : reason === "invalid" ? copy.invalid : (fa ? "همه واژه‌ها استفاده شدند." : "The word bank was exhausted.")}</p>
