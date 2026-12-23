@@ -43,6 +43,8 @@ export interface BackgammonCopy {
   readonly resetTheme: string;
   readonly storageWarning: string;
   readonly winner: string;
+  readonly point: string;
+  readonly points: string;
   readonly singleWin: string;
   readonly gammonWin: string;
   readonly backgammonWin: string;
@@ -97,6 +99,8 @@ const en: BackgammonCopy = {
   resetTheme: "Reset appearance",
   storageWarning: "Theme preferences could not be saved in this browser.",
   winner: "{name} wins!",
+  point: "point",
+  points: "points",
   singleWin: "Single game",
   gammonWin: "Gammon",
   backgammonWin: "Backgammon",
@@ -151,6 +155,8 @@ const fa: BackgammonCopy = {
   resetTheme: "بازنشانی ظاهر",
   storageWarning: "تنظیمات تم در این مرورگر ذخیره نشد.",
   winner: "{name} برنده شد!",
+  point: "امتیاز",
+  points: "امتیاز",
   singleWin: "برد عادی",
   gammonWin: "گامون",
   backgammonWin: "بک‌گامون",
@@ -163,3 +169,21 @@ const fa: BackgammonCopy = {
 };
 
 export const backgammonCopy: Record<AppLocale, BackgammonCopy> = { en, fa };
+
+
+export function formatBackgammonResult(reason: string, text: BackgammonCopy): string {
+  const parts = reason.split(":");
+  const points = Number.parseInt(parts[1] ?? "", 10);
+  if (!Number.isSafeInteger(points) || points < 1) return "";
+
+  const pointLabel = points === 1 ? text.point : text.points;
+  if (reason.startsWith("double-drop:")) {
+    return `${text.doubleDrop} ${points} ${pointLabel}`;
+  }
+  if (!reason.startsWith("bear-off:")) return "";
+
+  const multiplier = Number.parseInt((parts[2] ?? "1x").replace(/x$/i, ""), 10);
+  if (!Number.isSafeInteger(multiplier) || multiplier < 1) return `${points} ${pointLabel}`;
+  const winType = multiplier >= 3 ? text.backgammonWin : multiplier === 2 ? text.gammonWin : text.singleWin;
+  return `${points} ${pointLabel} · ${winType} (${multiplier}×)`;
+}
