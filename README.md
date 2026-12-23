@@ -20,8 +20,8 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - All six Strategy & Mind games.
 - Backgammon complete match play, including match target, cumulative scoring, Crawford rule, doubling-cube handling, history, legacy-save migration, bilingual UI, layered themes and validated persistence.
 
-**Ready for review (Phase 7):**
-- Ludo has a complete two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. Feature-branch CI run `51330108166` passed all quality gates and 38 desktop/mobile Playwright tests. It becomes part of `main` after PR merge.
+**Playable in main (Phase 7):**
+- Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
 
 **Planned:**
 - Chess, Party, Couples, Co-op and Chaos games.
