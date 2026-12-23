@@ -45,6 +45,27 @@ export interface GameLibraryCopy {
   readonly notFoundTitle: string;
   readonly notFoundDescription: string;
   readonly goHome: string;
+  readonly sortLabel: string;
+  readonly sortRecommended: string;
+  readonly sortTitleAsc: string;
+  readonly sortDurationAsc: string;
+  readonly sortDurationDesc: string;
+  readonly favoritesOnly: string;
+  readonly favorite: string;
+  readonly removeFavorite: string;
+  readonly noFavorites: string;
+  readonly onboardingTitle: string;
+  readonly onboardingDescription: string;
+  readonly onboardingLocal: string;
+  readonly onboardingPrivacy: string;
+  readonly onboardingContinue: string;
+  readonly onboardingSkip: string;
+  readonly offlineTitle: string;
+  readonly offlineDescription: string;
+  readonly onlineRestored: string;
+  readonly unexpectedErrorTitle: string;
+  readonly unexpectedErrorDescription: string;
+  readonly reloadApp: string;
 }
 
 const en: GameLibraryCopy = {
@@ -67,6 +88,19 @@ const en: GameLibraryCopy = {
   minuteShort: "min", storageUnavailable: "Settings are only saved for this session because browser storage is unavailable.",
   notFoundTitle: "That move isn't on the board.", notFoundDescription: "The page may have moved, or the link may be wrong.",
   goHome: "Return home",
+  sortLabel: "Sort by", sortRecommended: "Recommended", sortTitleAsc: "Name (A–Z)",
+  sortDurationAsc: "Shortest first", sortDurationDesc: "Longest first",
+  favoritesOnly: "Favorites only", favorite: "Add to favorites", removeFavorite: "Remove from favorites",
+  noFavorites: "You haven't saved any favorites yet. Tap the star on a game to keep it close.",
+  onboardingTitle: "Your next favorite game starts here.",
+  onboardingDescription: "ARAZ DUO is a local two-player arcade. Pick a game, share one screen, and play together.",
+  onboardingLocal: "No account or online match is required. Both players use the same device.",
+  onboardingPrivacy: "Your settings, favorites, and game progress stay in this browser.",
+  onboardingContinue: "Explore the games", onboardingSkip: "Skip introduction",
+  offlineTitle: "You're offline", offlineDescription: "Previously loaded games and saved local progress remain available.",
+  onlineRestored: "Connection restored", unexpectedErrorTitle: "Something went wrong",
+  unexpectedErrorDescription: "The page hit an unexpected error. Your saved local progress is kept.",
+  reloadApp: "Reload ARAZ DUO",
 };
 
 const fa: GameLibraryCopy = {
@@ -89,6 +123,19 @@ const fa: GameLibraryCopy = {
   minuteShort: "دقیقه", storageUnavailable: "به‌دلیل در دسترس نبودن حافظه مرورگر، تنظیمات فقط در همین نشست نگه داشته می‌شوند.",
   notFoundTitle: "این حرکت روی صفحه نیست.", notFoundDescription: "شاید صفحه جابه‌جا شده یا نشانی اشتباه است.",
   goHome: "بازگشت به خانه",
+  sortLabel: "مرتب‌سازی", sortRecommended: "پیشنهادی", sortTitleAsc: "نام (الف تا ی)",
+  sortDurationAsc: "کوتاه‌ترین اول", sortDurationDesc: "طولانی‌ترین اول",
+  favoritesOnly: "فقط علاقه‌مندی‌ها", favorite: "افزودن به علاقه‌مندی‌ها", removeFavorite: "حذف از علاقه‌مندی‌ها",
+  noFavorites: "هنوز بازی‌ای را ذخیره نکرده‌ای. با ستاره کنار هر بازی آن را به علاقه‌مندی‌ها اضافه کن.",
+  onboardingTitle: "بازی بعدی موردعلاقه‌ات از اینجا شروع می‌شود.",
+  onboardingDescription: "ARAZ DUO یک آرکید دونفره محلی است. بازی را انتخاب کنید، یک صفحه را به اشتراک بگذارید و با هم بازی کنید.",
+  onboardingLocal: "به حساب کاربری یا مسابقه آنلاین نیازی نیست. هر دو بازیکن از یک دستگاه استفاده می‌کنند.",
+  onboardingPrivacy: "تنظیمات، علاقه‌مندی‌ها و پیشرفت بازی‌ها در همین مرورگر باقی می‌مانند.",
+  onboardingContinue: "دیدن بازی‌ها", onboardingSkip: "رد کردن معرفی",
+  offlineTitle: "اتصال اینترنت قطع است", offlineDescription: "بازی‌هایی که قبلاً بارگذاری شده‌اند و پیشرفت ذخیره‌شده محلی همچنان در دسترس‌اند.",
+  onlineRestored: "اتصال دوباره برقرار شد", unexpectedErrorTitle: "مشکلی پیش آمد",
+  unexpectedErrorDescription: "صفحه با خطای پیش‌بینی‌نشده روبه‌رو شد. پیشرفت ذخیره‌شده محلی حفظ شده است.",
+  reloadApp: "بارگذاری دوباره ARAZ DUO",
 };
 
 export const gameLibraryCopy: Record<AppLocale, GameLibraryCopy> = { en, fa };
