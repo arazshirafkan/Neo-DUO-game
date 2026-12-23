@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ArrowLeft, RotateCcw, Sparkles } from "lucide-react";
 import { Button, Card } from "../../../shared/ui";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
@@ -76,10 +76,6 @@ export function BackgammonPage() {
     "--table-surface": resolvedTheme.environment.table,
   } as CSSProperties;
 
-  useEffect(() => {
-    if (match?.target) setSelectedMatchTarget(match.target);
-  }, [match?.target]);
-
   const runAction = (action: BackgammonAction) => {
     if (isRestoring || snapshot.status !== "playing" || !currentPlayerId) return;
     const result = session.applyAction(currentPlayerId, action);
@@ -127,7 +123,7 @@ export function BackgammonPage() {
     session.reset();
     const started = session.start();
     if (started.currentPlayerId) {
-      session.applyAction(started.currentPlayerId, { type: "set-match-target", target: selectedMatchTarget });
+      session.applyAction(started.currentPlayerId, { type: "set-match-target", target: match?.target ?? selectedMatchTarget });
     }
     setSelectedFrom(null);
     setMoveChoices([]);
