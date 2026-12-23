@@ -105,7 +105,8 @@ describe("social session lifecycle", () => {
     expect(edited.answers).toEqual({});
     const replacement = reduceSocialSession(edited, { type: "submit", player: "player-1", answer: "New answer" });
     expect(replacement.answers["player-1"]).toBe("New answer");
-    expect(reduceSocialSession(replacement, { type: "edit", player: "player-1" }).answers["player-1"]).toBe("New answer");
+    const second = reduceSocialSession(replacement, { type: "submit", player: "player-2", answer: "Prediction" });
+    expect(reduceSocialSession(second, { type: "edit", player: "player-1" })).toEqual(second);
   });
 
   it("does not allow actions after the session is finished", () => {
