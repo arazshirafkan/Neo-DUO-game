@@ -163,5 +163,5 @@ The board geometry follows the common 15×15 cross layout with a 52-square share
 - CI run 51330108166: success.
 
 ### Remaining release steps
-- Verify the Pages deployment and perform a live URL smoke test after deployment run `51332043280`.
+- Pages deployment run `51332043280` completed successfully. Perform the final visual smoke-test of the public URL in a real browser.
 - Keep the final manual accessibility and visual review in the global Phase 11 release audit.
