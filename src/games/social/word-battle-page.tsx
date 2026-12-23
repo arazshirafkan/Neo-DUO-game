@@ -109,6 +109,11 @@ export function WordBattlePage() {
     setEntry("");
     setRemaining(15);
   };
+  const continueRound = () => {
+    if (!winner) return;
+    setScores((value) => ({ ...value, [winner]: value[winner] + 1 }));
+    nextRound();
+  };
   const finish = () => {
     setWinner(null);
     setRunning(false);
@@ -140,7 +145,7 @@ export function WordBattlePage() {
       <span className="eyebrow">{copy.winner}</span><h2>{names[winner]}</h2>
       <p>{reason === "timeout" ? copy.timeout : reason === "duplicate" ? copy.duplicate : reason === "invalid" ? copy.invalid : (fa ? "همه واژه‌ها استفاده شدند." : "The word bank was exhausted.")}</p>
       <div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"] + (winner === "player-1" ? 1 : 0)}</strong><strong>{names["player-2"]}: {scores["player-2"] + (winner === "player-2" ? 1 : 0)}</strong></div>
-      <button className="button button-primary" type="button" onClick={()=>{setScores(v=>({...v,[winner]:v[winner]+1}));nextRound();}}>{copy.again}<RefreshCw size={16}/></button>
+      <button className="button button-primary" type="button" onClick={continueRound}>{copy.again}<RefreshCw size={16}/></button>
       <button className="button button-secondary" type="button" onClick={reset}>{copy.rematch}</button>
     </div>}
   </section>;
