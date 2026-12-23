@@ -8,3 +8,13 @@ test("landing page exposes the game packs and language switch",async({page})=>{
   await expect(page.locator("main")).toHaveAttribute("dir","rtl");
   await expect(page.getByRole("link",{name:/تخته‌نرد/i})).toBeVisible();
 });
+
+test("launches the first playable Reflex game",async({page})=>{
+  await page.goto("/");
+  await page.getByRole("link",{name:/Reaction Duel/i}).click();
+  await expect(page.getByRole("heading",{level:1,name:/Reaction Duel/i})).toBeVisible();
+  await page.getByRole("link",{name:/Play now/i}).click();
+  await expect(page.getByRole("heading",{level:1,name:/Reaction Duel/i})).toBeVisible();
+  await page.getByRole("button",{name:/Start game/i}).click();
+  await expect(page.getByRole("button",{name:/Wait for green/i})).toBeVisible();
+});
