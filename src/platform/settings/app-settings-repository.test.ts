@@ -29,6 +29,25 @@ describe("AppSettingsRepository", () => {
     });
   });
 
+  it("migrates existing version-one settings without losing preferences", async () => {
+    const storage = new MemoryStorage();
+    storage.values.set("araz-duo:settings", JSON.stringify({
+      schemaVersion: 1,
+      data: { locale: "fa", theme: "dark", soundEnabled: false, motion: "reduced" },
+    }));
+    const repository = new AppSettingsRepository(new VersionedJsonStore(storage));
+    const result = await repository.load();
+    expect(result).toMatchObject({
+      settings: {
+        locale: "fa", theme: "dark", soundEnabled: false, motion: "reduced",
+        favoriteGameIds: [], onboardingCompleted: false,
+      },
+      storageStatus: "found",
+      migrated: true,
+    });
+    expect(JSON.parse(storage.values.get("araz-duo:settings")!).schemaVersion).toBe(2);
+  });
+
   it("falls back to defaults and reports corrupt stored settings", async () => {
     const storage = new MemoryStorage();
     storage.values.set("araz-duo:settings", "broken-json");
