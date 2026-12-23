@@ -120,7 +120,7 @@ test("How Well Do You Know Me keeps the answer private and awards a match", asyn
 test("Couple Quiz filters themed prompts before a private round", async ({ page }) => {
   await page.goto("/#/play/couple-quiz");
   await page.getByRole("button", { name: /^travel$/i }).click();
-  await page.getByRole("button", { name: /start five rounds/i }).click();
+  await page.getByRole("button", { name: /start quiz/i }).click();
   await expect(page.getByText(/for a holiday, would i prefer nature or a city/i)).toBeVisible();
   await page.getByRole("textbox").fill("Nature");
   await page.getByRole("button", { name: /submit private answer/i }).click();
