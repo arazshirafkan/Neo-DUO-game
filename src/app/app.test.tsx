@@ -114,7 +114,7 @@ describe("ARAZ DUO product experience", () => {
     fireEvent.click(within(board).getByRole("gridcell", { name: /e2, white pawn/i }));
     fireEvent.click(within(board).getByRole("gridcell", { name: /e4, empty square/i }));
     expect(within(board).getByRole("gridcell", { name: /e4, white pawn/i })).toBeInTheDocument();
-    expect(screen.getByText(/player two · black/i)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/player two · black/i);
   });
 
   it("launches the first fully playable Reflex game", async () => {
