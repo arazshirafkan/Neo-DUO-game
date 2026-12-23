@@ -72,7 +72,7 @@ export class GameSessionRepository {
 
   attach<State, Action>(
     session: GameSession<State, Action>,
-    onError: (error: unknown) => void,
+    onError: (error: unknown) => void = () => undefined,
   ): GameSessionPersistenceHandle {
     let pending: Promise<void> = Promise.resolve();
     const flush = (): Promise<void> => {
