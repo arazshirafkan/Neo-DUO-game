@@ -20,7 +20,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - All six Strategy & Mind games.
 - Backgammon, with a complete two-player rules engine, opening roll, doubling cube, responsive board UI, layered themes and save/resume support.
 
-**In development:**
+**Next phase:**
 - Ludo.
 
 **Planned:**
