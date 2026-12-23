@@ -130,6 +130,10 @@ describe("GameSession", () => {
     expect(restored.restore(saved)).toMatchObject({ status: "finished", result: { type: "win", winnerId: "p2" } });
     const invalid = new GameSession(counterGame, players);
     expect(() => invalid.restore({ ...saved, currentPlayerId: "outsider" })).toThrow(TypeError);
+    const atomic = new GameSession(counterGame, players);
+    const malformed = { ...saved, players: [{ id: "p1", name: "Changed" }, { id: "p2", name: "Names" }], state: { count: "invalid" } } as unknown as typeof saved;
+    expect(() => atomic.restore(malformed)).toThrow(TypeError);
+    expect(atomic.snapshot()).toMatchObject({ status: "ready", players });
     const wrongGame = new GameSession({ ...counterGame, definition: { ...counterGame.definition, id: "another-game" } }, players);
     expect(() => wrongGame.restore(saved)).toThrow(TypeError);
   });
