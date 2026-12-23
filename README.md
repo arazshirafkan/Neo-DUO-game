@@ -18,15 +18,15 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 **Playable in `main`:**
 - All six Reflex & Speed games.
 - All six Strategy & Mind games.
-- Backgammon, with a complete two-player rules engine, opening roll, doubling cube, responsive board UI, layered themes and save/resume support.
+- Backgammon single-game mode, with opening roll, legal movement, doubling cube, responsive board UI, layered themes and save/resume support. Match-series scoring and the Crawford rule remain open Phase 6 work.
 
 **In development:**
-- Ludo.
+- Ludo foundation only: initial rules engine, unit tests, board geometry and bilingual copy exist; the game is not yet playable and is blocked until Phase 6 closes.
 
 **Planned:**
 - Chess, Party, Couples, Co-op and Chaos games.
 
-A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon currently calculates and displays points per game; cumulative match-series scoring and the Crawford rule remain future enhancements.
+A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon currently calculates and displays points per game; cumulative match-series scoring, configurable match target and the Crawford rule are still Phase 6 completion criteria.
 
 ## Technology
 - React + TypeScript (strict mode)
