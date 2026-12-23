@@ -9,3 +9,5 @@ export * from "./settings/app-settings-repository";
 export * from "./storage/storage-adapter";
 export * from "./storage/versioned-json-store";
 export * from "./turns/turn-manager";
+export * from "./localization/messages";
+export * from "./themes/theme";

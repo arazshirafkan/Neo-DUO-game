@@ -71,3 +71,13 @@ The initial shared platform services are implemented under `src/platform/`:
 - `AppSettingsRepository`: versioned persistence and default recovery for locale, theme, sound, and motion settings.
 
 The platform is intentionally small. Game-specific rules remain inside each engine; shared services do not assume that every game alternates turns in a simple fixed pattern.
+
+## Design system foundation implemented in Phase 3
+
+- Central English/Persian message catalog with typed message keys.
+- App settings provider persists locale, theme, sound and motion preferences through the versioned settings repository.
+- Document language and text direction are synchronized with the selected locale.
+- Theme preference supports explicit dark/light and system-following resolution.
+- CSS tokens cover dark and light palettes; shared primitives include Button, IconButton, Card and SectionHeading.
+- Global focus-visible and reduced-motion rules are included in the design-system layer.
+- The home shell consumes the shared primitives and no longer owns its own locale state.
