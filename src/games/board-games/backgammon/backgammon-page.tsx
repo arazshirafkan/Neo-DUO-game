@@ -116,7 +116,8 @@ export function BackgammonPage() {
     setMoveChoices([]);
   };
   const resultReason = snapshot.result?.reason ?? "";
-  const winner = players.find((player) => player.id === snapshot.result?.winnerId);
+  const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
+  const winner = players.find((player) => player.id === winnerId);
   const scoreParts = resultReason.split(":");
   const resultSummary = resultReason.startsWith("double-drop")
     ? `${copy.doubleDrop} ${scoreParts[1] ?? "1"}×`
