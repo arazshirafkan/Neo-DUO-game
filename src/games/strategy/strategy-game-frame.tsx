@@ -16,6 +16,7 @@ interface StrategyGameFrameProps<State> {
   readonly snapshot: GameSessionSnapshot<State>;
   readonly onStart: () => void;
   readonly onRematch: () => void;
+  readonly onUndo?: () => void;
   readonly copy: StrategyCopy;
   readonly scoreByPlayer?: Readonly<Record<string, number>>;
   readonly scoreLabel?: string;
@@ -26,7 +27,7 @@ interface StrategyGameFrameProps<State> {
 
 export function StrategyGameFrame<State>({
   gameId, title, subtitle, rules, players, names, updateName, snapshot,
-  onStart, onRematch, copy, scoreByPlayer, scoreLabel, isRestoring = false, persistenceError = false, children,
+  onStart, onRematch, onUndo, copy, scoreByPlayer, scoreLabel, isRestoring = false, persistenceError = false, children,
 }: StrategyGameFrameProps<State>) {
   const visiblePlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const currentPlayer = visiblePlayers.find((player) => player.id === snapshot.currentPlayerId);
@@ -73,9 +74,12 @@ export function StrategyGameFrame<State>({
         )}
         {!isRestoring && (snapshot.status === "playing" || snapshot.status === "paused") && (
           <div className="strategy-active-panel">
-            <div className="strategy-turn-banner" aria-live="polite">
-              <span>{copy.turn}</span>
-              <strong>{currentPlayer?.name ?? copy.yourTurn}</strong>
+            <div className="strategy-turn-controls">
+              <div className="strategy-turn-banner" aria-live="polite">
+                <span>{copy.turn}</span>
+                <strong>{currentPlayer?.name ?? copy.yourTurn}</strong>
+              </div>
+              {snapshot.canUndo && onUndo && <Button size="sm" variant="secondary" onClick={onUndo}>{copy.undo}</Button>}
             </div>
             {children}
           </div>
