@@ -15,6 +15,7 @@ export function WhoKnowsWhoPage() {
   const game = getGame("who-knows-who");
   const [session, dispatch] = useReducer(reduceSocialSession, undefined, initialSession);
   const [answer, setAnswer] = useState("");
+  const [lastSubmitted, setLastSubmitted] = useState("");
   const [handoffReady, setHandoffReady] = useState(false);
   const [scores, setScores] = useState({ "player-1": 0, "player-2": 0 });
   const [playerNames, setPlayerNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
@@ -29,6 +30,7 @@ export function WhoKnowsWhoPage() {
     prompt: fa ? "پرسش" : "Prompt",
     placeholder: fa ? "پاسخ خود را بنویسید…" : "Write your answer…",
     submit: fa ? "ثبت پاسخ خصوصی" : "Submit private answer",
+    editAnswer: fa ? "ویرایش پاسخ من" : "Edit my answer",
     handoff: fa ? "دستگاه را به نفر بعد بدهید" : "Pass the device to the next player",
     handoffBody: fa ? "پاسخ نفر قبلی پنهان می‌ماند. نفر بعدی می‌تواند بدون دیدن آن پاسخ خودش را ثبت کند." : "The previous answer stays hidden. The next player can submit without seeing it.",
     reveal: fa ? "نتیجه این دور" : "Round reveal",
@@ -53,29 +55,40 @@ export function WhoKnowsWhoPage() {
   const start = () => {
     setScores({ "player-1": 0, "player-2": 0 });
     setAnswer("");
+    setLastSubmitted("");
     setHandoffReady(false);
     dispatch({ type: "start", cards: WHO_KNOWS_WHO_CARDS });
   };
   const submit = () => {
     if (!answer.trim()) return;
-    const isFirstSubmission = !session.answers["player-1"] && !session.answers["player-2"];
+    const isFirstSubmission = session.answers["player-1"] === undefined && session.answers["player-2"] === undefined;
     const wasSecond = session.answers[predictor] !== undefined;
     dispatch({ type: "submit", player: session.activePlayer, answer });
     if (wasSecond && normalizeSocialAnswer(session.answers[predictor] ?? "") === normalizeSocialAnswer(answer)) {
       setScores((current) => ({ ...current, [predictor]: current[predictor] + 1 }));
     }
     setHandoffReady(isFirstSubmission);
+    setLastSubmitted(isFirstSubmission ? answer : "");
     setAnswer("");
+  };
+  const editAnswer = () => {
+    if (!lastSubmitted) return;
+    dispatch({ type: "edit", player: predictor });
+    setAnswer(lastSubmitted);
+    setLastSubmitted("");
+    setHandoffReady(false);
   };
   const next = () => {
     dispatch({ type: "next", cards: WHO_KNOWS_WHO_CARDS });
     setAnswer("");
+    setLastSubmitted("");
     setHandoffReady(false);
   };
   const rematch = () => {
     dispatch({ type: "reset" });
     setScores({ "player-1": 0, "player-2": 0 });
     setAnswer("");
+    setLastSubmitted("");
     setHandoffReady(false);
   };
 
@@ -106,7 +119,7 @@ export function WhoKnowsWhoPage() {
           {handoffReady ? (
             <div className="social-handoff" role="status">
               <h2>{copy.handoff}</h2><p>{copy.handoffBody}</p>
-              <button type="button" className="button button-primary" onClick={() => setHandoffReady(false)}>{fa ? "ادامه" : "Continue"}</button>
+              <div className="social-game-actions"><button type="button" className="button button-primary" onClick={() => { setLastSubmitted(""); setHandoffReady(false); }}>{fa ? "ادامه" : "Continue"}</button><button type="button" className="button button-secondary" onClick={editAnswer}>{copy.editAnswer}</button></div>
             </div>
           ) : (
             <>
@@ -120,8 +133,8 @@ export function WhoKnowsWhoPage() {
               </label>
               <div className="social-game-actions">
                 <button type="button" className="button button-primary" onClick={submit} disabled={!answer.trim()}>{copy.submit}</button>
-                <button type="button" className="button button-secondary" onClick={() => { dispatch({ type: "skip", cards: WHO_KNOWS_WHO_CARDS }); setHandoffReady(false); setAnswer(""); }}><SkipForward size={16} />{copy.skip}</button>
-                <button type="button" className="button button-ghost" onClick={() => { dispatch({ type: "finish" }); setHandoffReady(false); setAnswer(""); }}><X size={16} />{copy.stop}</button>
+                <button type="button" className="button button-secondary" onClick={() => { dispatch({ type: "skip", cards: WHO_KNOWS_WHO_CARDS }); setHandoffReady(false); setAnswer(""); setLastSubmitted(""); }}><SkipForward size={16} />{copy.skip}</button>
+                <button type="button" className="button button-ghost" onClick={() => { dispatch({ type: "finish" }); setHandoffReady(false); setAnswer(""); setLastSubmitted(""); }}><X size={16} />{copy.stop}</button>
               </div>
             </>
           )}
