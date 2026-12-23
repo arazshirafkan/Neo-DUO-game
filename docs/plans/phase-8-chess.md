@@ -34,7 +34,7 @@ Use `chess.js@1.4.0` behind a project-owned adapter. It provides TypeScript decl
 - State validation must load the FEN and verify the move history/PGN consistency.
 - Result detection must distinguish checkmate, stalemate, insufficient material, repetition and move-count draws.
 - Draw claims must be explicit where the rules require a player claim; automatic draw conditions must be handled separately.
-- A saved state includes a schema version and rules-engine version.
+- The shared GameSession persistence envelope owns the storage schema version; the Chess state carries an explicit rules-engine version so future rule changes can be migrated without guessing.
 
 ## 4. Rules acceptance matrix
 
