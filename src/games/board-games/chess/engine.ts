@@ -2,6 +2,7 @@ import { Chess, SQUARES } from "chess.js";
 import type { GameModule, GameResult, Player } from "../../../platform/games/game-types";
 
 export const CHESS_INITIAL_FEN = new Chess().fen();
+export const CHESS_RULES_VERSION = 1 as const;
 export type ChessSquare = (typeof SQUARES)[number];
 export type ChessColor = "w" | "b";
 export type ChessPieceSymbol = "p" | "n" | "b" | "r" | "q" | "k";
@@ -22,6 +23,7 @@ export interface ChessMoveRecord {
 }
 
 export interface ChessState {
+  readonly rulesVersion: typeof CHESS_RULES_VERSION;
   readonly playerIds: readonly [string, string];
   readonly initialFen: string;
   readonly fen: string;
@@ -99,6 +101,7 @@ function createState(
     chess.setHeader("FEN", initialFen);
   }
   return {
+    rulesVersion: CHESS_RULES_VERSION,
     playerIds,
     initialFen,
     fen: chess.fen(),
@@ -201,7 +204,8 @@ function validateState(value: unknown): value is ChessState {
   const playerIds = value["playerIds"];
   const moveHistory = value["moveHistory"];
   const positionHistory = value["positionHistory"];
-  if (!Array.isArray(playerIds) || playerIds.length !== 2 ||
+  if (value["rulesVersion"] !== CHESS_RULES_VERSION ||
+      !Array.isArray(playerIds) || playerIds.length !== 2 ||
       typeof playerIds[0] !== "string" || typeof playerIds[1] !== "string" || playerIds[0] === playerIds[1] ||
       typeof value["initialFen"] !== "string" || typeof value["fen"] !== "string" ||
       typeof value["pgn"] !== "string" || !Array.isArray(moveHistory) || !Array.isArray(positionHistory) ||
