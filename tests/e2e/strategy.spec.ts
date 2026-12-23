@@ -53,7 +53,19 @@ test("Tic Tac Toe restores a saved move after reload", async ({ page }) => {
   })).toContain('"status":"playing"');
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Cell 1" })).toContainText("×");
+  const restoredFirstCell = page.getByRole("button", { name: "Cell 1" });
+  await expect(restoredFirstCell).toContainText("×");
+  await page.getByRole("button", { name: "Undo move" }).click();
+  await expect(restoredFirstCell).toHaveText("");
+  await restoredFirstCell.click();
+  await page.getByRole("button", { name: "Cell 4" }).click();
+  await page.getByRole("button", { name: "Cell 2" }).click();
+  await page.getByRole("button", { name: "Cell 5" }).click();
+  await page.getByRole("button", { name: "Cell 3" }).click();
+  await expect(page.getByRole("heading", { name: /player one wins/i })).toBeVisible();
+  await page.getByRole("button", { name: "Undo move" }).click();
+  await expect(page.getByRole("group", { name: /tic tac toe pro/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cell 3" })).toHaveText("");
 });
 
 
