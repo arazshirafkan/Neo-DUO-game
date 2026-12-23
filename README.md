@@ -44,7 +44,7 @@ npm run test:e2e
 ```
 
 ## Continuous integration
-GitHub Actions runs strict typechecking, ESLint, component tests, and a production build for pushes to the development branches and pull requests into `main`.
+GitHub Actions runs strict typechecking, ESLint, unit tests, a production build, and desktop/mobile Playwright smoke tests for pull requests into `main` and pushes to `main` or `foundation/**`. A separate workflow builds the Vite `dist/` artifact and deploys it to GitHub Pages on pushes to `main`.
 
 ## Hosting
 The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page.
