@@ -100,7 +100,7 @@ function ColorRushSession({
 
   const answer = (colorId: ColorId) => {
     if (!roundActive || !snapshot.currentPlayerId) return;
-    const responseMs = Math.max(1, Math.min(ROUND_DURATION_MS, Math.round(ROUND_DURATION_MS - remainingMs)));
+    const responseMs = Math.max(1, Math.min(ROUND_DURATION_MS, Math.round(performance.now() - (deadlineRef.current - ROUND_DURATION_MS))));
     const correct = colorId === challenge.target;
     const result = session.applyAction(snapshot.currentPlayerId, { type: "answer", correct, responseMs });
     if (!result.ok) return;
