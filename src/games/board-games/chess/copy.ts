@@ -50,6 +50,7 @@ export interface ChessCopy {
   readonly pgnStandardOnly: string;
   readonly invalidPgn: string;
   readonly pgnLoaded: string;
+  readonly importReplaces: string;
   readonly pgn: string;
   readonly fen: string;
   readonly copy: string;
@@ -128,6 +129,7 @@ export const chessCopy: Readonly<Record<"en" | "fa", ChessCopy>> = {
     pgnStandardOnly: "PGN import currently requires the standard starting position.",
     invalidPgn: "This PGN is invalid or contains an illegal move.",
     pgnLoaded: "PGN loaded",
+    importReplaces: "Importing a PGN replaces the current game.",
     pgn: "PGN",
     fen: "FEN position",
     copy: "Copy",
@@ -204,6 +206,7 @@ export const chessCopy: Readonly<Record<"en" | "fa", ChessCopy>> = {
     pgnStandardOnly: "فعلاً فقط PGNهایی با وضعیت شروع استاندارد قابل بارگذاری هستند.",
     invalidPgn: "این PGN نامعتبر است یا شامل حرکت غیرقانونی است.",
     pgnLoaded: "PGN بارگذاری شد",
+    importReplaces: "بارگذاری PGN بازی فعلی را جایگزین می‌کند.",
     pgn: "PGN",
     fen: "وضعیت FEN",
     copy: "کپی",
