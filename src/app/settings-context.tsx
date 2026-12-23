@@ -55,11 +55,11 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
       const resolved = settings.theme === "system"
         ? (media?.matches ? "dark" : "light")
         : settings.theme;
-      root.dataset.theme = resolved;
+      root.dataset["theme"] = resolved;
     };
     applyTheme();
     media?.addEventListener("change", applyTheme);
-    root.dataset.motion = settings.motion;
+    root.dataset["motion"] = settings.motion;
     return () => media?.removeEventListener("change", applyTheme);
   }, [settings.locale, settings.motion, settings.theme]);
 
