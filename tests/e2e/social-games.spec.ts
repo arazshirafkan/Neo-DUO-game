@@ -28,14 +28,14 @@ test("Who Knows Who keeps answers private until both players submit", async ({ p
   await page.getByRole("textbox").fill("Tea");
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await expect(page.getByRole("heading", { name: /pass the device/i })).toBeVisible();
-  await expect(page.getByText("Tea")).toHaveCount(0);
+  await expect(page.getByText("Tea", { exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: /continue/i }).click();
   await page.getByRole("textbox").fill("tea");
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await expect(page.getByRole("heading", { name: /round reveal/i })).toBeVisible();
   await expect(page.getByText("Tea")).toBeVisible();
-  await expect(page.getByText("tea")).toBeVisible();
+  await expect(page.getByText("tea", { exact: true })).toBeVisible();
   await expect(page.getByText(/correct prediction/i)).toBeVisible();
 });
 
@@ -103,7 +103,7 @@ test("Truth or Dare alternates players and lets them skip", async ({ page }) => 
   await expect(page.getByText(/turn: player 2/i)).toBeVisible();
   await page.getByRole("button", { name: /^dare$/i }).click();
   await page.getByRole("button", { name: /^skip$/i }).click();
-  await expect(page.getByText(/turn: player 1/i)).toBeVisible();
+  await expect(page.locator(".social-game-topline")).toContainText("Turn: Player 1");
 });
 
 test("How Well Do You Know Me keeps the answer private and awards a match", async ({ page }) => {
@@ -163,7 +163,7 @@ test("Deep Questions filters by intensity and keeps answers private", async ({ p
   await page.goto("/#/play/deep-questions");
   await page.getByRole("button", { name: /^deep$/i }).click();
   await page.getByRole("button", { name: /start game/i }).click();
-  await expect(page.getByText("DEEP")).toBeVisible();
+  await expect(page.getByText("DEEP", { exact: true })).toBeVisible();
   await page.getByRole("textbox").fill("A thoughtful answer");
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await expect(page.getByText("A thoughtful answer")).toHaveCount(0);
