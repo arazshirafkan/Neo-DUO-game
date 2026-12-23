@@ -57,6 +57,15 @@ describe("ARAZ DUO product experience", () => {
     expect(screen.getByRole("button", { name: /in development/i })).toBeDisabled();
   });
 
+  it("launches the first fully playable Reflex game", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /reaction duel/i }));
+    expect(await screen.findByRole("heading", { name: "Reaction Duel" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    expect(await screen.findByRole("heading", { name: "Reaction Duel" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
+  });
+
   it("switches themes and persists user settings", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
