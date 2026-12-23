@@ -1,6 +1,6 @@
 # Ludo — ARAZ DUO Rules and Product Specification
 
-**Status:** Complete in `main`; PR #31 merged as `5cd86c3ea23e4e2e966ba0abf18a5c9efd24dd89`. CI run `51331531669` passed TypeScript, ESLint, 194 unit tests, production build and 38 desktop/mobile Playwright tests. GitHub Pages deployment run `51332043280` is queued; live smoke-test remains pending.  
+**Status:** Complete in `main`; PR #31 merged as `5cd86c3ea23e4e2e966ba0abf18a5c9efd24dd89`. CI run `51331531669` passed TypeScript, ESLint, 194 unit tests, production build and 38 desktop/mobile Playwright tests. GitHub Pages deployment run `51332043280` completed successfully. The public URL is published; a final visual smoke-test in a real browser remains pending.  
 **Mode:** Two local players on one device  
 **Languages:** English and Persian  
 **Players:** Exactly two, using opposite corners  
