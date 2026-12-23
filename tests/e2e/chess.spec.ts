@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 async function openChess(page: Page) {
   await page.goto("/");
   await page.getByRole("link", { name: /board games/i }).click();
-  await page.getByRole("link", { name: /^chess$/i }).click();
+  await page.getByRole("link", { name: /chess/i }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Chess" })).toBeVisible();
   await page.getByRole("link", { name: /play now/i }).click();
   await page.getByRole("button", { name: /start game/i }).click();
