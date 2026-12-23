@@ -17,6 +17,7 @@ export function SocialGamePage({ gameId }: Props) {
   const [answer, setAnswer] = useState("");
   const [handoff, setHandoff] = useState(false);
   const [truthDareMode, setTruthDareMode] = useState<"mixed" | "truth" | "dare">("mixed");
+  const [deepFilter, setDeepFilter] = useState<"all" | "medium" | "deep">("all");
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
     start: fa ? "شروع بازی" : "Start game", round: fa ? "دور" : "Round",
@@ -32,9 +33,10 @@ export function SocialGamePage({ gameId }: Props) {
     safety: fa ? "هر دو نفر می‌توانند هر پرسشی را رد کنند یا بازی را متوقف کنند. پاسخ‌ها فقط روی همین دستگاه نمایش داده می‌شوند." : "Either player can skip any prompt or stop. Answers are handled only on this device.",
     deckMode: fa ? "نوع کارت" : "Prompt type", truth: fa ? "حقیقت" : "Truth", dare: fa ? "جرئت" : "Dare", mixed: fa ? "ترکیبی" : "Mixed",
     matched: fa ? "هر دو یک گزینه را انتخاب کردید." : "You both chose the same option.", different: fa ? "انتخاب‌ها متفاوت بود؛ هر دو پاسخ معتبرند." : "You chose differently. Both answers are valid.",
+    intensity: fa ? "عمق پرسش" : "Question depth", all: fa ? "همه" : "All", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
   };
   if (!game || !cards.length) return null;
-  const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : cards;
+  const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : gameId === "deep-questions" && deepFilter !== "all" ? cards.filter((item) => item.intensity === deepFilter) : cards;
   const activeName = session.activePlayer === "player-1" ? names["player-1"] : names["player-2"];
   const submit = (value: string) => {
     if (!value.trim()) return;
@@ -54,6 +56,7 @@ export function SocialGamePage({ gameId }: Props) {
         <label>{copy.player2}<input maxLength={24} value={names["player-2"]} onChange={e=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
       {gameId === "truth-or-dare" && <fieldset className="social-game-actions"><legend>{copy.deckMode}</legend><button type="button" className={truthDareMode === "mixed" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("mixed")}>{copy.mixed}</button><button type="button" className={truthDareMode === "truth" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("truth")}>{copy.truth}</button><button type="button" className={truthDareMode === "dare" ? "button button-primary" : "button button-secondary"} onClick={()=>setTruthDareMode("dare")}>{copy.dare}</button></fieldset>}
+      {gameId === "deep-questions" && <fieldset className="social-game-actions"><legend>{copy.intensity}</legend><button type="button" className={deepFilter === "all" ? "button button-primary" : "button button-secondary"} onClick={()=>setDeepFilter("all")}>{copy.all}</button><button type="button" className={deepFilter === "medium" ? "button button-primary" : "button button-secondary"} onClick={()=>setDeepFilter("medium")}>{copy.medium}</button><button type="button" className={deepFilter === "deep" ? "button button-primary" : "button button-secondary"} onClick={()=>setDeepFilter("deep")}>{copy.deep}</button></fieldset>}
       <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards})}>{copy.start}</button>
     </div>}
     {session.phase === "answering" && session.currentCard && <div className="social-game-panel">
