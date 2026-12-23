@@ -43,7 +43,7 @@ function validateState(value: unknown): value is TicTacToeState {
 export const ticTacToeEngine: GameEngine<TicTacToeState, TicTacToeAction> = {
   createInitialState(players: readonly Player[]) {
     assertTwoPlayers(players, "Tic Tac Toe");
-    return { board: Array.from({ length: 9 }, () => null), playerIds: [players[0]!.id, players[1]!.id], moveCount: 0 };
+    return { board: Array.from({ length: 9 }, () => null), playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0 };
   },
   getLegalActions(state, playerId) {
     if (winnerId(state) || state.moveCount >= 9) return [];
