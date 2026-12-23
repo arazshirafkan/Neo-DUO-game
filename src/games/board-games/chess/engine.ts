@@ -179,8 +179,10 @@ function applyAction(state: Readonly<ChessState>, playerId: string, action: Ches
   return createState(chess, state.playerIds, state.initialFen);
 }
 
-function getStartingPlayerId(state: Readonly<ChessState>): string {
-  return playerForColor(state, loadChess(state).turn());
+function getStartingPlayerId(state: Readonly<ChessState>, players: readonly Player[]): string {
+  const playerId = playerForColor(state, loadChess(state).turn());
+  if (!players.some((player) => player.id === playerId)) throw new Error("Chess starting side is not mapped to a session player.");
+  return playerId;
 }
 
 function getNextPlayerId(state: Readonly<ChessState>, currentPlayerId: string): string {
