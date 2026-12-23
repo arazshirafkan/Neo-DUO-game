@@ -51,7 +51,7 @@
 .chess-notation{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}.chess-notation summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:10px;font-weight:800}
 .chess-notation label{display:grid;gap:5px;margin-top:10px;color:var(--muted);font-size:9px;font-weight:700}
 .chess-notation textarea{width:100%;resize:vertical;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-raised);color:var(--text);font:11px/1.5 ui-monospace,monospace;direction:ltr}
-.chess-copy-message{display:block;margin-top:6px;color:var(--lime);font-size:9px}
+.chess-copy-message{display:block;margin-top:6px;color:var(--lime);font-size:9px}.chess-import-hint{margin:6px 0;color:var(--muted);font-size:9px;line-height:1.6}.chess-import-error{display:block;margin-top:6px;color:var(--warning);font-size:10px}
 .chess-theme-title{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px}.chess-theme-title span{color:var(--lime);font-size:19px}
 .chess-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chess-theme-grid label,.chess-color-grid label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:9px;font-weight:700}
 .chess-theme-grid select{width:100%;min-width:0;padding:8px 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface-raised);color:var(--text);font:inherit;font-size:10px}
