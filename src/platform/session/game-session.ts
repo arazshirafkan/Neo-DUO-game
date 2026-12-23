@@ -115,6 +115,7 @@ export class GameSession<State, Action> {
     if (this.status !== "paused") return false;
     this.status = "playing";
     this.revision += 1;
+    this.emit();
     return true;
   }
 
