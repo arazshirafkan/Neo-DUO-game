@@ -324,17 +324,17 @@ export function BackgammonPage() {
       <details className="backgammon-theme-panel">
         <summary>{copy.theme}</summary>
         <div className="backgammon-theme-grid">
-          <label><span>{copy.board}</span><select value={theme.selection.boardId} onChange={(event) => theme.updateSelection({ boardId: event.currentTarget.value })}>{BOARD_SURFACE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
-          <label><span>{copy.field}</span><select value={theme.selection.fieldId} onChange={(event) => theme.updateSelection({ fieldId: event.currentTarget.value })}>{BOARD_FIELD_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
-          <label><span>{copy.pieces}</span><select value={theme.selection.piecesId} onChange={(event) => theme.updateSelection({ piecesId: event.currentTarget.value })}>{BOARD_PIECE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
-          <label><span>{copy.environment}</span><select value={theme.selection.environmentId} onChange={(event) => theme.updateSelection({ environmentId: event.currentTarget.value })}>{BOARD_ENVIRONMENT_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
+          <label><span>{copy.board}</span><select disabled={!theme.isLoaded} value={theme.selection.boardId} onChange={(event) => theme.updateSelection({ boardId: event.currentTarget.value })}>{BOARD_SURFACE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
+          <label><span>{copy.field}</span><select disabled={!theme.isLoaded} value={theme.selection.fieldId} onChange={(event) => theme.updateSelection({ fieldId: event.currentTarget.value })}>{BOARD_FIELD_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
+          <label><span>{copy.pieces}</span><select disabled={!theme.isLoaded} value={theme.selection.piecesId} onChange={(event) => theme.updateSelection({ piecesId: event.currentTarget.value })}>{BOARD_PIECE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
+          <label><span>{copy.environment}</span><select disabled={!theme.isLoaded} value={theme.selection.environmentId} onChange={(event) => theme.updateSelection({ environmentId: event.currentTarget.value })}>{BOARD_ENVIRONMENT_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}</select></label>
         </div>
         <h3>{copy.customColors}</h3>
         <div className="backgammon-color-grid">
-          <label><span>{copy.board}</span><input type="color" value={theme.selection.customColors.board ?? resolvedTheme.board.surface} onChange={(event) => theme.setCustomColor("board", event.currentTarget.value)} /></label>
-          <label><span>{copy.field}</span><input type="color" value={theme.selection.customColors.field ?? resolvedTheme.field.surface} onChange={(event) => theme.setCustomColor("field", event.currentTarget.value)} /></label>
-          <label><span>{copy.playerOne}</span><input type="color" value={theme.selection.customColors.lightPiece ?? resolvedTheme.pieces.light} onChange={(event) => theme.setCustomColor("lightPiece", event.currentTarget.value)} /></label>
-          <label><span>{copy.playerTwo}</span><input type="color" value={theme.selection.customColors.darkPiece ?? resolvedTheme.pieces.dark} onChange={(event) => theme.setCustomColor("darkPiece", event.currentTarget.value)} /></label>
+          <label><span>{copy.board}</span><input disabled={!theme.isLoaded} type="color" value={theme.selection.customColors.board ?? resolvedTheme.board.surface} onChange={(event) => theme.setCustomColor("board", event.currentTarget.value)} /></label>
+          <label><span>{copy.field}</span><input disabled={!theme.isLoaded} type="color" value={theme.selection.customColors.field ?? resolvedTheme.field.surface} onChange={(event) => theme.setCustomColor("field", event.currentTarget.value)} /></label>
+          <label><span>{copy.playerOne}</span><input disabled={!theme.isLoaded} type="color" value={theme.selection.customColors.lightPiece ?? resolvedTheme.pieces.light} onChange={(event) => theme.setCustomColor("lightPiece", event.currentTarget.value)} /></label>
+          <label><span>{copy.playerTwo}</span><input disabled={!theme.isLoaded} type="color" value={theme.selection.customColors.darkPiece ?? resolvedTheme.pieces.dark} onChange={(event) => theme.setCustomColor("darkPiece", event.currentTarget.value)} /></label>
         </div>
         <div className="backgammon-theme-footer">
           {theme.storageError ? <small role="status">{copy.storageWarning}</small> : null}
