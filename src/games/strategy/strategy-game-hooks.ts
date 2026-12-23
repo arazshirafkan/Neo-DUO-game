@@ -30,8 +30,8 @@ export function useStrategySession<State, Action>(
   players: readonly Player[],
 ) {
   const session = useMemo(() => new GameSession(module, players), [module, players]);
-  const indexedDb = useMemo(() => new IndexedDBStorageAdapter(), []);
-  const localStorage = useMemo(() => new LocalStorageAdapter(), []);
+  const indexedDb = useMemo(() => new IndexedDBStorageAdapter(), [session]);
+  const localStorage = useMemo(() => new LocalStorageAdapter(), [session]);
   const indexedRepository = useMemo(
     () => new GameSessionRepository(new VersionedJsonStore(indexedDb)),
     [indexedDb],
