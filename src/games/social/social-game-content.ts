@@ -37,10 +37,10 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("ttl-4","two-truths-one-lie","سه واقعیت کوتاه درباره دوران کودکی‌ات بنویس؛ یکی را ساختگی کن.","Share three short claims about your childhood; make one up."),
   ],
   "would-you-rather": [
-    card("wyr-trip","would-you-rather","یک سفر طولانی با قطار یا یک سفر کوتاه با هواپیما؟","A long train journey or a short flight?","light","choice",[choice("a","سفر با قطار","Train journey"),choice("b","پرواز کوتاه","Short flight")]),
-    card("wyr-home","would-you-rather","خانه‌ای کوچک در طبیعت یا آپارتمانی بزرگ در مرکز شهر؟","A small home in nature or a large city apartment?","light","choice",[choice("a","خانه در طبیعت","Home in nature"),choice("b","آپارتمان شهری","City apartment")]),
-    card("wyr-time","would-you-rather","یک ساعت وقت آزاد اضافه در روز یا یک روز تعطیل اضافه در ماه؟","An extra free hour every day or an extra day off each month?","light","choice",[choice("a","یک ساعت روزانه","Extra daily hour"),choice("b","یک روز ماهانه","Extra monthly day")]),
-    card("wyr-learn","would-you-rather","یادگیری یک زبان تازه یا نواختن یک ساز تازه؟","Learn a new language or a new musical instrument?","light","choice",[choice("a","زبان تازه","New language"),choice("b","ساز تازه","New instrument")]),
+    card("wyr-trip","would-you-rather","یک سفر طولانی با قطار یا یک سفر کوتاه با هواپیما؟","A long train journey or a short flight?","light","choice",[choice("a","سفر با قطار","Train journey"),choice("b","پرواز کوتاه","Short flight")],"travel"),
+    card("wyr-home","would-you-rather","خانه‌ای کوچک در طبیعت یا آپارتمانی بزرگ در مرکز شهر؟","A small home in nature or a large city apartment?","light","choice",[choice("a","خانه در طبیعت","Home in nature"),choice("b","آپارتمان شهری","City apartment")],"lifestyle"),
+    card("wyr-time","would-you-rather","یک ساعت وقت آزاد اضافه در روز یا یک روز تعطیل اضافه در ماه؟","An extra free hour every day or an extra day off each month?","light","choice",[choice("a","یک ساعت روزانه","Extra daily hour"),choice("b","یک روز ماهانه","Extra monthly day")],"time"),
+    card("wyr-learn","would-you-rather","یادگیری یک زبان تازه یا نواختن یک ساز تازه؟","Learn a new language or a new musical instrument?","light","choice",[choice("a","زبان تازه","New language"),choice("b","ساز تازه","New instrument")],"learning"),
   ],
   "how-well-do-you-know-me": [
     card("hwk-comfort","how-well-do-you-know-me","غذای آرامش‌بخش موردعلاقه من چیست؟","What is my favorite comfort food?"),
@@ -61,10 +61,10 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("quiz-plan","couple-quiz","برای برنامه‌ریزی، جزئیات دقیق را دوست دارم یا انعطاف؟","Do I prefer detailed plans or flexibility?","light","question",undefined,"planning"),
   ],
   "this-or-that": [
-    card("tot-tea","this-or-that","چای یا قهوه؟","Tea or coffee?","light","choice",[choice("a","چای","Tea"),choice("b","قهوه","Coffee")]),
-    card("tot-sea","this-or-that","دریا یا کوهستان؟","Sea or mountains?","light","choice",[choice("a","دریا","Sea"),choice("b","کوهستان","Mountains")]),
-    card("tot-movie","this-or-that","فیلم یا کتاب؟","A movie or a book?","light","choice",[choice("a","فیلم","Movie"),choice("b","کتاب","Book")]),
-    card("tot-plan","this-or-that","برنامه‌ریزی یا بداهه‌پردازی؟","Planning or spontaneity?","light","choice",[choice("a","برنامه‌ریزی","Planning"),choice("b","بداهه","Spontaneity")]),
+    card("tot-tea","this-or-that","چای یا قهوه؟","Tea or coffee?","light","choice",[choice("a","چای","Tea"),choice("b","قهوه","Coffee")],"food"),
+    card("tot-sea","this-or-that","دریا یا کوهستان؟","Sea or mountains?","light","choice",[choice("a","دریا","Sea"),choice("b","کوهستان","Mountains")],"travel"),
+    card("tot-movie","this-or-that","فیلم یا کتاب؟","A movie or a book?","light","choice",[choice("a","فیلم","Movie"),choice("b","کتاب","Book")],"entertainment"),
+    card("tot-plan","this-or-that","برنامه‌ریزی یا بداهه‌پردازی؟","Planning or spontaneity?","light","choice",[choice("a","برنامه‌ریزی","Planning"),choice("b","بداهه","Spontaneity")],"habits"),
   ],
   "deep-questions": [
     card("deep-success","deep-questions","موفقیت برای تو بیشتر به چه معناست؟","What does success mean most to you?","medium"),
