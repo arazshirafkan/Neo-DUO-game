@@ -90,6 +90,55 @@ test("Backgammon plays a legal opening move and restores the saved match", async
   await expect(page.getByText("Mina", { exact: true })).toBeVisible();
   await expect(page.getByText("Arman", { exact: true })).toBeVisible();
 
+  // Simulate recovery from a previous LocalStorage fallback after IndexedDB becomes available again.
+  await page.evaluate(async () => {
+    const key = "araz-duo:session:backgammon";
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("araz-duo");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const raw = await new Promise<unknown>((resolve, reject) => {
+      const request = database.transaction("key-value", "readonly")
+        .objectStore("key-value")
+        .get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (typeof raw !== "string") throw new Error("Expected the IndexedDB session to exist before fallback simulation.");
+    localStorage.setItem(key, raw);
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction("key-value", "readwrite");
+      transaction.objectStore("key-value").delete(key);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    database.close();
+  });
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
+  await expect(page.locator(".backgammon-dice-panel")).toBeVisible();
+  await expect(page.getByText("Mina", { exact: true })).toBeVisible();
+  await expect(page.getByText("Arman", { exact: true })).toBeVisible();
+  await expect.poll(async () => page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("araz-duo");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const value = await new Promise<unknown>((resolve, reject) => {
+      const request = database.transaction("key-value", "readonly")
+        .objectStore("key-value")
+        .get("araz-duo:session:backgammon");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return typeof value === "string" && value.includes('"status":"playing"');
+  })).toBe(true);
+
   const hasHorizontalOverflow = await page.evaluate(() =>
     document.documentElement.scrollWidth > window.innerWidth,
   );
