@@ -22,12 +22,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isEnvelope(value: unknown): value is VersionedEnvelope {
-  return (
-    isRecord(value) &&
-    Number.isSafeInteger(value.schemaVersion) &&
-    (value.schemaVersion as number) >= 1 &&
-    "data" in value
-  );
+  if (!isRecord(value)) return false;
+  const version = value["schemaVersion"];
+  return Number.isSafeInteger(version) && (version as number) >= 1 && "data" in value;
 }
 
 export class VersionedJsonStore {

@@ -13,8 +13,8 @@ class MemoryStorage implements KeyValueStorage {
 interface Profile { readonly name: string; readonly level: number }
 const isProfile = (value: unknown): value is Profile =>
   typeof value === "object" && value !== null &&
-  typeof (value as Record<string, unknown>).name === "string" &&
-  typeof (value as Record<string, unknown>).level === "number";
+  typeof (value as Record<string, unknown>)["name"] === "string" &&
+  typeof (value as Record<string, unknown>)["level"] === "number";
 
 describe("VersionedJsonStore", () => {
   it("writes and reads a versioned value", async () => {

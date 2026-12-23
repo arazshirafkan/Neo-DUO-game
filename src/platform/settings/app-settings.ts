@@ -20,10 +20,10 @@ export function isAppSettings(value: unknown): value is AppSettings {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const settings = value as Record<string, unknown>;
   return (
-    (settings.locale === "en" || settings.locale === "fa") &&
-    (settings.theme === "system" || settings.theme === "dark" || settings.theme === "light") &&
-    typeof settings.soundEnabled === "boolean" &&
-    (settings.motion === "system" || settings.motion === "reduced" || settings.motion === "full")
+    (settings["locale"] === "en" || settings["locale"] === "fa") &&
+    (settings["theme"] === "system" || settings["theme"] === "dark" || settings["theme"] === "light") &&
+    typeof settings["soundEnabled"] === "boolean" &&
+    (settings["motion"] === "system" || settings["motion"] === "reduced" || settings["motion"] === "full")
   );
 }
 
