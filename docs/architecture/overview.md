@@ -41,6 +41,7 @@ Directories are introduced when their first production use is implemented; avoid
 - Cross-feature state is introduced only when multiple independent features need it.
 - Game state belongs to the game engine/controller, not to presentation components.
 - Persisted data uses explicit schemas and versioned migrations.
+- Game sessions publish immutable, revision-cached snapshots; supported turn-based games persist validated undo checkpoints alongside the current state.
 
 ## Rendering and performance
 - Lazy-load game modules at route or game-launch boundaries.

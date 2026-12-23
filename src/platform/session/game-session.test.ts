@@ -29,6 +29,88 @@ const players = [{ id: "p1", name: "One" }, { id: "p2", name: "Two" }];
 const increment: CounterAction = { type: "increment" };
 
 describe("GameSession", () => {
+  it("returns a stable immutable snapshot until the session revision changes", () => {
+    const session = new GameSession(counterGame, players);
+    const ready = session.snapshot();
+    expect(session.snapshot()).toBe(ready);
+    session.start();
+    const playing = session.snapshot();
+    expect(playing).not.toBe(ready);
+    expect(session.snapshot()).toBe(playing);
+    expect(Object.isFrozen(playing.state)).toBe(true);
+  });
+
+  it("invalidates a cached snapshot when restore reuses the same revision", () => {
+    const renamedPlayers = [{ id: "p1", name: "First" }, { id: "p2", name: "Second" }];
+    const saved = new GameSession(counterGame, renamedPlayers).snapshot();
+    const session = new GameSession(counterGame, players);
+    const previous = session.snapshot();
+    expect(saved.revision).toBe(previous.revision);
+
+    let notifications = 0;
+    session.subscribe(() => { notifications += 1; });
+    session.restore(saved);
+
+    const restored = session.snapshot();
+    expect(restored).not.toBe(previous);
+    expect(restored.players).toEqual(renamedPlayers);
+    expect(session.snapshot()).toBe(restored);
+    expect(notifications).toBe(1);
+  });
+
+  it("undoes a move and restores the previous state, player and turn", () => {
+    const session = new GameSession(counterGame, players);
+    session.start();
+    expect(session.applyAction("p1", increment).ok).toBe(true);
+    expect(session.snapshot().canUndo).toBe(true);
+    expect(session.undoLastAction()).toBe(true);
+    expect(session.snapshot()).toMatchObject({
+      status: "playing",
+      state: { count: 0, lastPlayerId: null },
+      currentPlayerId: "p1",
+      turnNumber: 1,
+      canUndo: false,
+    });
+    expect(session.undoLastAction()).toBe(false);
+  });
+
+  it("restores undo history so a move can still be undone after reload", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    const saved = original.snapshot();
+
+    const restored = new GameSession(counterGame, players);
+    restored.restore(saved);
+    expect(restored.snapshot().canUndo).toBe(true);
+    expect(restored.undoLastAction()).toBe(true);
+    expect(restored.snapshot()).toMatchObject({
+      status: "playing",
+      state: { count: 0, lastPlayerId: null },
+      currentPlayerId: "p1",
+      turnNumber: 1,
+      canUndo: false,
+    });
+  });
+
+  it("can undo the winning move from a finished game", () => {
+    const session = new GameSession(counterGame, players);
+    session.start();
+    session.applyAction("p1", increment);
+    session.applyAction("p2", increment);
+    expect(session.snapshot().status).toBe("finished");
+    expect(session.snapshot().canUndo).toBe(true);
+    expect(session.undoLastAction()).toBe(true);
+    expect(session.snapshot()).toMatchObject({
+      status: "playing",
+      state: { count: 1, lastPlayerId: "p1" },
+      currentPlayerId: "p2",
+      turnNumber: 2,
+      result: null,
+      canUndo: true,
+    });
+  });
+
   it("runs a complete turn-based game and records the result", () => {
     const session = new GameSession(counterGame, players);
     expect(session.snapshot().status).toBe("ready");
@@ -70,7 +152,10 @@ describe("GameSession", () => {
   it("isolates engine state and snapshots from caller mutation", () => {
     const session = new GameSession(counterGame, players);
     const initial = session.start();
-    if (initial.state) expect(Reflect.set(initial.state, "count", 99)).toBe(true);
+    if (initial.state) {
+      expect(Object.isFrozen(initial.state)).toBe(true);
+      expect(Reflect.set(initial.state, "count", 99)).toBe(false);
+    }
     expect(session.snapshot().state).toEqual({ count: 0, lastPlayerId: null });
     const actions = [...session.getLegalActions("p1")];
     actions.push({ type: "invalid" } as unknown as CounterAction);
