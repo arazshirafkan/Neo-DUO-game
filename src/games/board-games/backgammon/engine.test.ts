@@ -427,8 +427,8 @@ describe("Backgammon engine", () => {
       { 10: 1, 12: 14 }, { 18: 15 },
       { cubeValue: 1, phase: "double-response", doubleOfferById: "p1" },
     ), matchForTests(5, { p1: 3, p2: 1 }, 3, false, false, [
-      matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
-      matchRecord(2, "p2", 1, { p1: 2, p2: 1 }),
+      matchRecord(1, "p1", 3, { p1: 3, p2: 0 }),
+      matchRecord(2, "p2", 1, { p1: 3, p2: 1 }),
     ]));
     const dropped = backgammonEngine.applyAction(state, "p2", { type: "reject-double" });
     expect(dropped.phase).toBe("game-finished");
