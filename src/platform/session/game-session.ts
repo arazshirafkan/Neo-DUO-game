@@ -31,6 +31,7 @@ export class GameSession<State, Action> {
   private state: State | null = null;
   private result: GameResult | null = null;
   private revision = 0;
+  private readonly listeners = new Set<() => void>();
 
   constructor(private readonly game: GameModule<State, Action>, players: readonly Player[]) {
     const { minPlayers, maxPlayers } = game.definition;
@@ -47,6 +48,11 @@ export class GameSession<State, Action> {
     this.turns = new TurnManager(this.players.map((player) => player.id));
   }
 
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  }
+
   start(): GameSessionSnapshot<State> {
     if (this.status !== "ready") throw new Error("Only a ready session can be started.");
     const initialState = this.game.engine.createInitialState(cloneData(this.players));
@@ -57,6 +63,7 @@ export class GameSession<State, Action> {
     this.result = initialResult ? cloneData(initialResult) : null;
     this.status = this.result ? "finished" : "playing";
     this.revision += 1;
+    this.emit();
     return this.snapshot();
   }
 
@@ -92,6 +99,7 @@ export class GameSession<State, Action> {
     else if (nextPlayerId === undefined) this.turns.advance();
     else this.turns.advanceTo(nextPlayerId);
     this.revision += 1;
+    this.emit();
     return { ok: true, snapshot: this.snapshot() };
   }
 
@@ -99,6 +107,7 @@ export class GameSession<State, Action> {
     if (this.status !== "playing") return false;
     this.status = "paused";
     this.revision += 1;
+    this.emit();
     return true;
   }
 
@@ -106,6 +115,7 @@ export class GameSession<State, Action> {
     if (this.status !== "paused") return false;
     this.status = "playing";
     this.revision += 1;
+    this.emit();
     return true;
   }
 
@@ -115,6 +125,61 @@ export class GameSession<State, Action> {
     this.state = null;
     this.result = null;
     this.revision += 1;
+    this.emit();
+    return this.snapshot();
+  }
+
+  restore(saved: GameSessionSnapshot<State>): GameSessionSnapshot<State> {
+    if (this.status !== "ready") throw new Error("Only a ready session can restore saved state.");
+    if (saved.gameId !== this.game.definition.id) throw new TypeError("Saved session belongs to a different game.");
+    if (
+      saved.players.length !== this.players.length ||
+      saved.players.some((player, index) => player.id !== this.players[index]!.id || player.name !== this.players[index]!.name)
+    ) throw new TypeError("Saved session players do not match this session.");
+    if (!Number.isSafeInteger(saved.revision) || saved.revision < 0) throw new TypeError("Saved session revision is invalid.");
+
+    if (saved.status === "ready") {
+      if (saved.state !== null || saved.result !== null || saved.currentPlayerId !== null || saved.turnNumber !== 0) {
+        throw new TypeError("Saved ready session contains active game state.");
+      }
+      this.turns.reset();
+      this.state = null;
+      this.result = null;
+      this.status = "ready";
+      this.revision = saved.revision;
+      this.emit();
+      return this.snapshot();
+    }
+
+    if (saved.state === null || !Number.isSafeInteger(saved.turnNumber) || saved.turnNumber < 1) {
+      throw new TypeError("Saved active session is incomplete.");
+    }
+    this.assertValidState(saved.state);
+    const derivedResult = this.game.engine.getResult(cloneData(saved.state));
+    this.assertValidResult(derivedResult);
+    const resultsMatch = derivedResult?.type === saved.result?.type &&
+      (derivedResult?.type === "win"
+        ? saved.result?.type === "win" && derivedResult.winnerId === saved.result.winnerId && derivedResult.reason === saved.result.reason
+        : derivedResult?.type === "draw" && saved.result?.type === "draw" && derivedResult.reason === saved.result.reason);
+    if (!resultsMatch) throw new TypeError("Saved session result does not match its game state.");
+
+    if (saved.status === "finished") {
+      if (!derivedResult || saved.currentPlayerId !== null) throw new TypeError("Saved finished session is inconsistent.");
+      this.turns.restore(this.players[0]!.id, saved.turnNumber);
+    } else if (saved.status === "playing" || saved.status === "paused") {
+      if (derivedResult || !saved.currentPlayerId || !this.players.some((player) => player.id === saved.currentPlayerId)) {
+        throw new TypeError("Saved active session has an invalid current player or result.");
+      }
+      this.turns.restore(saved.currentPlayerId, saved.turnNumber);
+    } else {
+      throw new TypeError("Saved session status is invalid.");
+    }
+
+    this.state = cloneData(saved.state);
+    this.result = derivedResult ? cloneData(derivedResult) : null;
+    this.status = saved.status;
+    this.revision = saved.revision;
+    this.emit();
     return this.snapshot();
   }
 
@@ -129,6 +194,10 @@ export class GameSession<State, Action> {
       revision: this.revision,
       result: this.result ? cloneData(this.result) : null,
     });
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) listener();
   }
 
   private assertValidState(state: State): void {
