@@ -11,9 +11,11 @@ import {
 } from "../../../platform/themes/board-game-theme";
 import { backgammonCopy, formatBackgammonResult } from "./copy";
 import {
+  BACKGAMMON_MATCH_TARGETS,
   backgammonEngine,
-  backgammonModule,
+  createBackgammonModule,
   type BackgammonAction,
+  type BackgammonMatchTarget,
   type BackgammonMoveAction,
   type BackgammonSource,
   type BackgammonState,
@@ -36,15 +38,36 @@ function getCopy(locale: "en" | "fa") {
   return backgammonCopy[locale];
 }
 
+function createMatchTargetConfig(initial: BackgammonMatchTarget): {
+  readonly get: () => BackgammonMatchTarget;
+  readonly set: (next: BackgammonMatchTarget) => void;
+} {
+  let target = initial;
+  return {
+    get: () => target,
+    set: (next: BackgammonMatchTarget) => { target = next; },
+  };
+}
+
 export function BackgammonPage() {
   const { settings } = useAppSettings();
   const copy = getCopy(settings.locale);
   const { players, names, updateName } = useBoardGameSetup(copy.playerOne, copy.playerTwo);
-  const { session, snapshot, isRestoring, persistenceError } = usePersistentGameSession(backgammonModule, players);
+  const matchTargetConfig = useMemo(() => createMatchTargetConfig(5), []);
+  const gameModule = useMemo(
+    () => createBackgammonModule(undefined, matchTargetConfig.get),
+    [matchTargetConfig],
+  );
+  const { session, snapshot, isRestoring, persistenceError } = usePersistentGameSession(gameModule, players);
   const theme = useBoardGameTheme("backgammon");
   const [selectedFrom, setSelectedFrom] = useState<BackgammonSource | null>(null);
   const [moveChoices, setMoveChoices] = useState<readonly BackgammonMoveAction[]>([]);
+  const [selectedMatchTarget, setSelectedMatchTarget] = useState<BackgammonMatchTarget>(5);
+  const [matchTargetEdited, setMatchTargetEdited] = useState(false);
   const state = snapshot.state as BackgammonState | null;
+  const match = state?.match ?? null;
+  const lastGame = match?.history[match.history.length - 1] ?? null;
+  const nextMatchTarget = matchTargetEdited ? selectedMatchTarget : match?.target ?? selectedMatchTarget;
   const currentPlayerId = snapshot.currentPlayerId;
   const legalActions = useMemo(() => state && currentPlayerId
     ? backgammonEngine.getLegalActions(state, currentPlayerId)
@@ -54,6 +77,7 @@ export function BackgammonPage() {
   const targetPoints = useMemo(() => new Set(selectedMoves.flatMap((move) => typeof move.to === "number" ? [move.to] : [])), [selectedMoves]);
   const displayPlayers = snapshot.status === "ready" ? players : snapshot.players;
   const currentPlayer = displayPlayers.find((player) => player.id === currentPlayerId);
+  const lastGameWinner = displayPlayers.find((player) => player.id === lastGame?.winnerId);
   const resolvedTheme = theme.resolved;
   const themeStyle = {
     "--board-surface": resolvedTheme.colors.board,
@@ -106,10 +130,15 @@ export function BackgammonPage() {
     }
   };
   const start = () => {
-    if (!isRestoring && snapshot.status === "ready") session.start();
+    if (isRestoring || snapshot.status !== "ready") return;
+    matchTargetConfig.set(selectedMatchTarget);
+    session.start();
   };
   const rematch = () => {
     if (isRestoring || snapshot.status !== "finished") return;
+    matchTargetConfig.set(nextMatchTarget);
+    setSelectedMatchTarget(nextMatchTarget);
+    setMatchTargetEdited(false);
     session.reset();
     session.start();
     setSelectedFrom(null);
@@ -125,6 +154,12 @@ export function BackgammonPage() {
   const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
   const winner = displayPlayers.find((player) => player.id === winnerId);
   const resultSummary = formatBackgammonResult(resultReason, copy);
+  const gameResultSummary = formatBackgammonResult(lastGame?.reason ?? "", copy);
+  const turnLabel = snapshot.status === "finished"
+    ? copy.winner.replace("{name}", winner?.name ?? "")
+    : state?.phase === "game-finished"
+      ? copy.gameFinished
+      : currentPlayer?.name ?? copy.yourTurn;
 
   return (
     <main className="backgammon-page" style={themeStyle} dir={settings.locale === "fa" ? "rtl" : "ltr"}>
@@ -158,7 +193,7 @@ export function BackgammonPage() {
               </label>
             ) : <strong>{player.name}</strong>}
             <small>{index === 0 ? copy.playerOne : copy.playerTwo}</small>
-            {state ? <div className="backgammon-player-stats"><span>{copy.bar}: {state.bar[player.id]}</span><span>{copy.off}: {state.borneOff[player.id]}</span></div> : null}
+            {state ? <div className="backgammon-player-stats"><span>{copy.bar}: {state.bar[player.id]}</span><span>{copy.off}: {state.borneOff[player.id]}</span>{match ? <span>{copy.matchScore}: <bdi dir="ltr">{match.scores[player.id] ?? 0}/{match.target}</bdi></span> : null}</div> : null}
           </Card>
         ))}
       </section>
@@ -241,7 +276,7 @@ export function BackgammonPage() {
       <section className="backgammon-controls">
         <div className="backgammon-turnline" aria-live="polite">
           <span>{copy.turn}</span>
-          <strong>{snapshot.status === "finished" ? copy.winner.replace("{name}", winner?.name ?? "") : currentPlayer?.name ?? copy.yourTurn}</strong>
+          <strong>{turnLabel}</strong>
         </div>
         {snapshot.status === "ready" ? (
           <Card className="backgammon-ready">
@@ -250,12 +285,26 @@ export function BackgammonPage() {
               ? "هر بازیکن ۱۵ مهره دارد. مهره‌ها را با دو تاس در جهت حرکت خود جابه‌جا کن؛ خانه‌ای با دو یا چند مهره حریف بسته است. تک‌مهره حریف را بزن و از بار دوباره وارد کن. پس از ورود همه مهره‌ها به خانه داخلی، آن‌ها را خارج کن."
               : "Each player has 15 checkers. Move in your direction using both dice; points with two or more opposing checkers are blocked. Hit a lone opposing checker and re-enter it from the bar. Once all your checkers reach your home board, bear them off."}</p>
             <div className="backgammon-example"><Sparkles size={15} /><span>{settings.locale === "fa" ? "تاس جفت چهار حرکت می‌دهد؛ اگر فقط یک تاس قابل استفاده باشد، در صورت امکان باید عدد بزرگ‌تر را بازی کنی." : "Doubles give you four moves. If only one of two different dice can be played, you must use the higher die when possible."}</span></div>
+            <label className="backgammon-match-target">
+              <span>{copy.matchTarget}</span>
+              <select value={selectedMatchTarget} onChange={(event) => {
+                const target = Number(event.currentTarget.value) as BackgammonMatchTarget;
+                matchTargetConfig.set(target);
+                setSelectedMatchTarget(target);
+                setMatchTargetEdited(true);
+              }}>
+                {BACKGAMMON_MATCH_TARGETS.map((target) => <option key={target} value={target}>{target === 1 ? copy.singleGame : target}</option>)}
+              </select>
+              <small>{copy.matchTargetHint}</small>
+            </label>
             <Button size="lg" disabled={isRestoring} onClick={start}>{copy.start}</Button>
           </Card>
         ) : null}
 
         {snapshot.status === "playing" && state ? (
           <>
+            {match ? <div className="backgammon-match-banner"><span>{copy.gameNumber} {match.gameNumber}</span><strong dir="ltr">{match.scores[state.playerIds[0]] ?? 0} : {match.scores[state.playerIds[1]] ?? 0} / {match.target}</strong></div> : null}
+            {match?.crawfordActive ? <div className="backgammon-crawford-banner" role="status">{copy.crawford}</div> : null}
             {state.phase === "opening-roll" ? (
               <div className="backgammon-action-row">
                 {state.lastRoll?.[0] === state.lastRoll?.[1] ? <p>{copy.openingTie}</p> : null}
@@ -282,13 +331,13 @@ export function BackgammonPage() {
                 <p>{copy.selectSource}</p>
               </div>
             ) : null}
-            {state.turnEnded && state.lastRoll ? <p className="backgammon-no-moves" role="status">{copy.noMoves}</p> : null}
-            <div className="backgammon-bar-actions">
+            {state.phase === "awaiting-roll" && state.turnEnded && state.lastRoll ? <p className="backgammon-no-moves" role="status">{copy.noMoves}</p> : null}
+            {state.phase !== "game-finished" ? <div className="backgammon-bar-actions">
               <Button variant={selectedFrom === "bar" ? "primary" : "secondary"} disabled={isRestoring || snapshot.status !== "playing" || (state.bar[currentPlayerId ?? ""] ?? 0) === 0} onClick={() => selectSource("bar")}>{copy.bar}: {state.bar[currentPlayerId ?? ""] ?? 0}</Button>
               <Button variant="secondary" disabled={isRestoring || snapshot.status !== "playing" || !selectedMoves.some((move) => move.to === "off")} onClick={handleOffClick}>{copy.bearOff}</Button>
               {snapshot.canUndo ? <Button variant="secondary" disabled={isRestoring} onClick={undo}>{copy.undo}</Button> : null}
-            </div>
-            {selectedFrom !== null ? (
+            </div> : null}
+            {state.phase !== "game-finished" && selectedFrom !== null ? (
               <Card className="backgammon-move-panel">
                 <h3>{copy.legalMoves} · {sourceLabel(selectedFrom, copy)}</h3>
                 <p>{copy.selectDestination}</p>
@@ -301,7 +350,7 @@ export function BackgammonPage() {
                 </div>
               </Card>
             ) : null}
-            {moveChoices.length > 1 ? (
+            {state.phase !== "game-finished" && moveChoices.length > 1 ? (
               <Card className="backgammon-move-panel">
                 <h3>{copy.legalMoves}</h3>
                 <div className="backgammon-move-list">
@@ -314,10 +363,36 @@ export function BackgammonPage() {
           </>
         ) : null}
 
+        {snapshot.status === "playing" && state?.phase === "game-finished" && match && lastGame ? (
+          <Card className="backgammon-result backgammon-game-result">
+            <span>{copy.gameWinner.replace("{name}", lastGameWinner?.name ?? "")}</span>
+            <strong>{gameResultSummary}</strong>
+            <div className="backgammon-match-scoreline">{copy.matchScore}: <bdi dir="ltr">{match.scores[state.playerIds[0]] ?? 0}/{match.target} · {match.scores[state.playerIds[1]] ?? 0}/{match.target}</bdi></div>
+            {lastGame.crawfordGame ? <p className="backgammon-crawford-banner">{copy.crawford}</p> : null}
+            <div className="backgammon-action-row">
+              {snapshot.canUndo ? <Button variant="secondary" onClick={undo}>{copy.undo}</Button> : null}
+              <Button size="lg" onClick={() => runAction({ type: "start-next-game" })}>{copy.nextGame}</Button>
+            </div>
+          </Card>
+        ) : null}
+
         {snapshot.status === "finished" ? (
           <Card className="backgammon-result">
             <span>{copy.winner.replace("{name}", winner?.name ?? "")}</span>
             <strong>{resultSummary}</strong>
+            {match ? <div className="backgammon-match-scoreline">{copy.matchScore}: <bdi dir="ltr">{match.scores[state?.playerIds[0] ?? ""] ?? 0}/{match.target} · {match.scores[state?.playerIds[1] ?? ""] ?? 0}/{match.target}</bdi></div> : null}
+            <label className="backgammon-match-target">
+              <span>{copy.matchTarget}</span>
+              <select value={nextMatchTarget} onChange={(event) => {
+                const target = Number(event.currentTarget.value) as BackgammonMatchTarget;
+                matchTargetConfig.set(target);
+                setSelectedMatchTarget(target);
+                setMatchTargetEdited(true);
+              }}>
+                {BACKGAMMON_MATCH_TARGETS.map((target) => <option key={target} value={target}>{target === 1 ? copy.singleGame : target}</option>)}
+              </select>
+              <small>{copy.matchTargetHint}</small>
+            </label>
             <div className="backgammon-action-row">
               {snapshot.canUndo ? <Button variant="secondary" onClick={undo}>{copy.undo}</Button> : null}
               <Button size="lg" onClick={rematch}><RotateCcw size={16} />{copy.rematch}</Button>
@@ -325,6 +400,18 @@ export function BackgammonPage() {
           </Card>
         ) : null}
       </section>
+
+      {match && match.history.length > 0 ? (
+        <details className="backgammon-match-history">
+          <summary>{copy.matchHistory}</summary>
+          <ol>
+            {match.history.map((game) => {
+              const gameWinner = displayPlayers.find((player) => player.id === game.winnerId);
+              return <li key={game.gameNumber}><span>{copy.gameNumber} {game.gameNumber}</span><span>{gameWinner?.name ?? game.winnerId}</span><strong>+{game.points}</strong><small dir="ltr">{game.scoreAfter[state?.playerIds[0] ?? ""] ?? 0} : {game.scoreAfter[state?.playerIds[1] ?? ""] ?? 0}</small>{game.crawfordGame ? <em>{copy.crawford}</em> : null}</li>;
+            })}
+          </ol>
+        </details>
+      ) : null}
 
       <details className="backgammon-theme-panel">
         <summary>{copy.theme}</summary>

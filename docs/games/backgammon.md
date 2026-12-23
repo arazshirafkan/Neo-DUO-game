@@ -1,6 +1,6 @@
 # Backgammon — Rules, UX and implementation notes
 
-**Status:** Single-game mode shipped; Phase 6 match-play completion remains in progress  
+**Status:** Match-play engine and UI implemented on the Phase 6 branch; full CI/browser acceptance is still pending  
 **Mode:** Two local players sharing one device  
 **Languages:** Persian and English  
 **Persistence:** IndexedDB with LocalStorage fallback
@@ -29,10 +29,26 @@ The result awards points according to the cube and win type:
 
 The result screen localizes the points and win type in Persian and English.
 
-**Not implemented yet (required to complete Phase 6):** cumulative match-series score, configurable match target, match winner/series completion, and the Crawford rule. The current game calculates and displays the score for each individual game only. Phase 6 must remain open until match state is persisted, restored and covered by engine and browser tests.
+## Match play
+
+The engine now supports match series with these standard targets: 1 (single game), 3, 5, 7, 9, 11, 15 and 21 points.
+
+- Game points accumulate in the match score. The match ends as soon as a player reaches or exceeds the target.
+- Singles score 1 × cube, gammons 2 × cube and backgammons 3 × cube. A dropped double awards the current cube value to the offerer.
+- The Crawford rule is applied once: the first game after either player reaches one-away has no doubling cube. The cube becomes available again in the following game if the match continues.
+- Dead-cube restriction applies to matches longer than one point: a player cannot offer a double if doubling would take the cube above the number of points that player still needs to win. The single-game target (1) retains normal doubling-cube play.
+- Jacoby, automatic doubles, beavers and raccoons are not enabled in match play.
+- The match scoreboard, game number, Crawford indicator, per-game history and between-game transition are part of the persisted match state.
+- A match target can only be changed before the opening roll of the first game.
+- Existing pre-match single-game saves migrate as a one-game compatibility session. Their current cube behavior is preserved; after that game, newly started matches use the full match rules.
+
+Phase 6 remains open until the complete CI suite, browser flows, restore tests and manual responsive/accessibility checks pass.
 
 ## Controls and experience
 
+- Choose a match target before starting, then roll the opening dice.
+- Track both match scores, the current game number and any Crawford game.
+- After a non-final game, review the result and continue to the next game; after the final game, start a new match.
 - Roll dice from the game controls.
 - Select a checker/source point, then choose a highlighted legal destination.
 - The board exposes legal move hints and accessible labels.

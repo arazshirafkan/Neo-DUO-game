@@ -54,6 +54,17 @@ export interface BackgammonCopy {
   readonly rollAgain: string;
   readonly passDevice: string;
   readonly noMoves: string;
+  readonly matchTarget: string;
+  readonly singleGame: string;
+  readonly matchScore: string;
+  readonly gameNumber: string;
+  readonly nextGame: string;
+  readonly gameWinner: string;
+  readonly matchWinner: string;
+  readonly crawford: string;
+  readonly matchHistory: string;
+  readonly matchTargetHint: string;
+  readonly gameFinished: string;
 }
 
 const en: BackgammonCopy = {
@@ -64,7 +75,7 @@ const en: BackgammonCopy = {
   playerTwo: "Player two",
   playerName: "Player name",
   start: "Start match",
-  rematch: "New game",
+  rematch: "New match",
   back: "Back to board games",
   turn: "Turn",
   yourTurn: "Your turn",
@@ -110,6 +121,17 @@ const en: BackgammonCopy = {
   rollAgain: "Roll for the next turn",
   passDevice: "Pass the device",
   noMoves: "No legal moves. The turn passes automatically.",
+  matchTarget: "Play to",
+  singleGame: "Single game",
+  matchScore: "Match score",
+  gameNumber: "Game",
+  nextGame: "Next game",
+  gameWinner: "{name} won this game.",
+  matchWinner: "Match winner",
+  crawford: "Crawford game: the doubling cube is unavailable.",
+  matchHistory: "Match history",
+  matchTargetHint: "The first player to reach the target wins the match.",
+  gameFinished: "Game finished",
 };
 
 const fa: BackgammonCopy = {
@@ -120,7 +142,7 @@ const fa: BackgammonCopy = {
   playerTwo: "بازیکن دوم",
   playerName: "نام بازیکن",
   start: "شروع مسابقه",
-  rematch: "بازی جدید",
+  rematch: "مسابقه جدید",
   back: "بازگشت به بازی‌های تخته‌ای",
   turn: "نوبت",
   yourTurn: "نوبت توست",
@@ -166,6 +188,17 @@ const fa: BackgammonCopy = {
   rollAgain: "برای نوبت بعد تاس بریز",
   passDevice: "دستگاه را بده",
   noMoves: "حرکت مجازی وجود ندارد؛ نوبت به‌صورت خودکار منتقل می‌شود.",
+  matchTarget: "مسابقه تا امتیاز",
+  singleGame: "تک‌بازی",
+  matchScore: "امتیاز مسابقه",
+  gameNumber: "دست",
+  nextGame: "دست بعدی",
+  gameWinner: "{name} این دست را برد.",
+  matchWinner: "برنده مسابقه",
+  crawford: "دست کرافورد: مکعب دوبرابر غیرفعال است.",
+  matchHistory: "تاریخچه مسابقه",
+  matchTargetHint: "هر بازیکنی زودتر به امتیاز هدف برسد، برنده مسابقه است.",
+  gameFinished: "این دست تمام شد",
 };
 
 export const backgammonCopy: Record<AppLocale, BackgammonCopy> = { en, fa };
@@ -173,6 +206,13 @@ export const backgammonCopy: Record<AppLocale, BackgammonCopy> = { en, fa };
 
 export function formatBackgammonResult(reason: string, text: BackgammonCopy): string {
   const parts = reason.split(":");
+  if (reason.startsWith("match-win:")) {
+    const score = Number.parseInt(parts[1] ?? "", 10);
+    const target = Number.parseInt(parts[2] ?? "", 10);
+    return Number.isSafeInteger(score) && Number.isSafeInteger(target) && score >= target
+      ? `${text.matchWinner}: ${score}/${target}`
+      : "";
+  }
   const points = Number.parseInt(parts[1] ?? "", 10);
   if (!Number.isSafeInteger(points) || points < 1) return "";
 

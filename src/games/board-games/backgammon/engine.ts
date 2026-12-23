@@ -13,14 +13,36 @@ export interface BackgammonMoveAction {
   readonly to: BackgammonDestination;
   readonly die: number;
 }
+export const BACKGAMMON_MATCH_TARGETS = [1, 3, 5, 7, 9, 11, 15, 21] as const;
+export type BackgammonMatchTarget = typeof BACKGAMMON_MATCH_TARGETS[number];
+
+export interface BackgammonMatchGameResult {
+  readonly gameNumber: number;
+  readonly winnerId: string;
+  readonly points: number;
+  readonly reason: string;
+  readonly crawfordGame: boolean;
+  readonly scoreAfter: Readonly<Record<string, number>>;
+}
+export interface BackgammonMatchState {
+  readonly target: BackgammonMatchTarget;
+  readonly scores: Readonly<Record<string, number>>;
+  readonly gameNumber: number;
+  readonly crawfordPlayed: boolean;
+  readonly crawfordActive: boolean;
+  readonly legacyCompatibility: boolean;
+  readonly history: readonly BackgammonMatchGameResult[];
+}
+
 export type BackgammonAction =
   | { readonly type: "opening-roll" }
   | { readonly type: "roll" }
+  | { readonly type: "start-next-game" }
   | BackgammonMoveAction
   | { readonly type: "offer-double" }
   | { readonly type: "accept-double" }
   | { readonly type: "reject-double" };
-export type BackgammonPhase = "opening-roll" | "awaiting-roll" | "moving" | "double-response" | "finished";
+export type BackgammonPhase = "opening-roll" | "awaiting-roll" | "moving" | "double-response" | "game-finished" | "finished";
 
 export interface BackgammonState {
   readonly playerIds: readonly [string, string];
@@ -36,6 +58,8 @@ export interface BackgammonState {
   readonly cubeOwnerId: string | null;
   readonly doubleOfferById: string | null;
   readonly resignationWinnerId: string | null;
+  /** Optional for backward compatibility with saved single-game sessions created before match play. */
+  readonly match?: BackgammonMatchState;
 }
 
 export type DiceRoller = () => readonly [number, number];
@@ -183,61 +207,250 @@ function getWinMultiplier(state: BackgammonState, winnerId: string): number {
   return loserOnBar || loserInWinnerHome ? 3 : 2;
 }
 
-export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDiceRoller): GameModule<BackgammonState, BackgammonAction> {
+
+const DEFAULT_BACKGAMMON_MATCH_TARGET: BackgammonMatchTarget = 5;
+
+function createInitialBoardState(playerIds: readonly [string, string]): Omit<BackgammonState, "match"> {
+  const [firstId, secondId] = playerIds;
+  const points: BackgammonPoint[] = Array.from({ length: BACKGAMMON_POINT_COUNT }, () => ({ ownerId: null, count: 0 }));
+  points[23] = { ownerId: firstId, count: 2 };
+  points[12] = { ownerId: firstId, count: 5 };
+  points[7] = { ownerId: firstId, count: 3 };
+  points[5] = { ownerId: firstId, count: 5 };
+  points[0] = { ownerId: secondId, count: 2 };
+  points[11] = { ownerId: secondId, count: 5 };
+  points[16] = { ownerId: secondId, count: 3 };
+  points[18] = { ownerId: secondId, count: 5 };
+  return {
+    playerIds,
+    points,
+    bar: { [firstId]: 0, [secondId]: 0 },
+    borneOff: { [firstId]: 0, [secondId]: 0 },
+    phase: "opening-roll",
+    lastRoll: null,
+    remainingDice: [],
+    turnEnded: false,
+    openingPlayerId: null,
+    cubeValue: 1,
+    cubeOwnerId: null,
+    doubleOfferById: null,
+    resignationWinnerId: null,
+  };
+}
+
+function createInitialMatchState(playerIds: readonly [string, string], target: BackgammonMatchTarget = DEFAULT_BACKGAMMON_MATCH_TARGET): BackgammonMatchState {
+  return {
+    target,
+    scores: { [playerIds[0]]: 0, [playerIds[1]]: 0 },
+    gameNumber: 1,
+    crawfordPlayed: false,
+    crawfordActive: false,
+    legacyCompatibility: false,
+    history: [],
+  };
+}
+
+function getMatchState(state: Readonly<BackgammonState>): BackgammonMatchState {
+  if (state.match) return state.match;
+  return {
+    target: 1,
+    scores: { [state.playerIds[0]]: 0, [state.playerIds[1]]: 0 },
+    gameNumber: 1,
+    crawfordPlayed: false,
+    crawfordActive: false,
+    legacyCompatibility: true,
+    history: [],
+  };
+}
+
+function withMatchState(state: Readonly<BackgammonState>): BackgammonState {
+  return state.match ? state as BackgammonState : { ...state, match: getMatchState(state) };
+}
+
+function canOfferDouble(state: Readonly<BackgammonState>, playerId: string): boolean {
+  const match = getMatchState(state);
+  if (match.legacyCompatibility || match.target === 1) {
+    return state.cubeValue < BACKGAMMON_MAX_CUBE &&
+      (state.cubeOwnerId === null || state.cubeOwnerId === playerId);
+  }
+  const pointsAway = match.target - match.scores[playerId]!;
+  return !match.crawfordActive &&
+    state.cubeValue < BACKGAMMON_MAX_CUBE &&
+    state.cubeValue * 2 <= pointsAway &&
+    (state.cubeOwnerId === null || state.cubeOwnerId === playerId);
+}
+
+function completeBackgammonGame(
+  state: Readonly<BackgammonState>,
+  winnerId: string,
+  points: number,
+  reason: string,
+): BackgammonState {
+  const match = getMatchState(state);
+  const scores = {
+    ...match.scores,
+    [winnerId]: match.scores[winnerId]! + points,
+  };
+  const record: BackgammonMatchGameResult = {
+    gameNumber: match.gameNumber,
+    winnerId,
+    points,
+    reason,
+    crawfordGame: match.crawfordActive,
+    scoreAfter: scores,
+  };
+  const history = [...match.history, record];
+  const matchWon = scores[winnerId]! >= match.target;
+  return {
+    ...state,
+    match: { ...match, scores, history, legacyCompatibility: false },
+    phase: matchWon ? "finished" : "game-finished",
+    turnEnded: true,
+    remainingDice: [],
+    doubleOfferById: null,
+    resignationWinnerId: null,
+    openingPlayerId: null,
+  };
+}
+
+function getLegacyBackgammonResult(state: Readonly<BackgammonState>) {
+  if (state.resignationWinnerId) {
+    return { type: "win" as const, winnerId: state.resignationWinnerId, reason: "double-drop:" + state.cubeValue };
+  }
+  const winnerId = state.playerIds.find((playerId) => state.borneOff[playerId] === BACKGAMMON_CHECKERS_PER_PLAYER);
+  if (!winnerId) return null;
+  const multiplier = getWinMultiplier(state, winnerId);
+  return { type: "win" as const, winnerId, reason: "bear-off:" + (state.cubeValue * multiplier) + ":" + multiplier + "x" };
+}
+
+function validateMatchState(value: unknown, playerIds: readonly [string, string], phase: string): value is BackgammonMatchState {
+  if (!isRecord(value)) return false;
+  const target = value["target"];
+  const scores = value["scores"];
+  const gameNumber = value["gameNumber"];
+  const crawfordPlayed = value["crawfordPlayed"];
+  const crawfordActive = value["crawfordActive"];
+  const legacyCompatibility = value["legacyCompatibility"];
+  const history = value["history"];
+  if (typeof target !== "number" || !(BACKGAMMON_MATCH_TARGETS as readonly number[]).includes(target)) return false;
+  if (!isRecord(scores) || Object.keys(scores).length !== 2 ||
+      !playerIds.every((playerId) => Object.hasOwn(scores, playerId))) return false;
+  if (!playerIds.every((playerId) => Number.isSafeInteger(scores[playerId]) && (scores[playerId] as number) >= 0)) return false;
+  if (!Number.isSafeInteger(gameNumber) || (gameNumber as number) < 1 ||
+      typeof crawfordPlayed !== "boolean" || typeof crawfordActive !== "boolean" ||
+      typeof legacyCompatibility !== "boolean" || !Array.isArray(history)) return false;
+
+  const calculatedScores: Record<string, number> = { [playerIds[0]]: 0, [playerIds[1]]: 0 };
+  let crawfordRecorded = false;
+  for (let index = 0; index < history.length; index += 1) {
+    const record = history[index];
+    if (!isRecord(record)) return false;
+    const winnerId = record["winnerId"];
+    const points = record["points"];
+    const scoreAfter = record["scoreAfter"];
+    const isCrawfordGame = record["crawfordGame"];
+    if (record["gameNumber"] !== index + 1 || typeof winnerId !== "string" ||
+        !playerIds.includes(winnerId) || !Number.isSafeInteger(points) || (points as number) < 1 ||
+        typeof record["reason"] !== "string" || typeof isCrawfordGame !== "boolean" ||
+        !isRecord(scoreAfter) || Object.keys(scoreAfter).length !== 2 ||
+        !playerIds.every((playerId) => Object.hasOwn(scoreAfter, playerId))) return false;
+    const shouldBeCrawford = target > 1 && !crawfordRecorded &&
+      playerIds.some((playerId) => calculatedScores[playerId] === target - 1);
+    if (isCrawfordGame !== shouldBeCrawford) return false;
+    if (isCrawfordGame) crawfordRecorded = true;
+    calculatedScores[winnerId] = calculatedScores[winnerId]! + (points as number);
+    if (!playerIds.every((playerId) =>
+      Number.isSafeInteger(scoreAfter[playerId]) &&
+      scoreAfter[playerId] === calculatedScores[playerId])) return false;
+    if (index < history.length - 1 && playerIds.some((playerId) => calculatedScores[playerId]! >= target)) return false;
+  }
+  if (!playerIds.every((playerId) => scores[playerId] === calculatedScores[playerId])) return false;
+  if (legacyCompatibility && (target !== 1 || gameNumber !== 1 || history.length !== 0 ||
+      crawfordPlayed || crawfordActive || playerIds.some((playerId) => scores[playerId] !== 0))) return false;
+  const completedPhase = phase === "game-finished" || phase === "finished";
+  if (history.length !== (completedPhase ? gameNumber : (gameNumber as number) - 1)) return false;
+  if (crawfordActive && !crawfordPlayed) return false;
+  if (crawfordPlayed !== (crawfordRecorded || crawfordActive)) return false;
+  if (crawfordActive) {
+    if (completedPhase) {
+      if (history.length === 0 || !isRecord(history[history.length - 1]) ||
+          history[history.length - 1]["crawfordGame"] !== true) return false;
+    } else if (crawfordRecorded || !playerIds.some((playerId) => scores[playerId] === target - 1)) {
+      return false;
+    }
+  }
+  const matchWon = playerIds.some((playerId) => (scores[playerId] as number) >= target);
+  if ((phase === "finished") !== matchWon) return false;
+  if (phase === "game-finished" && (matchWon || history.length === 0)) return false;
+  if (phase !== "game-finished" && phase !== "finished" && matchWon) return false;
+  if (!legacyCompatibility && ["opening-roll", "awaiting-roll", "moving", "double-response"].includes(phase) &&
+      target > 1 && !crawfordPlayed && playerIds.some((playerId) => scores[playerId] === target - 1)) return false;
+  return true;
+}
+
+export function createBackgammonModule(
+  rollDice: DiceRoller = secureBackgammonDiceRoller,
+  matchTarget: BackgammonMatchTarget | (() => BackgammonMatchTarget) = DEFAULT_BACKGAMMON_MATCH_TARGET,
+): GameModule<BackgammonState, BackgammonAction> {
   const engine = {
     createInitialState(players: readonly Player[]): BackgammonState {
       if (players.length !== 2 || !players[0]!.id.trim() || !players[1]!.id.trim() || players[0]!.id === players[1]!.id) {
         throw new TypeError("Backgammon requires exactly two players with non-empty unique ids.");
       }
-      const [first, second] = players;
-      const points: BackgammonPoint[] = Array.from({ length: BACKGAMMON_POINT_COUNT }, () => ({ ownerId: null, count: 0 }));
-      points[23] = { ownerId: first!.id, count: 2 };
-      points[12] = { ownerId: first!.id, count: 5 };
-      points[7] = { ownerId: first!.id, count: 3 };
-      points[5] = { ownerId: first!.id, count: 5 };
-      points[0] = { ownerId: second!.id, count: 2 };
-      points[11] = { ownerId: second!.id, count: 5 };
-      points[16] = { ownerId: second!.id, count: 3 };
-      points[18] = { ownerId: second!.id, count: 5 };
-      return {
-        playerIds: [first!.id, second!.id], points,
-        bar: { [first!.id]: 0, [second!.id]: 0 },
-        borneOff: { [first!.id]: 0, [second!.id]: 0 },
-        phase: "opening-roll", lastRoll: null, remainingDice: [], turnEnded: false, openingPlayerId: null,
-        cubeValue: 1, cubeOwnerId: null, doubleOfferById: null, resignationWinnerId: null,
-      };
+      const playerIds: readonly [string, string] = [players[0]!.id, players[1]!.id];
+      const target = typeof matchTarget === "function" ? matchTarget() : matchTarget;
+      if (!(BACKGAMMON_MATCH_TARGETS as readonly number[]).includes(target)) {
+        throw new TypeError("Unsupported Backgammon match target.");
+      }
+      return { ...createInitialBoardState(playerIds), match: createInitialMatchState(playerIds, target) };
     },
     getLegalActions(state: Readonly<BackgammonState>, playerId: string): readonly BackgammonAction[] {
       if (!this.validateState(state) || !state.playerIds.includes(playerId) || state.phase === "finished") return [];
+      if (state.phase === "game-finished") return [{ type: "start-next-game" }];
       if (state.phase === "opening-roll") return [{ type: "opening-roll" }];
       if (state.phase === "double-response") {
         return state.doubleOfferById === playerId ? [] : [{ type: "accept-double" }, { type: "reject-double" }];
       }
       if (state.phase === "awaiting-roll") {
         const actions: BackgammonAction[] = [{ type: "roll" }];
-        if (state.cubeValue < BACKGAMMON_MAX_CUBE && (state.cubeOwnerId === null || state.cubeOwnerId === playerId)) {
-          actions.push({ type: "offer-double" });
-        }
+        if (canOfferDouble(state, playerId)) actions.push({ type: "offer-double" });
         return actions;
       }
       return getBestMoves(state, playerId);
     },
     isActionLegal(state: Readonly<BackgammonState>, playerId: string, action: BackgammonAction): boolean {
-      return this.getLegalActions(state, playerId).some((candidate) =>
-        candidate.type === action.type && (candidate.type !== "move" ||
-          (action.type === "move" && candidate.from === action.from && candidate.to === action.to && candidate.die === action.die)),
-      );
+      return this.getLegalActions(state, playerId).some((candidate) => {
+        if (candidate.type !== action.type) return false;
+        if (candidate.type === "move") {
+          return action.type === "move" && candidate.from === action.from &&
+            candidate.to === action.to && candidate.die === action.die;
+        }
+        return true;
+      });
     },
     applyAction(state: Readonly<BackgammonState>, playerId: string, action: BackgammonAction): BackgammonState {
       if (!this.isActionLegal(state, playerId, action)) throw new Error("Illegal backgammon action.");
+      const current = withMatchState(state);
+      if (action.type === "start-next-game") {
+        const match = current.match!;
+        const startsCrawford = match.target > 1 && !match.crawfordPlayed &&
+          current.playerIds.some((id) => match.scores[id] === match.target - 1);
+        const nextMatch: BackgammonMatchState = {
+          ...match,
+          gameNumber: match.gameNumber + 1,
+          crawfordPlayed: match.crawfordPlayed || startsCrawford,
+          crawfordActive: startsCrawford,
+        };
+        return { ...createInitialBoardState(current.playerIds), match: nextMatch };
+      }
       if (action.type === "opening-roll") {
         const dice = rollDice();
         if (!isValidDicePair(dice)) throw new TypeError("Dice roller must return two integers from 1 to 6.");
-        if (dice[0] === dice[1]) return { ...state, lastRoll: [dice[0], dice[1]], openingPlayerId: null };
-        const openingPlayerId = dice[0] > dice[1] ? state.playerIds[0] : state.playerIds[1];
+        if (dice[0] === dice[1]) return { ...current, lastRoll: [dice[0], dice[1]], openingPlayerId: null };
+        const openingPlayerId = dice[0] > dice[1] ? current.playerIds[0] : current.playerIds[1];
         const openingDice = dice[0] > dice[1] ? [dice[0], dice[1]] : [dice[1], dice[0]];
         return {
-          ...state,
+          ...current,
           lastRoll: [dice[0], dice[1]],
           remainingDice: openingDice,
           phase: "moving",
@@ -249,39 +462,53 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
         const dice = rollDice();
         if (!isValidDicePair(dice)) throw new TypeError("Dice roller must return two integers from 1 to 6.");
         const remainingDice = dice[0] === dice[1] ? [dice[0], dice[0], dice[0], dice[0]] : [...dice];
-        const rolled: BackgammonState = { ...state, lastRoll: [dice[0], dice[1]], remainingDice, phase: "moving", turnEnded: false };
+        const rolled: BackgammonState = { ...current, lastRoll: [dice[0], dice[1]], remainingDice, phase: "moving", turnEnded: false };
         return getBestMoves(rolled, playerId).length === 0
           ? { ...rolled, phase: "awaiting-roll", remainingDice: [], turnEnded: true }
           : rolled;
       }
       if (action.type === "move") {
-        const moved = { ...applyMoveToState(state, playerId, action), openingPlayerId: null };
+        const moved = { ...applyMoveToState(current, playerId, action), openingPlayerId: null };
         if (moved.borneOff[playerId] === BACKGAMMON_CHECKERS_PER_PLAYER) {
-          return { ...moved, phase: "finished", remainingDice: [], turnEnded: true };
+          const multiplier = getWinMultiplier(moved, playerId);
+          const points = moved.cubeValue * multiplier;
+          const reason = "bear-off:" + points + ":" + multiplier + "x";
+          return completeBackgammonGame(moved, playerId, points, reason);
         }
-        const remainingDice = removeOneDie(state.remainingDice, action.die);
+        const remainingDice = removeOneDie(current.remainingDice, action.die);
         const canContinue = remainingDice.length > 0 &&
           getBestMoves({ ...moved, remainingDice, phase: "moving" }, playerId).length > 0;
         return canContinue
           ? { ...moved, remainingDice, phase: "moving", turnEnded: false }
           : { ...moved, remainingDice: [], phase: "awaiting-roll", turnEnded: true };
       }
-      if (action.type === "offer-double") return { ...state, phase: "double-response", doubleOfferById: playerId, turnEnded: false };
+      if (action.type === "offer-double") return { ...current, phase: "double-response", doubleOfferById: playerId, turnEnded: false };
       if (action.type === "accept-double") {
-        return { ...state, cubeValue: state.cubeValue * 2, cubeOwnerId: playerId, doubleOfferById: null,
+        return { ...current, cubeValue: current.cubeValue * 2, cubeOwnerId: playerId, doubleOfferById: null,
           lastRoll: null, remainingDice: [], phase: "awaiting-roll", turnEnded: true };
       }
-      return { ...state, phase: "finished", doubleOfferById: null, resignationWinnerId: state.doubleOfferById,
-        remainingDice: [], turnEnded: true };
+      const winnerId = current.doubleOfferById!;
+      return completeBackgammonGame(
+        { ...current, doubleOfferById: null, resignationWinnerId: null },
+        winnerId,
+        current.cubeValue,
+        "double-drop:" + current.cubeValue,
+      );
     },
     getResult(state: Readonly<BackgammonState>) {
-      if (state.resignationWinnerId) {
-        return { type: "win" as const, winnerId: state.resignationWinnerId, reason: `double-drop:${state.cubeValue}` };
-      }
-      const winnerId = state.playerIds.find((playerId) => state.borneOff[playerId] === BACKGAMMON_CHECKERS_PER_PLAYER);
+      if (!state.match) return getLegacyBackgammonResult(state);
+      if (state.phase !== "finished") return null;
+      const match = state.match;
+      const winnerId = state.playerIds.find((playerId) => match.scores[playerId]! >= match.target);
       if (!winnerId) return null;
-      const multiplier = getWinMultiplier(state, winnerId);
-      return { type: "win" as const, winnerId, reason: `bear-off:${state.cubeValue * multiplier}:${multiplier}x` };
+      if (match.target === 1 && match.history.length === 1) {
+        return { type: "win" as const, winnerId, reason: match.history[0]!.reason };
+      }
+      return {
+        type: "win" as const,
+        winnerId,
+        reason: "match-win:" + match.scores[winnerId] + ":" + match.target,
+      };
     },
     getNextPlayerId(state: Readonly<BackgammonState>, currentPlayerId: string): string {
       if (state.phase === "opening-roll") return currentPlayerId;
@@ -307,15 +534,15 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
       if (!Array.isArray(playerIds) || playerIds.length !== 2 || typeof playerIds[0] !== "string" ||
           typeof playerIds[1] !== "string" || !playerIds[0].trim() || !playerIds[1].trim() ||
           playerIds[0] === playerIds[1]) return false;
+      const playerKeys = playerIds as [string, string];
       if (!Array.isArray(points) || points.length !== BACKGAMMON_POINT_COUNT || !isRecord(bar) || !isRecord(borneOff)) return false;
-      const playerKeys = playerIds as string[];
       if (Object.keys(bar).length !== 2 || Object.keys(borneOff).length !== 2 ||
           !playerKeys.every((playerId) => Object.hasOwn(bar, playerId) && Object.hasOwn(borneOff, playerId))) return false;
       if (!points.every((point) => isRecord(point) && (point["ownerId"] === null || playerIds.includes(point["ownerId"])) &&
           Number.isSafeInteger(point["count"]) && (point["count"] as number) >= 0 &&
           ((point["ownerId"] === null && point["count"] === 0) ||
             (typeof point["ownerId"] === "string" && (point["count"] as number) > 0)))) return false;
-      for (const playerId of playerIds as string[]) {
+      for (const playerId of playerKeys) {
         const barCount = bar[playerId];
         const offCount = borneOff[playerId];
         if (!Number.isSafeInteger(barCount) || (barCount as number) < 0 ||
@@ -323,7 +550,7 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
         const onBoard = (points as BackgammonPoint[]).reduce((total, point) => total + (point.ownerId === playerId ? point.count : 0), 0);
         if (onBoard + (barCount as number) + (offCount as number) !== BACKGAMMON_CHECKERS_PER_PLAYER) return false;
       }
-      if (!["opening-roll", "awaiting-roll", "moving", "double-response", "finished"].includes(String(phase))) return false;
+      if (!["opening-roll", "awaiting-roll", "moving", "double-response", "game-finished", "finished"].includes(String(phase))) return false;
       if (typeof value["turnEnded"] !== "boolean") return false;
       if (lastRoll !== null && !isValidDicePair(lastRoll)) return false;
       if (!Array.isArray(remainingDice) || remainingDice.length > 4 ||
@@ -345,10 +572,27 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
           ((cubeValue as number) >= BACKGAMMON_MAX_CUBE ||
             (cubeOwnerId !== null && cubeOwnerId !== doubleOfferById))) return false;
       if (resignationWinnerId !== null && !playerIds.includes(resignationWinnerId)) return false;
-      const hasWinner = resignationWinnerId !== null ||
-        (borneOff as Record<string, number>)[playerIds[0] as string] === 15 ||
-        (borneOff as Record<string, number>)[playerIds[1] as string] === 15;
-      if ((phase === "finished") !== hasWinner) return false;
+
+      const hasMatch = Object.hasOwn(value, "match");
+      if (hasMatch) {
+        if (resignationWinnerId !== null ||
+            !validateMatchState(value["match"], playerKeys, String(phase))) return false;
+        const match = value["match"] as BackgammonMatchState;
+        if (phase === "game-finished" &&
+            (value["turnEnded"] !== true || remainingDice.length !== 0 ||
+              doubleOfferById !== null || openingPlayerId !== null)) return false;
+        if (phase === "finished" &&
+            (value["turnEnded"] !== true || remainingDice.length !== 0 ||
+              doubleOfferById !== null || openingPlayerId !== null)) return false;
+        if (phase === "double-response" &&
+            (match.crawfordActive || !canOfferDouble({ ...(value as unknown as BackgammonState), match }, doubleOfferById as string))) return false;
+      } else {
+        const hasLegacyWinner = resignationWinnerId !== null ||
+          (borneOff as Record<string, number>)[playerKeys[0]] === BACKGAMMON_CHECKERS_PER_PLAYER ||
+          (borneOff as Record<string, number>)[playerKeys[1]] === BACKGAMMON_CHECKERS_PER_PLAYER;
+        if ((phase === "finished") !== hasLegacyWinner || phase === "game-finished") return false;
+      }
+
       if (phase === "opening-roll" &&
           (remainingDice.length !== 0 || openingPlayerId !== null ||
             (lastRoll !== null && lastRoll[0] !== lastRoll[1]) || value["turnEnded"] === true)) return false;
@@ -363,7 +607,7 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
       if (phase === "finished" &&
           (value["turnEnded"] !== true || remainingDice.length !== 0 || doubleOfferById !== null)) return false;
       return true;
-    },
+    }
   };
 
   return {

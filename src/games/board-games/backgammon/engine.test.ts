@@ -226,7 +226,7 @@ describe("Backgammon engine", () => {
   });
 
   it("awards the current cube stake to the offerer when a double is rejected", () => {
-    const module = createBackgammonModule();
+    const module = createBackgammonModule(undefined, 1);
     const initial = module.engine.createInitialState(players);
     const offered = module.engine.applyAction({ ...initial, phase: "awaiting-roll" }, "p1", { type: "offer-double" });
     const rejected = module.engine.applyAction(offered, "p2", { type: "reject-double" });
@@ -279,4 +279,213 @@ describe("Backgammon engine", () => {
       expect(module.engine.validateState?.(next)).toBe(true);
     }
   });
+
+  type MatchRecordForTests = {
+    readonly gameNumber: number;
+    readonly winnerId: string;
+    readonly points: number;
+    readonly reason: string;
+    readonly crawfordGame: boolean;
+    readonly scoreAfter: Readonly<Record<string, number>>;
+  };
+  type MatchStateForTests = {
+    readonly target: number;
+    readonly scores: Readonly<Record<string, number>>;
+    readonly gameNumber: number;
+    readonly crawfordPlayed: boolean;
+    readonly crawfordActive: boolean;
+    readonly legacyCompatibility: boolean;
+    readonly history: readonly MatchRecordForTests[];
+  };
+  const matchRecord = (
+    gameNumber: number,
+    winnerId: "p1" | "p2",
+    points: number,
+    scoreAfter: Readonly<Record<string, number>>,
+    crawfordGame = false,
+  ): MatchRecordForTests => ({
+    gameNumber, winnerId, points, reason: `bear-off:${points}:1x`, crawfordGame, scoreAfter,
+  });
+  const matchForTests = (
+    target = 5,
+    scores: Readonly<Record<string, number>> = { p1: 0, p2: 0 },
+    gameNumber = 1,
+    crawfordPlayed = false,
+    crawfordActive = false,
+    history: readonly MatchRecordForTests[] = [],
+  ): MatchStateForTests => ({ target, scores, gameNumber, crawfordPlayed, crawfordActive, legacyCompatibility: false, history });
+  const withMatch = (state: BackgammonState, match: MatchStateForTests): BackgammonState =>
+    ({ ...state, match }) as BackgammonState;
+
+  it("creates a five-point match by default and supports a configured match target", () => {
+    const defaultModule = createBackgammonModule(() => [2, 5]);
+    const initial = defaultModule.engine.createInitialState(players);
+    expect((initial as unknown as { match: MatchStateForTests }).match).toMatchObject({
+      target: 5, scores: { p1: 0, p2: 0 }, gameNumber: 1, crawfordPlayed: false, crawfordActive: false,
+    });
+
+    const configuredModule = createBackgammonModule(() => [2, 5], 7);
+    const configured = configuredModule.engine.createInitialState(players);
+    expect((configured as unknown as { match: MatchStateForTests }).match.target).toBe(7);
+    expect(configuredModule.engine.getLegalActions(configured, "p1")).toEqual([{ type: "opening-roll" }]);
+
+    let dynamicTarget: 5 | 7 = 5;
+    const dynamicModule = createBackgammonModule(() => [2, 5], () => dynamicTarget);
+    dynamicTarget = 7;
+    expect((dynamicModule.engine.createInitialState(players) as unknown as { match: MatchStateForTests }).match.target).toBe(7);
+  });
+
+  it("records a single-game win in the match and starts a Crawford game when a player reaches one-away", () => {
+    const module = createBackgammonModule();
+    const history = [
+      matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+      matchRecord(2, "p2", 1, { p1: 2, p2: 1 }),
+      matchRecord(3, "p1", 1, { p1: 3, p2: 1 }),
+    ];
+    const state = withMatch(makeState(
+      { 0: 1 }, { 18: 14 }, { borneOff: { p1: 14, p2: 1 }, phase: "moving", lastRoll: [1, 6], remainingDice: [1] },
+    ), matchForTests(5, { p1: 3, p2: 1 }, 4, false, false, history));
+
+    const gameFinished = module.engine.applyAction(state, "p1", { type: "move", from: 0, to: "off", die: 1 });
+    expect(gameFinished.phase).toBe("game-finished");
+    expect(module.engine.getResult(gameFinished)).toBeNull();
+    expect((gameFinished as unknown as { match: MatchStateForTests }).match.scores).toEqual({ p1: 4, p2: 1 });
+    expect((gameFinished as unknown as { match: MatchStateForTests }).match.history).toHaveLength(4);
+    expect(module.engine.getLegalActions(gameFinished, "p2")).toContainEqual({ type: "start-next-game" });
+
+    const nextGame = module.engine.applyAction(gameFinished, "p2", { type: "start-next-game" } as never);
+    const match = (nextGame as unknown as { match: MatchStateForTests }).match;
+    expect(nextGame.phase).toBe("opening-roll");
+    expect(match.gameNumber).toBe(5);
+    expect(match.crawfordPlayed).toBe(true);
+    expect(match.crawfordActive).toBe(true);
+  });
+
+  it("finishes the match immediately when a game reaches the target", () => {
+    const state = withMatch(makeState(
+      { 0: 1 }, { 18: 14 }, { borneOff: { p1: 14, p2: 1 }, phase: "moving", lastRoll: [1, 6], remainingDice: [1] },
+    ), matchForTests(5, { p1: 4, p2: 1 }, 4, true, false, [
+      matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+      matchRecord(2, "p1", 2, { p1: 4, p2: 0 }),
+      matchRecord(3, "p2", 1, { p1: 4, p2: 1 }, true),
+    ]));
+    const finished = backgammonEngine.applyAction(state, "p1", { type: "move", from: 0, to: "off", die: 1 });
+    expect(finished.phase).toBe("finished");
+    expect(backgammonEngine.getResult(finished)).toEqual({
+      type: "win", winnerId: "p1", reason: "match-win:5:5",
+    });
+    expect(backgammonEngine.getLegalActions(finished, "p2")).toEqual([]);
+  });
+
+  it("does not allow doubles during the Crawford game and restores the cube after it", () => {
+    const module = createBackgammonModule();
+    const beforeCrawfordHistory = [
+      matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+      matchRecord(2, "p2", 1, { p1: 2, p2: 1 }),
+      matchRecord(3, "p1", 2, { p1: 4, p2: 1 }),
+    ];
+    const crawford = withMatch(
+      { ...backgammonEngine.createInitialState(players), phase: "awaiting-roll" } as BackgammonState,
+      matchForTests(5, { p1: 4, p2: 1 }, 4, true, true, beforeCrawfordHistory),
+    );
+    expect(module.engine.getLegalActions(crawford, "p2")).not.toContainEqual({ type: "offer-double" });
+
+    const completedCrawfordHistory = [
+      ...beforeCrawfordHistory,
+      matchRecord(4, "p2", 1, { p1: 4, p2: 2 }, true),
+    ];
+    const completedCrawford = withMatch(
+      { ...crawford, phase: "game-finished", turnEnded: true } as unknown as BackgammonState,
+      matchForTests(5, { p1: 4, p2: 2 }, 4, true, true, completedCrawfordHistory),
+    );
+    const postCrawford = module.engine.applyAction(completedCrawford, "p1", { type: "start-next-game" } as never);
+    const match = (postCrawford as unknown as { match: MatchStateForTests }).match;
+    expect(match.gameNumber).toBe(5);
+    expect(match.crawfordPlayed).toBe(true);
+    expect(match.crawfordActive).toBe(false);
+    const awaitingRoll = { ...postCrawford, phase: "awaiting-roll" } as BackgammonState;
+    expect(module.engine.getLegalActions(awaitingRoll, "p2")).toContainEqual({ type: "offer-double" });
+  });
+
+  it("prevents a player from doubling beyond the points still needed to win the match", () => {
+    const initial = backgammonEngine.createInitialState(players);
+    const oneAway = withMatch({ ...initial, phase: "awaiting-roll" } as BackgammonState,
+      matchForTests(5, { p1: 4, p2: 1 }, 4, true, false, [
+        matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+        matchRecord(2, "p1", 2, { p1: 4, p2: 0 }),
+        matchRecord(3, "p2", 1, { p1: 4, p2: 1 }, true),
+      ]));
+    expect(backgammonEngine.getLegalActions(oneAway, "p1")).not.toContainEqual({ type: "offer-double" });
+    expect(backgammonEngine.getLegalActions(oneAway, "p2")).toContainEqual({ type: "offer-double" });
+
+    const cubeAtTwo = withMatch({
+      ...initial, phase: "awaiting-roll", cubeValue: 2, cubeOwnerId: "p1",
+    } as BackgammonState, matchForTests(5, { p1: 2, p2: 0 }, 2, false, false, [
+      matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+    ]));
+    expect(backgammonEngine.getLegalActions(cubeAtTwo, "p1")).not.toContainEqual({ type: "offer-double" });
+  });
+
+  it("awards a dropped double to the offerer and updates the match score", () => {
+    const state = withMatch(makeState(
+      { 10: 1, 12: 14 }, { 18: 15 },
+      { cubeValue: 1, phase: "double-response", doubleOfferById: "p1" },
+    ), matchForTests(5, { p1: 3, p2: 1 }, 3, false, false, [
+      matchRecord(1, "p1", 3, { p1: 3, p2: 0 }),
+      matchRecord(2, "p2", 1, { p1: 3, p2: 1 }),
+    ]));
+    const dropped = backgammonEngine.applyAction(state, "p2", { type: "reject-double" });
+    expect(dropped.phase).toBe("game-finished");
+    expect((dropped as unknown as { match: MatchStateForTests }).match.scores).toEqual({ p1: 4, p2: 1 });
+    expect((dropped as unknown as { match: MatchStateForTests }).match.history.at(-1)).toMatchObject({
+      winnerId: "p1", points: 1, reason: "double-drop:1",
+    });
+  });
+
+  it("multiplies backgammon points by the accepted cube value", () => {
+    const state = withMatch(makeState(
+      { 0: 1 }, { 18: 14 },
+      { bar: { p1: 0, p2: 1 }, borneOff: { p1: 14 }, cubeValue: 2, cubeOwnerId: "p1",
+        phase: "moving", lastRoll: [1, 6], remainingDice: [1] },
+    ), matchForTests(5));
+    const finished = backgammonEngine.applyAction(state, "p1", { type: "move", from: 0, to: "off", die: 1 });
+    const match = (finished as unknown as { match: MatchStateForTests }).match;
+    expect(finished.phase).toBe("finished");
+    expect(match.scores["p1"]).toBe(6);
+    expect(match.history[0]).toMatchObject({ points: 6, reason: "bear-off:6:3x" });
+    expect(backgammonEngine.getResult(finished)?.reason).toBe("match-win:6:5");
+  });
+
+  it("rejects malformed match targets and inconsistent score histories", () => {
+    const initial = backgammonEngine.createInitialState(players);
+    const invalidTarget = withMatch(initial, { ...matchForTests(), target: 4 });
+    expect(backgammonEngine.validateState?.(invalidTarget)).toBe(false);
+
+    const invalidHistory = withMatch(initial, matchForTests(5, { p1: 2, p2: 0 }, 2, false, false, [
+      matchRecord(1, "p1", 1, { p1: 1, p2: 0 }),
+    ]));
+    expect(backgammonEngine.validateState?.(invalidHistory)).toBe(false);
+  });
+
+  it("persists match scores, history and Crawford state through GameSession restore", () => {
+    const module = createBackgammonModule(() => [2, 5], 7);
+    const session = new GameSession(module, players);
+    session.start();
+    const snapshot = session.snapshot();
+    const restored = new GameSession(module, players);
+    restored.restore(snapshot);
+    expect((restored.snapshot().state as unknown as { match: MatchStateForTests }).match.target).toBe(7);
+    expect(module.engine.validateState?.(restored.snapshot().state)).toBe(true);
+  });
+
+  it("continues to validate legacy single-game saves without match metadata", () => {
+    const legacy = makeState({}, { 18: 15 }, {
+      borneOff: { p1: 15 }, phase: "finished", turnEnded: true,
+    });
+    expect(backgammonEngine.validateState?.(legacy)).toBe(true);
+    expect(backgammonEngine.getResult(legacy)).toEqual({
+      type: "win", winnerId: "p1", reason: "bear-off:2:2x",
+    });
+  });
+
 });
