@@ -5,7 +5,7 @@ export type StorageReadResult<Value> =
   | { readonly status: "missing" }
   | {
       readonly status: "invalid";
-      readonly reason: "invalid-json" | "invalid-envelope" | "future-version" | "missing-migration" | "invalid-data";
+      readonly reason: "invalid-json" | "invalid-envelope" | "future-version" | "missing-migration" | "migration-failed" | "invalid-data";
     };
 
 export type StorageMigration = (value: unknown) => unknown;
@@ -48,30 +48,35 @@ export class VersionedJsonStore {
     }
 
     if (!isEnvelope(parsed)) return { status: "invalid", reason: "invalid-envelope" };
-    if (parsed.schemaVersion > targetVersion) {
-      return { status: "invalid", reason: "future-version" };
-    }
+    if (parsed.schemaVersion > targetVersion) return { status: "invalid", reason: "future-version" };
 
     let currentVersion = parsed.schemaVersion;
     let data = parsed.data;
     const migrated = currentVersion < targetVersion;
-
-    while (currentVersion < targetVersion) {
-      const migration = migrations[currentVersion];
-      if (!migration) return { status: "invalid", reason: "missing-migration" };
-      data = migration(data);
-      currentVersion += 1;
+    try {
+      while (currentVersion < targetVersion) {
+        const migration = migrations[currentVersion];
+        if (!migration) return { status: "invalid", reason: "missing-migration" };
+        data = migration(data);
+        currentVersion += 1;
+      }
+    } catch {
+      return { status: "invalid", reason: "migration-failed" };
     }
 
     if (!validate(data)) return { status: "invalid", reason: "invalid-data" };
     if (migrated) await this.write(key, targetVersion, data);
-
     return { status: "found", value: data, migrated };
   }
 
   async write<Value>(key: string, schemaVersion: number, value: Value): Promise<void> {
     this.assertVersion(schemaVersion);
-    const serialized = JSON.stringify({ schemaVersion, data: value });
+    let serialized: string | undefined;
+    try {
+      serialized = JSON.stringify({ schemaVersion, data: value });
+    } catch (cause) {
+      throw new TypeError("Storage value could not be serialized as JSON.", { cause });
+    }
     if (serialized === undefined) throw new TypeError("Storage value could not be serialized.");
     await this.storage.setItem(key, serialized);
   }

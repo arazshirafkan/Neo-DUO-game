@@ -67,6 +67,31 @@ describe("GameSession", () => {
     expect(session.snapshot().state).toEqual({ count: 0, lastPlayerId: null });
   });
 
+  it("isolates engine state and snapshots from caller mutation", () => {
+    const session = new GameSession(counterGame, players);
+    const initial = session.start();
+    if (initial.state) expect(Reflect.set(initial.state, "count", 99)).toBe(true);
+    expect(session.snapshot().state).toEqual({ count: 0, lastPlayerId: null });
+    const actions = [...session.getLegalActions("p1")];
+    actions.push({ type: "invalid" } as unknown as CounterAction);
+    expect(session.getLegalActions("p1")).toEqual([increment]);
+  });
+
+  it("does not partially commit when an engine selects an unknown next player", () => {
+    const invalidTurnGame: GameModule<CounterState, CounterAction> = {
+      ...counterGame,
+      engine: { ...counterGame.engine, getNextPlayerId: () => "outsider" },
+    };
+    const session = new GameSession(invalidTurnGame, players);
+    session.start();
+    const before = session.snapshot();
+    expect(() => session.applyAction("p1", increment)).toThrow(RangeError);
+    expect(session.snapshot()).toMatchObject({
+      state: before.state, currentPlayerId: before.currentPlayerId,
+      revision: before.revision, status: "playing",
+    });
+  });
+
   it("supports pause, resume and reset", () => {
     const session = new GameSession(counterGame, players);
     session.start();

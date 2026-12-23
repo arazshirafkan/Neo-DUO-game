@@ -28,4 +28,11 @@ describe("ScoreManager", () => {
     expect(() => scores.addPoints("p1", Number.NaN)).toThrow(TypeError);
     expect(() => scores.setScore("p1", Number.POSITIVE_INFINITY)).toThrow(TypeError);
   });
+
+  it("rejects totals that overflow and preserves the previous score", () => {
+    const scores = new ScoreManager(["p1"]);
+    scores.setScore("p1", Number.MAX_VALUE);
+    expect(() => scores.addPoints("p1", Number.MAX_VALUE)).toThrow(RangeError);
+    expect(scores.get("p1")).toBe(Number.MAX_VALUE);
+  });
 });
