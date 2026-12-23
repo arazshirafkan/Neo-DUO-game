@@ -48,7 +48,7 @@ export function WhoKnowsWhoPage() {
   const subject = predictor === "player-1" ? "player-2" : "player-1";
   const activeName = session.activePlayer === "player-1" ? playerNames["player-1"] : playerNames["player-2"];
   const visibleAnswers = session.answers;
-  const isMatch = session.phase === "revealed" && normalizeSocialAnswer(session.answers[predictor] ?? "") === normalizeAnswer(session.answers[subject] ?? "");
+  const isMatch = session.phase === "revealed" && normalizeSocialAnswer(session.answers[predictor] ?? "") === normalizeSocialAnswer(session.answers[subject] ?? "");
 
   const start = () => {
     setScores({ "player-1": 0, "player-2": 0 });
@@ -61,7 +61,7 @@ export function WhoKnowsWhoPage() {
     const isFirstSubmission = !session.answers["player-1"] && !session.answers["player-2"];
     const wasSecond = session.answers[predictor] !== undefined;
     dispatch({ type: "submit", player: session.activePlayer, answer });
-    if (wasSecond && normalizeAnswer(session.answers[predictor] ?? "") === normalizeAnswer(answer)) {
+    if (wasSecond && normalizeSocialAnswer(session.answers[predictor] ?? "") === normalizeSocialAnswer(answer)) {
       setScores((current) => ({ ...current, [predictor]: current[predictor] + 1 }));
     }
     setHandoffReady(isFirstSubmission);
