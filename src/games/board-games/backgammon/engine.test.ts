@@ -328,6 +328,11 @@ describe("Backgammon engine", () => {
     const configured = configuredModule.engine.createInitialState(players);
     expect((configured as unknown as { match: MatchStateForTests }).match.target).toBe(7);
     expect(configuredModule.engine.getLegalActions(configured, "p1")).toEqual([{ type: "opening-roll" }]);
+
+    let dynamicTarget: 5 | 7 = 5;
+    const dynamicModule = createBackgammonModule(() => [2, 5], () => dynamicTarget);
+    dynamicTarget = 7;
+    expect((dynamicModule.engine.createInitialState(players) as unknown as { match: MatchStateForTests }).match.target).toBe(7);
   });
 
   it("records a single-game win in the match and starts a Crawford game when a player reaches one-away", () => {
