@@ -107,6 +107,7 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     playersLabel: "بازیکنان",
     startGame: "شروع بازی",
     rematch: "بازی دوباره",
+    undo: "برگرداندن حرکت آخر",
     rollDice: "انداختن تاس",
     currentTurn: "نوبت شماست",
     waiting: "منتظر نوبت بعدی تاس",
