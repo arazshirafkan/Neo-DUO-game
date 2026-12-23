@@ -4,12 +4,12 @@ import type { GameModule } from "../../platform/games/game-types";
 import { getGame } from "../../catalog/game-catalog";
 import { Button } from "../../shared/ui";
 import { useStrategySetup, useStrategySession, StrategyGameFrame } from "./strategy-game-frame";
-import { battleshipEngine, BATTLESHIP_FLEET, BATTLESHIP_SIZE, type BattleshipAction, type ShipPlacement, type ShipOrientation } from "./battleship/engine";
-import { connectFourModule, connectFourEngine, CONNECT_FOUR_COLUMNS, CONNECT_FOUR_ROWS } from "./connect-four/engine";
-import { dotsAndBoxesEngine, dotsAndBoxesModule, DOTS_BOXES_SIZE, type DotsAndBoxesAction } from "./dots-and-boxes/engine";
-import { nimEngine, nimModule } from "./nim/engine";
-import { reversiEngine, reversiModule, REVERSI_SIZE } from "./reversi/engine";
-import { ticTacToeEngine, ticTacToeModule } from "./tic-tac-toe/engine";
+import { battleshipEngine, battleshipModule, BATTLESHIP_FLEET, BATTLESHIP_SIZE, type BattleshipAction, type ShipPlacement, type ShipOrientation } from "./battleship/engine";
+import { connectFourModule, CONNECT_FOUR_COLUMNS } from "./connect-four/engine";
+import { dotsAndBoxesModule, DOTS_BOXES_SIZE, type DotsAndBoxesAction } from "./dots-and-boxes/engine";
+import { nimModule } from "./nim/engine";
+import { reversiEngine, reversiModule } from "./reversi/engine";
+import { ticTacToeModule } from "./tic-tac-toe/engine";
 
 type StrategyGameId = "tic-tac-toe-pro" | "connect-four" | "dots-and-boxes" | "reversi" | "battleship" | "nim";
 
