@@ -4,31 +4,22 @@ import {
   LUDO_HOME_LANE_START,
   LUDO_START_INDICES,
   LUDO_TRACK_LENGTH,
+  LUDO_SAFE_TRACK_INDICES,
   type LudoState,
 } from "./engine";
 import type { LudoCopy } from "./copy";
+import { LUDO_BASE_POSITIONS, LUDO_HOME_LANES, LUDO_TRACK_COORDINATES, type LudoGridPoint } from "./board-geometry";
 
 type Coordinate = readonly [row: number, column: number];
-
-const TRACK_COORDINATES: readonly Coordinate[] = [
-  [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
-  [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 7], [0, 8],
-  [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
-  [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14], [7, 14], [8, 14],
-  [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
-  [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8], [14, 7], [14, 6],
-  [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
-  [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0], [7, 0], [6, 0],
-];
-
+const toCoordinate = (point: LudoGridPoint): Coordinate => [point.row, point.col];
+const TRACK_COORDINATES: readonly Coordinate[] = LUDO_TRACK_COORDINATES.map(toCoordinate);
 const HOME_LANES: readonly (readonly Coordinate[])[] = [
-  [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
-  [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+  LUDO_HOME_LANES.red.map(toCoordinate),
+  LUDO_HOME_LANES.yellow.map(toCoordinate),
 ];
-
 const BASE_SLOTS: readonly (readonly Coordinate[])[] = [
-  [[2, 2], [2, 4], [4, 2], [4, 4]],
-  [[10, 10], [10, 12], [12, 10], [12, 12]],
+  LUDO_BASE_POSITIONS.red.map(toCoordinate),
+  LUDO_BASE_POSITIONS.yellow.map(toCoordinate),
 ];
 
 const UNUSED_BASE_SLOTS: readonly Coordinate[] = [
@@ -117,7 +108,7 @@ export function LudoBoard({
 }: LudoBoardProps) {
   const positions = buildTokenPositions(state);
   const playerNames = new Map(players.map((player) => [player.id, player.name]));
-  const safeIndexes = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+  const safeIndexes = new Set<number>(LUDO_SAFE_TRACK_INDICES);
 
   return (
     <div className="ludo-board" role="group" aria-label={copy.board}>
