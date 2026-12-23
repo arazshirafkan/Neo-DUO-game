@@ -94,13 +94,16 @@ function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
   return Math.max(...ids.map((id) => rounds![id] as number)) - Math.min(...ids.map((id) => rounds![id] as number)) <= 1;
 }
 
-export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
+export function createColorRushEngine(
+  challengeFactory: () => ColorRushChallenge = createColorRushChallenge,
+): GameEngine<ColorRushState, ColorRushAction> {
+  return {
   createInitialState(players: readonly Player[]) {
     if (players.length !== 2) throw new RangeError("Color Rush requires exactly two players.");
     return {
       maxRounds: 5,
       challengeIndex: 0,
-      challenge: createColorRushChallenge(),
+      challenge: challengeFactory(),
       rounds: Object.fromEntries(players.map((player) => [player.id, 0])),
       scores: Object.fromEntries(players.map((player) => [player.id, 0])),
       correctAnswers: Object.fromEntries(players.map((player) => [player.id, 0])),
@@ -123,6 +126,7 @@ export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
       Number.isSafeInteger(action.responseMs) && action.responseMs >= 1 && action.responseMs <= 5_000;
   },
   applyAction(state, playerId, action) {
+    if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal Color Rush action.");
     const correct = action.colorId !== null && action.colorId === state.challenge.target;
     const points = scoreColorAnswer(correct, action.responseMs);
     const rounds = { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 };
@@ -140,7 +144,7 @@ export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
     return {
       ...state,
       challengeIndex,
-      challenge: pairedRoundComplete && challengeIndex < state.maxRounds ? createColorRushChallenge() : state.challenge,
+      challenge: pairedRoundComplete && challengeIndex < state.maxRounds ? challengeFactory() : state.challenge,
       rounds,
       scores,
       correctAnswers,
@@ -164,7 +168,10 @@ export const colorRushEngine: GameEngine<ColorRushState, ColorRushAction> = {
     const rounds = value.rounds as Record<string, number>;
     return value.challengeIndex === Math.min(...Object.values(rounds));
   },
-};
+  };
+}
+
+export const colorRushEngine = createColorRushEngine();
 
 export const colorRushModule: GameModule<ColorRushState, ColorRushAction> = {
   definition: {
