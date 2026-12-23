@@ -55,3 +55,19 @@ Vite's base path is controlled through `VITE_BASE_PATH`. The app must not assume
 - No secrets or private credentials in client bundles.
 - Treat local persisted data as untrusted input and validate it on read.
 - External fonts and assets must be reviewed; self-hosting is preferred before production if it improves privacy/reliability.
+
+## Platform core implemented in Phase 2
+
+The initial shared platform services are implemented under `src/platform/`:
+
+- `GameRegistry`: validates and indexes stable game metadata.
+- `GameSession`: owns ready/playing/paused/finished lifecycle, legal-action gate, result validation, revision snapshots, and active-player enforcement.
+- `PlayerManager`: creates, renames, removes, and lists local players with bounded names and unique IDs.
+- `TurnManager`: manages deterministic turn order and supports engine-directed bonus turns.
+- `ScoreManager`: maintains finite scores and stable leaderboard ordering.
+- `EventBus`: typed in-process events with explicit unsubscription and cleanup.
+- `KeyValueStorage` and `LocalStorageAdapter`: provider-neutral asynchronous storage boundary.
+- `VersionedJsonStore`: validated JSON envelopes, schema-version checks, migrations, and safe invalid-data results.
+- `AppSettingsRepository`: versioned persistence and default recovery for locale, theme, sound, and motion settings.
+
+The platform is intentionally small. Game-specific rules remain inside each engine; shared services do not assume that every game alternates turns in a simple fixed pattern.
