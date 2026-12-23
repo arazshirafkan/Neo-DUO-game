@@ -32,6 +32,23 @@ describe("Two Truths and a Lie gameplay", () => {
   });
 
 
+
+  it("reveals the author's optional explanation only after the guess", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    const inputs = screen.getAllByRole("textbox");
+    fireEvent.change(inputs[0]!, { target: { value: "Statement one" } });
+    fireEvent.change(inputs[1]!, { target: { value: "Statement two" } });
+    fireEvent.change(inputs[2]!, { target: { value: "Statement three" } });
+    fireEvent.change(screen.getByLabelText(/optional explanation/i), { target: { value: "This is the invented detail." } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private statements/i }));
+    expect(screen.queryByText("This is the invented detail.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /show statements/i }));
+    fireEvent.click(screen.getAllByRole("radio")[0]!);
+    fireEvent.click(screen.getByRole("button", { name: /lock in guess/i }));
+    expect(screen.getByText("This is the invented detail.")).toBeInTheDocument();
+  });
+
   it("asks before clearing authored statements when the player ends the game", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
