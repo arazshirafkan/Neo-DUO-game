@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("araz-duo:settings", JSON.stringify({
+    if (!localStorage.getItem("araz-duo:settings")) localStorage.setItem("araz-duo:settings", JSON.stringify({
       schemaVersion: 2,
       data: {
         locale: "en",
