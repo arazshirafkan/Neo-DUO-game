@@ -22,7 +22,7 @@ describe("Party and Couples content packs", () => {
   it.each(implemented)("runs a private two-player round for %s", (gameId) => {
     render(<AppSettingsProvider><SocialGamePage gameId={gameId} /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
-    expect(screen.getByRole("heading", { name: /ready to play/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /ready to play/i })).not.toBeInTheDocument();
     const firstInput = screen.getByRole("textbox");
     fireEvent.change(firstInput, { target: { value: "answer one" } });
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
