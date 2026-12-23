@@ -30,16 +30,6 @@ export function useStrategySession<State, Action>(
   players: readonly Player[],
 ) {
   const session = useMemo(() => new GameSession(module, players), [module, players]);
-  const indexedDb = useMemo(() => new IndexedDBStorageAdapter(), [session]);
-  const localStorage = useMemo(() => new LocalStorageAdapter(), [session]);
-  const indexedRepository = useMemo(
-    () => new GameSessionRepository(new VersionedJsonStore(indexedDb)),
-    [indexedDb],
-  );
-  const localRepository = useMemo(
-    () => new GameSessionRepository(new VersionedJsonStore(localStorage)),
-    [localStorage],
-  );
   const [readySession, setReadySession] = useState<GameSession<State, Action> | null>(null);
   const [persistenceError, setPersistenceError] = useState(false);
   const subscribe = useCallback((listener: () => void) => session.subscribe(listener), [session]);
@@ -48,6 +38,10 @@ export function useStrategySession<State, Action>(
   const isRestoring = readySession !== session;
 
   useEffect(() => {
+    const indexedDb = new IndexedDBStorageAdapter();
+    const localStorage = new LocalStorageAdapter();
+    const indexedRepository = new GameSessionRepository(new VersionedJsonStore(indexedDb));
+    const localRepository = new GameSessionRepository(new VersionedJsonStore(localStorage));
     let active = true;
     let handle: ReturnType<GameSessionRepository["attach"]> | null = null;
 
@@ -92,7 +86,7 @@ export function useStrategySession<State, Action>(
         indexedDb.close();
       }
     };
-  }, [session, indexedRepository, localRepository, indexedDb, module.definition.id]);
+  }, [session, module.definition.id]);
 
   return { session, snapshot, isRestoring, persistenceError };
 }
