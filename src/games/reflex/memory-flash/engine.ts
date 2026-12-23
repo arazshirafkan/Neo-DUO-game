@@ -19,6 +19,25 @@ export interface MemoryFlashAction {
 
 export type RandomSource = () => number;
 
+const legalSequenceCache = new Map<number, readonly MemoryFlashAction[]>();
+
+function getLegalSequenceActions(length: number): readonly MemoryFlashAction[] {
+  const cached = legalSequenceCache.get(length);
+  if (cached) return cached;
+  let sequences: MemorySymbolId[][] = [[]];
+  for (let index = 0; index < length; index += 1) {
+    sequences = sequences.flatMap((prefix) =>
+      MEMORY_SYMBOL_IDS.map((symbol) => [...prefix, symbol]),
+    );
+  }
+  const actions = sequences.map((sequence) => ({
+    type: "complete-sequence" as const,
+    sequence,
+  }));
+  legalSequenceCache.set(length, actions);
+  return actions;
+}
+
 function randomIndex(length: number, random: RandomSource): number {
   const value = random();
   if (!Number.isFinite(value) || value < 0 || value >= 1) {
@@ -68,15 +87,14 @@ export function createMemoryFlashEngine(random: RandomSource = Math.random): Gam
     },
     getLegalActions(state, playerId) {
       if (!(playerId in state.rounds) || state.rounds[playerId]! >= state.maxRounds) return [];
-      return [{ type: "complete-sequence", sequence: state.sequence }];
+      return getLegalSequenceActions(state.sequence.length);
     },
     isActionLegal(state, playerId, action) {
       return action.type === "complete-sequence" &&
         playerId in state.rounds &&
         state.rounds[playerId]! < state.maxRounds &&
         Array.isArray(action.sequence) &&
-        action.sequence.length >= 1 &&
-        action.sequence.length <= state.sequence.length &&
+        action.sequence.length === state.sequence.length &&
         action.sequence.every((symbol) => MEMORY_SYMBOL_IDS.includes(symbol));
     },
     applyAction(state, playerId, action) {
