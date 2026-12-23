@@ -63,7 +63,6 @@ export function useStrategySession<State, Action>(
         }
       } catch {
         if (!active) return;
-        setPersistenceError(true);
         repository = localRepository;
         try {
           const saved = await repository.load<State>(module.definition.id);
