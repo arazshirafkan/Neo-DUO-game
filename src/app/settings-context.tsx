@@ -48,17 +48,19 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
     root.lang = settings.locale;
     root.dir = settings.locale === "fa" ? "rtl" : "ltr";
 
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const media = typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-color-scheme: dark)")
+      : null;
     const applyTheme = () => {
       const resolved = settings.theme === "system"
-        ? (media.matches ? "dark" : "light")
+        ? (media?.matches ? "dark" : "light")
         : settings.theme;
       root.dataset.theme = resolved;
     };
     applyTheme();
-    media.addEventListener("change", applyTheme);
+    media?.addEventListener("change", applyTheme);
     root.dataset.motion = settings.motion;
-    return () => media.removeEventListener("change", applyTheme);
+    return () => media?.removeEventListener("change", applyTheme);
   }, [settings.locale, settings.motion, settings.theme]);
 
   const update = useCallback((patch: Partial<AppSettings>) => {
