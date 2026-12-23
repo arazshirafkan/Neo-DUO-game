@@ -38,7 +38,7 @@
 .chess-rank-label{top:3px;left:4px}.chess-file-label{right:4px;bottom:3px}
 .chess-board-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;color:var(--muted);font-size:10px}
 .chess-side-panel{display:grid;gap:12px;min-width:0}
-.chess-control-card,.chess-history-card,.chess-theme-card{padding:16px!important;background:var(--surface)!important;border:1px solid var(--border)}
+.chess-block-button{width:100%}.chess-control-card,.chess-history-card,.chess-theme-card{padding:16px!important;background:var(--surface)!important;border:1px solid var(--border)}
 .chess-control-heading{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em}.chess-control-heading small{font-size:9px}
 .chess-turn-emblem{display:grid;place-items:center;width:70px;height:70px;margin:12px auto;border:1px solid var(--border);border-radius:20px;background:var(--surface-raised);font-size:42px}
 .chess-turn-emblem--white{color:var(--chess-white-piece);-webkit-text-stroke:.5px var(--chess-white-edge)}.chess-turn-emblem--black{color:var(--chess-black-piece);-webkit-text-stroke:.5px var(--chess-black-edge)}
@@ -67,4 +67,4 @@
 @media(max-width:850px){.chess-layout{grid-template-columns:minmax(0,1fr)}.chess-side-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.chess-control-card{grid-row:span 2}}
 @media(max-width:600px){.chess-page{padding:15px 11px 30px;gap:15px;border-radius:14px}.chess-heading-mark{width:58px;height:58px;border-radius:16px}.chess-player-strip{gap:7px}.chess-player-card{padding:10px!important;gap:8px}.chess-player-info>strong{font-size:11px}.chess-turn-banner{flex-wrap:wrap}.chess-turn-status{width:100%;margin-inline-start:0;text-align:start}.chess-board-column{padding:8px}.chess-board-frame{padding:5px}.chess-side-panel{grid-template-columns:1fr}.chess-control-card{grid-row:auto}.chess-piece{font-size:clamp(22px,8.5vw,42px)}.chess-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.chess-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-.chess-page[data-motion="reduced"] .chess-page *{animation:none!important;transition:none!important}
+.chess-page[data-motion="reduced"] *{animation:none!important;transition:none!important}
