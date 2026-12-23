@@ -16,11 +16,11 @@ describe("Speed Click engine", () => {
     const initial = speedClickEngine.createInitialState(players);
     const first = speedClickEngine.applyAction(initial, "p1", record(72));
     const second = speedClickEngine.applyAction(first, "p1", record(95));
-    expect(initial.totalClicks.p1).toBe(0);
-    expect(first.totalClicks.p1).toBe(72);
-    expect(second.totalClicks.p1).toBe(167);
-    expect(second.bestRound.p1).toBe(95);
-    expect(second.rounds.p1).toBe(2);
+    expect(initial.totalClicks["p1"]).toBe(0);
+    expect(first.totalClicks["p1"]).toBe(72);
+    expect(second.totalClicks["p1"]).toBe(167);
+    expect(second.bestRound["p1"]).toBe(95);
+    expect(second.rounds["p1"]).toBe(2);
   });
 
   it("rejects fractional, negative, oversized and exhausted actions", () => {
