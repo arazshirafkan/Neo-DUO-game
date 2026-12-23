@@ -57,7 +57,7 @@ function validateState(value: unknown): value is ConnectFourState {
 export const connectFourEngine: GameEngine<ConnectFourState, ConnectFourAction> = {
   createInitialState(players: readonly Player[]) {
     assertTwoPlayers(players, "Connect Four");
-    return { board: Array.from({ length: CONNECT_FOUR_ROWS }, () => Array.from({ length: CONNECT_FOUR_COLUMNS }, () => null)), playerIds: [players[0]!.id, players[1]!.id], moveCount: 0 };
+    return { board: Array.from({ length: CONNECT_FOUR_ROWS }, () => Array.from({ length: CONNECT_FOUR_COLUMNS }, () => null)), playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0 };
   },
   getLegalActions(state) {
     if (findWinner(state.board) || state.moveCount >= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS) return [];
