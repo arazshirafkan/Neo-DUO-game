@@ -39,7 +39,7 @@ describe("Who Knows Who playable flow", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Coffee" } });
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
     expect(screen.getByText(/correct prediction/i)).toBeInTheDocument();
-    expect(screen.getByText(/player 1: 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/score:\s*1\s*–\s*0/i)).toBeInTheDocument();
   });
 
   it("allows skipping and ending without forcing an answer", () => {
