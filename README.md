@@ -43,6 +43,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+## Continuous integration
+GitHub Actions runs strict typechecking, ESLint, component tests, and a production build for pushes to the development branches and pull requests into `main`.
+
 ## Hosting
 The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page.
 
