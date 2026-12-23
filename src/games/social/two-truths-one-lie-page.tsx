@@ -17,6 +17,7 @@ export function TwoTruthsOneLiePage() {
   const [lieIndex, setLieIndex] = useState(0);
   const [prepared, setPrepared] = useState<PreparedLieRound | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [explanation, setExplanation] = useState("");
   const [scores, setScores] = useState<Record<Player, number>>({ "player-1": 0, "player-2": 0 });
   const author: Player = round % 2 === 1 ? "player-1" : "player-2";
   const guesser: Player = author === "player-1" ? "player-2" : "player-1";
@@ -26,6 +27,7 @@ export function TwoTruthsOneLiePage() {
     start: fa ? "شروع پنج دور" : "Start five rounds",
     round: fa ? "دور" : "Round",
     author: fa ? "نویسنده" : "Author",
+    explanation: fa ? "توضیح اختیاری" : "Optional explanation",
     guesser: fa ? "حدس‌زننده" : "Guesser",
     statement: fa ? "جمله" : "Statement",
     lie: fa ? "این جمله دروغ است" : "This statement is the lie",
@@ -62,12 +64,14 @@ export function TwoTruthsOneLiePage() {
     if (round >= 5) {
       setPrepared(null);
       setStatements(["", "", ""]);
+      setExplanation("");
       setSelected(null);
       setPhase("finished");
       return;
     }
     setRound((value) => value + 1);
     setStatements(["", "", ""]);
+    setExplanation("");
     setLieIndex(0);
     setPrepared(null);
     setSelected(null);
@@ -76,6 +80,7 @@ export function TwoTruthsOneLiePage() {
   const finish = () => {
     setPrepared(null);
     setStatements(["", "", ""]);
+    setExplanation("");
     setSelected(null);
     setPhase("finished");
   };
@@ -83,6 +88,7 @@ export function TwoTruthsOneLiePage() {
     setPhase("ready");
     setRound(1);
     setStatements(["", "", ""]);
+    setExplanation("");
     setLieIndex(0);
     setPrepared(null);
     setSelected(null);
@@ -105,6 +111,7 @@ export function TwoTruthsOneLiePage() {
       <div className="social-game-topline"><span>{copy.round} {round} / 5</span><span>{copy.author}: {names[author]}</span></div>
       <h2>{fa ? "سه جمله درباره خودت بنویس" : "Write three statements about yourself"}</h2>
       {statements.map((value,index)=><label className="social-answer-label" key={index}><span>{copy.statement} {index+1}<input maxLength={160} value={value} onChange={(e)=>setStatements(current=>current.map((item,i)=>i===index?e.target.value:item))}/></span><span><input type="radio" name="lie-index" checked={lieIndex===index} onChange={()=>setLieIndex(index)}/>{copy.lie}</span></label>)}
+      <label className="social-answer-label"><span>{copy.explanation}</span><textarea rows={2} maxLength={300} value={explanation} onChange={(e)=>setExplanation(e.target.value)}/></label>
       <button className="button button-primary" type="button" disabled={!valid} onClick={submitStatements}>{copy.submit}</button>
       <button className="button button-ghost" type="button" onClick={finish}><X size={16}/>{copy.stop}</button>
     </div>}
@@ -120,6 +127,7 @@ export function TwoTruthsOneLiePage() {
     {phase === "revealed" && prepared && <div className="social-game-panel">
       <span className="eyebrow">{copy.reveal}</span><h2>{prepared.statements[prepared.liePosition]?.text}</h2>
       <p role="status">{selected===null ? (fa ? "این دور رد شد." : "This round was skipped.") : scoreLieGuess(selected,prepared.liePosition) ? copy.correct : copy.wrong}</p>
+      {explanation.trim() && <p>{copy.explanation}: {explanation}</p>}
       <div className="social-game-topline"><span>{names["player-1"]}: {scores["player-1"]}</span><span>{names["player-2"]}: {scores["player-2"]}</span></div>
       <button className="button button-primary" type="button" onClick={next}>{copy.next}</button>
     </div>}
