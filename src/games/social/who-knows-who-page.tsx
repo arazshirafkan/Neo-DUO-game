@@ -16,7 +16,7 @@ export function WhoKnowsWhoPage() {
   const [session, dispatch] = useReducer(reduceSocialSession, undefined, initialSession);
   const [answer, setAnswer] = useState("");
   const [lastSubmitted, setLastSubmitted] = useState("");
-  const [roundCount] = useState(5);
+  const [roundCount, setRoundCount] = useState(5);
   const [handoffReady, setHandoffReady] = useState(false);
   const [scores, setScores] = useState({ "player-1": 0, "player-2": 0 });
   const [playerNames, setPlayerNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
@@ -110,6 +110,7 @@ export function WhoKnowsWhoPage() {
           <div className="social-player-fields">
             <label>{copy.player1}<input value={playerNames["player-1"]} maxLength={24} onChange={(event) => setPlayerNames((current) => ({ ...current, "player-1": event.target.value }))} /></label>
             <label>{copy.player2}<input value={playerNames["player-2"]} maxLength={24} onChange={(event) => setPlayerNames((current) => ({ ...current, "player-2": event.target.value }))} /></label>
+            <label>{copy.rounds}<input aria-label={copy.rounds} type="number" min={1} max={WHO_KNOWS_WHO_CARDS.length} value={roundCount} onChange={(event) => setRoundCount(Math.max(1, Math.min(WHO_KNOWS_WHO_CARDS.length, Number(event.target.value) || 1)))} /></label>
           </div>
           <button type="button" className="button button-primary" onClick={start}>{copy.start}</button>
         </div>

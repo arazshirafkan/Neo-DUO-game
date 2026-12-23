@@ -248,3 +248,4 @@ button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inh
 @media(max-width:980px){.library-toolbar{flex-wrap:wrap}.search-field{flex-basis:100%;max-width:none}.favorite-filter{flex:1}}
 @media(max-width:700px){.onboarding-backdrop{padding:12px}.onboarding-dialog{padding:23px;border-radius:16px}.onboarding-brand{margin-bottom:25px}.favorite-filter{min-width:0}.library-toolbar .filter-field{flex:1;min-width:130px}}
 @media(prefers-reduced-motion:reduce){.skip-link,.favorite-toggle,.favorite-filter{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

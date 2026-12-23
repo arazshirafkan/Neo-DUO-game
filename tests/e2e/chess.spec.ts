@@ -69,7 +69,9 @@ test("supports keyboard-only selection and movement across the board", async ({ 
   await source.focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowUp");
+  await expect(board.getByRole("gridcell", { name: /e3, Empty square/ })).toBeFocused();
   await page.keyboard.press("ArrowUp");
+  await expect(board.getByRole("gridcell", { name: /e4, Empty square/ })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(board.getByRole("gridcell", { name: /e4, White pawn/ })).toBeVisible();
   await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");

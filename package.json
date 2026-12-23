@@ -3,10 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22.22.0", "npm": ">=10.9.0" },
+  "engines": {
+    "node": ">=22.22.0",
+    "npm": ">=10.9.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/generate-pwa-precache.mjs && node scripts/check-bundle-size.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
     "lint": "eslint .",

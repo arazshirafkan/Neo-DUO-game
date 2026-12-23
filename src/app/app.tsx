@@ -7,24 +7,41 @@ import { getGame, getPack } from "../catalog/game-catalog";
 import { Button, IconButton } from "../shared/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
 import { OnboardingDialog } from "./onboarding-dialog";
-import { StrategyGamePage } from "../games/strategy/strategy-pages";
-import { WhoKnowsWhoPage } from "../games/social/who-knows-who-page";
-import { SocialGamePage } from "../games/social/social-game-page";
-import { WordBattlePage } from "../games/social/word-battle-page";
-import { GuessThePicturePage } from "../games/social/guess-the-picture-page";
-import { TwoTruthsOneLiePage } from "../games/social/two-truths-one-lie-page";
-import { OurMemoriesPage } from "../games/social/our-memories-page";
-import { TruthOrDarePage } from "../games/social/truth-or-dare-page";
-import { HowWellDoYouKnowMePage } from "../games/social/how-well-do-you-know-me-page";
-import { RelationshipChallengesPage } from "../games/social/relationship-challenges-page";
+
+
+
+
+
+
+
+
+
+
 import { AppErrorBoundary } from "./app-error-boundary";
-import { ReactionDuelPage } from "../games/reflex/reaction-duel/reaction-duel-page";
-import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
-import { ColorRushPage } from "../games/reflex/color-rush/color-rush-page";
-import { MemoryFlashPage } from "../games/reflex/memory-flash/memory-flash-page";
-import { TimedChallengePage } from "../games/reflex/shared/timed-challenge-page";
-import { BackgammonPage } from "../games/board-games/backgammon/backgammon-page";
-import { LudoPage } from "../games/board-games/ludo/ludo-page";
+
+
+
+
+
+
+
+const StrategyGamePage = lazy(async () => { const module = await import("../games/strategy/strategy-pages"); return { default: module.StrategyGamePage }; });
+const WhoKnowsWhoPage = lazy(async () => { const module = await import("../games/social/who-knows-who-page"); return { default: module.WhoKnowsWhoPage }; });
+const SocialGamePage = lazy(async () => { const module = await import("../games/social/social-game-page"); return { default: module.SocialGamePage }; });
+const WordBattlePage = lazy(async () => { const module = await import("../games/social/word-battle-page"); return { default: module.WordBattlePage }; });
+const GuessThePicturePage = lazy(async () => { const module = await import("../games/social/guess-the-picture-page"); return { default: module.GuessThePicturePage }; });
+const TwoTruthsOneLiePage = lazy(async () => { const module = await import("../games/social/two-truths-one-lie-page"); return { default: module.TwoTruthsOneLiePage }; });
+const OurMemoriesPage = lazy(async () => { const module = await import("../games/social/our-memories-page"); return { default: module.OurMemoriesPage }; });
+const TruthOrDarePage = lazy(async () => { const module = await import("../games/social/truth-or-dare-page"); return { default: module.TruthOrDarePage }; });
+const HowWellDoYouKnowMePage = lazy(async () => { const module = await import("../games/social/how-well-do-you-know-me-page"); return { default: module.HowWellDoYouKnowMePage }; });
+const RelationshipChallengesPage = lazy(async () => { const module = await import("../games/social/relationship-challenges-page"); return { default: module.RelationshipChallengesPage }; });
+const ReactionDuelPage = lazy(async () => { const module = await import("../games/reflex/reaction-duel/reaction-duel-page"); return { default: module.ReactionDuelPage }; });
+const SpeedClickPage = lazy(async () => { const module = await import("../games/reflex/speed-click/speed-click-page"); return { default: module.SpeedClickPage }; });
+const ColorRushPage = lazy(async () => { const module = await import("../games/reflex/color-rush/color-rush-page"); return { default: module.ColorRushPage }; });
+const MemoryFlashPage = lazy(async () => { const module = await import("../games/reflex/memory-flash/memory-flash-page"); return { default: module.MemoryFlashPage }; });
+const TimedChallengePage = lazy(async () => { const module = await import("../games/reflex/shared/timed-challenge-page"); return { default: module.TimedChallengePage }; });
+const BackgammonPage = lazy(async () => { const module = await import("../games/board-games/backgammon/backgammon-page"); return { default: module.BackgammonPage }; });
+const LudoPage = lazy(async () => { const module = await import("../games/board-games/ludo/ludo-page"); return { default: module.LudoPage }; });
 const ChessPage = lazy(async () => {
   const module = await import("../games/board-games/chess/chess-page");
   return { default: module.ChessPage };
@@ -138,7 +155,7 @@ export function App() {
           {route.name === "settings" && <SettingsPage />}
           {route.name === "pack" && <PackPage packId={route.id} />}
           {route.name === "game" && <GameDetailPage gameId={route.id} />}
-          {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : route.id === "chess" ? <Suspense fallback={<p role="status">{isPersian ? "در حال بارگذاری شطرنج…" : "Loading Chess…"}</p>}><ChessPage /></Suspense> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : route.id === "who-knows-who" ? <WhoKnowsWhoPage /> : route.id === "word-battle" ? <WordBattlePage /> : route.id === "guess-the-picture" ? <GuessThePicturePage /> : route.id === "two-truths-one-lie" ? <TwoTruthsOneLiePage /> : route.id === "our-memories" ? <OurMemoriesPage /> : route.id === "truth-or-dare" ? <TruthOrDarePage /> : route.id === "how-well-do-you-know-me" ? <HowWellDoYouKnowMePage /> : route.id === "couple-quiz" ? <HowWellDoYouKnowMePage gameId="couple-quiz" /> : route.id === "relationship-challenges" ? <RelationshipChallengesPage /> : ["would-you-rather","this-or-that","deep-questions"].includes(route.id) ? <SocialGamePage gameId={route.id as import("../games/social/shared/content").SocialGameId} /> : <NotFoundPage />)}
+          {route.name === "play" && <Suspense fallback={<p role="status">{isPersian ? "در حال بارگذاری بازی…" : "Loading game…"}</p>}>{route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : route.id === "backgammon" ? <BackgammonPage /> : route.id === "ludo" ? <LudoPage /> : route.id === "chess" ? <ChessPage /> : ["tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim"].includes(route.id) ? <StrategyGamePage gameId={route.id} /> : route.id === "who-knows-who" ? <WhoKnowsWhoPage /> : route.id === "word-battle" ? <WordBattlePage /> : route.id === "guess-the-picture" ? <GuessThePicturePage /> : route.id === "two-truths-one-lie" ? <TwoTruthsOneLiePage /> : route.id === "our-memories" ? <OurMemoriesPage /> : route.id === "truth-or-dare" ? <TruthOrDarePage /> : route.id === "how-well-do-you-know-me" ? <HowWellDoYouKnowMePage /> : route.id === "couple-quiz" ? <HowWellDoYouKnowMePage gameId="couple-quiz" /> : route.id === "relationship-challenges" ? <RelationshipChallengesPage /> : ["would-you-rather","this-or-that","deep-questions"].includes(route.id) ? <SocialGamePage gameId={route.id as import("../games/social/shared/content").SocialGameId} /> : <NotFoundPage />}</Suspense>}
           {route.name === "not-found" && <NotFoundPage />}
         </AppErrorBoundary>
       </main>
