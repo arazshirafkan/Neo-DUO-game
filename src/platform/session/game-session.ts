@@ -219,6 +219,8 @@ export class GameSession<State, Action> {
   }
 
   private emit(): void {
+    this.cachedSnapshot = null;
+    this.cachedSnapshotRevision = -1;
     for (const listener of this.listeners) listener();
   }
 
