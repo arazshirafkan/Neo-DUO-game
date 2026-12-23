@@ -104,7 +104,7 @@ test("all six strategy games launch and render their playable boards", async ({ 
       await expect(page.locator(".connect-four-cell.disc-one")).toHaveCount(1);
     } else if (game.id === "dots-and-boxes") {
       await page.getByRole("button", { name: /draw edge 1, 1, horizontal/i }).click();
-      await expect(page.locator(".dots-edge.is-drawn")).toHaveCount(1);
+      await expect(page.locator(".dots-edge-hitbox.is-drawn")).toHaveCount(1);
     } else if (game.id === "reversi") {
       await page.locator(".reversi-cell.is-legal").first().click();
       await expect(page.locator(".reversi-disc")).toHaveCount(5);

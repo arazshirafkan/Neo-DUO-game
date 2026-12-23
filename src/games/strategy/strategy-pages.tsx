@@ -123,19 +123,35 @@ function DotsAndBoxesPage() {
             ) : null))}
             {state.horizontal.map((row, rowIndex) => row.map((drawn, column) => {
               const action: DotsAndBoxesAction = { type: "draw-edge", orientation: "horizontal", row: rowIndex, column };
-              return <line key={`h-${rowIndex}-${column}`} x1={40 + column * 90 + 5} y1={40 + rowIndex * 90} x2={40 + (column + 1) * 90 - 5} y2={40 + rowIndex * 90}
-                className={`dots-edge ${drawn ? "is-drawn" : ""}`} role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
-                aria-disabled={drawn ? undefined : !canDraw}
-                aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.horizontal}`}
-                onClick={() => !drawn && canDraw && drawEdge(action)} onKeyDown={(event) => !drawn && canDraw && keyDraw(event, action)} />;
+              const x = 45 + column * 90;
+              const y = 40 + rowIndex * 90;
+              return (
+                <g key={`h-${rowIndex}-${column}`}>
+                  <line x1={x} y1={y} x2={x + 80} y2={y} className={`dots-edge-visual ${drawn ? "is-drawn" : ""}`} pointerEvents="none" />
+                  <rect x={x} y={y - 12} width="80" height="24" rx="8" className="dots-edge-hitbox"
+                    fill="transparent" role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
+                    aria-disabled={drawn ? undefined : !canDraw}
+                    aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.horizontal}`}
+                    onClick={() => !drawn && canDraw && drawEdge(action)}
+                    onKeyDown={(event) => !drawn && canDraw && keyDraw(event, action)} />
+                </g>
+              );
             }))}
             {state.vertical.map((row, rowIndex) => row.map((drawn, column) => {
               const action: DotsAndBoxesAction = { type: "draw-edge", orientation: "vertical", row: rowIndex, column };
-              return <line key={`v-${rowIndex}-${column}`} x1={40 + column * 90} y1={40 + rowIndex * 90 + 5} x2={40 + column * 90} y2={40 + (rowIndex + 1) * 90 - 5}
-                className={`dots-edge ${drawn ? "is-drawn" : ""}`} role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
-                aria-disabled={drawn ? undefined : !canDraw}
-                aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.vertical}`}
-                onClick={() => !drawn && canDraw && drawEdge(action)} onKeyDown={(event) => !drawn && canDraw && keyDraw(event, action)} />;
+              const x = 40 + column * 90;
+              const y = 45 + rowIndex * 90;
+              return (
+                <g key={`v-${rowIndex}-${column}`}>
+                  <line x1={x} y1={y} x2={x} y2={y + 80} className={`dots-edge-visual ${drawn ? "is-drawn" : ""}`} pointerEvents="none" />
+                  <rect x={x - 12} y={y} width="24" height="80" rx="8" className="dots-edge-hitbox"
+                    fill="transparent" role={drawn ? undefined : "button"} tabIndex={drawn || !canDraw ? -1 : 0}
+                    aria-disabled={drawn ? undefined : !canDraw}
+                    aria-label={drawn ? undefined : `${copy.edge} ${rowIndex + 1}, ${column + 1}, ${copy.vertical}`}
+                    onClick={() => !drawn && canDraw && drawEdge(action)}
+                    onKeyDown={(event) => !drawn && canDraw && keyDraw(event, action)} />
+                </g>
+              );
             }))}
             {Array.from({ length: DOTS_BOXES_SIZE + 1 }, (_, row) => Array.from({ length: DOTS_BOXES_SIZE + 1 }, (_, column) => (
               <circle key={`dot-${row}-${column}`} cx={40 + column * 90} cy={40 + row * 90} r="8" className="dots-dot" />
