@@ -149,7 +149,7 @@ export function GameDetailPage({ gameId }: { readonly gameId: string }) {
           <p>{entry.description[settings.locale]}</p>
           <div className="detail-stats">
             <StatChip icon="users" label={`2 ${t.players}`} />
-            <StatChip label={`~${entry.estimatedMinutes} min · ${t.duration}`} />
+            <StatChip label={`~${entry.estimatedMinutes} ${t.minuteShort} · ${t.duration}`} />
             <span className="status-pill">{t.inDevelopment}</span>
           </div>
         </div>
