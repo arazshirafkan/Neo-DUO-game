@@ -1,0 +1,43 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppSettingsProvider } from "../../app/providers/app-settings-provider";
+import { WordBattlePage } from "./word-battle-page";
+
+function renderPage() {
+  return render(<AppSettingsProvider><WordBattlePage /></AppSettingsProvider>);
+}
+
+afterEach(() => vi.useRealTimers());
+
+describe("Word Battle gameplay", () => {
+  it("alternates turns and awards a repeated word to the other player", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start round/i }));
+    fireEvent.change(screen.getByRole("textbox", { name: /enter one word/i }), { target: { value: "cat" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit word/i }));
+    expect(screen.getByText(/turn: player 2/i)).toBeInTheDocument();
+    expect(screen.getByText("cat")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: /enter one word/i }), { target: { value: "CAT" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit word/i }));
+    expect(screen.getByRole("heading", { name: /player 1/i })).toBeInTheDocument();
+    expect(screen.getByText(/already been used/i)).toBeInTheDocument();
+  });
+
+  it("rejects words outside the selected category", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start round/i }));
+    fireEvent.change(screen.getByRole("textbox", { name: /enter one word/i }), { target: { value: "London" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit word/i }));
+    expect(screen.getByRole("heading", { name: /player 2/i })).toBeInTheDocument();
+    expect(screen.getByText(/not in this category/i)).toBeInTheDocument();
+  });
+
+  it("ends the round when the visible timer expires", () => {
+    vi.useFakeTimers();
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start round/i }));
+    act(() => { vi.advanceTimersByTime(15000); });
+    expect(screen.getByRole("heading", { name: /player 2/i })).toBeInTheDocument();
+    expect(screen.getByText(/time ran out/i)).toBeInTheDocument();
+  });
+});
