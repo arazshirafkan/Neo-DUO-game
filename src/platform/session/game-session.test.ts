@@ -106,6 +106,19 @@ describe("GameSession", () => {
     expect(restored.snapshot().result).toEqual({ type: "win", winnerId: "p2" });
   });
 
+  it("restores a paused session without changing its turn", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    original.pause();
+    const restored = new GameSession(counterGame, players);
+    expect(restored.restore(original.snapshot())).toMatchObject({
+      status: "paused", currentPlayerId: "p2", turnNumber: 2,
+    });
+    expect(restored.resume()).toBe(true);
+    expect(restored.snapshot().status).toBe("playing");
+  });
+
   it("restores finished sessions and rejects inconsistent snapshots", () => {
     const original = new GameSession(counterGame, players);
     original.start();
