@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-async function installCleanBackgammonContext(page: import("@playwright/test").Page) {
-  await page.addInitScript(async () => {
+async function installBackgammonContext(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
     localStorage.setItem("araz-duo:settings", JSON.stringify({
       schemaVersion: 2,
       data: {
@@ -14,7 +14,16 @@ async function installCleanBackgammonContext(page: import("@playwright/test").Pa
       },
     }));
 
-    // Playwright creates a fresh browser context for each test, so IndexedDB is already isolated.
+    // Force the storage fallback only on the second load in the persistence test.
+    if (sessionStorage.getItem("__force_indexeddb_failure") === "1") {
+      Object.defineProperty(indexedDB, "open", {
+        configurable: true,
+        value: () => {
+          throw new DOMException("IndexedDB is unavailable in this test pass.", "InvalidStateError");
+        },
+      });
+    }
+
     let diceCall = 0;
     const deterministicValues = [0, 1, 0, 1, 0, 1, 0, 1];
     Object.defineProperty(crypto, "getRandomValues", {
@@ -28,8 +37,8 @@ async function installCleanBackgammonContext(page: import("@playwright/test").Pa
   });
 }
 
-test("Backgammon plays a legal opening move and restores the saved match", async ({ page }) => {
-  await installCleanBackgammonContext(page);
+test("Backgammon plays a legal move, restores IndexedDB state, and falls back to LocalStorage", async ({ page }) => {
+  await installBackgammonContext(page);
   await page.goto("/#/play/backgammon");
 
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
@@ -62,6 +71,7 @@ test("Backgammon plays a legal opening move and restores the saved match", async
       const request = indexedDB.open("araz-duo");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("IndexedDB open was blocked."));
     });
     const value = await new Promise<unknown>((resolve, reject) => {
       const request = database.transaction("key-value", "readonly")
@@ -78,16 +88,18 @@ test("Backgammon plays a legal opening move and restores the saved match", async
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
   await expect(page.locator(".backgammon-board")).toBeVisible();
   await expect(page.locator(".backgammon-dice-panel").or(page.getByRole("button", { name: "Roll dice" }))).toBeVisible();
-  await expect(page.locator(".backgammon-player-strip").getByText("Mina", { exact: true })).toBeVisible();
-  await expect(page.locator(".backgammon-player-strip").getByText("Arman", { exact: true })).toBeVisible();
+  const playerStrip = page.locator(".backgammon-player-strip");
+  await expect(playerStrip.getByText("Mina", { exact: true })).toBeVisible();
+  await expect(playerStrip.getByText("Arman", { exact: true })).toBeVisible();
 
-  // Simulate recovery from a previous LocalStorage fallback after IndexedDB becomes available again.
+  // Save the active snapshot to LocalStorage, then simulate a browser where IndexedDB is denied.
   await page.evaluate(async () => {
     const key = "araz-duo:session:backgammon";
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("araz-duo");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("IndexedDB open was blocked."));
     });
     const raw = await new Promise<unknown>((resolve, reject) => {
       const request = database.transaction("key-value", "readonly")
@@ -96,62 +108,23 @@ test("Backgammon plays a legal opening move and restores the saved match", async
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    if (typeof raw !== "string") throw new Error("Expected the IndexedDB session to exist before fallback simulation.");
-    localStorage.setItem(key, raw);
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction("key-value", "readwrite");
-      transaction.objectStore("key-value").delete(key);
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(transaction.error);
-    });
     database.close();
+    if (typeof raw !== "string") throw new Error("Expected the saved IndexedDB session to exist.");
+    localStorage.setItem(key, raw);
+    sessionStorage.setItem("__force_indexeddb_failure", "1");
   });
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
+  await expect(page.locator(".backgammon-board")).toBeVisible();
   await expect(page.locator(".backgammon-dice-panel").or(page.getByRole("button", { name: "Roll dice" }))).toBeVisible();
-  await expect(page.locator(".backgammon-player-strip").getByText("Mina", { exact: true })).toBeVisible();
-  await expect(page.locator(".backgammon-player-strip").getByText("Arman", { exact: true })).toBeVisible();
-  await expect.poll(async () => page.evaluate(async () => {
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("araz-duo");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    const value = await new Promise<unknown>((resolve, reject) => {
-      const request = database.transaction("key-value", "readonly")
-        .objectStore("key-value")
-        .get("araz-duo:session:backgammon");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    database.close();
-    return typeof value === "string" && value.includes('"status":"playing"');
+  await expect(playerStrip.getByText("Mina", { exact: true })).toBeVisible();
+  await expect(playerStrip.getByText("Arman", { exact: true })).toBeVisible();
+  await expect(page.getByText("Game progress could not be saved in this browser.")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => {
+    const raw = localStorage.getItem("araz-duo:session:backgammon");
+    return typeof raw === "string" && raw.includes('"status":"playing"');
   })).toBe(true);
-  const fallbackWasMigratedWithoutChangingTheSnapshot = await page.evaluate(async () => {
-    const key = "araz-duo:session:backgammon";
-    const fallbackRaw = localStorage.getItem(key);
-    if (!fallbackRaw) return false;
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("araz-duo");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    const indexedRaw = await new Promise<unknown>((resolve, reject) => {
-      const request = database.transaction("key-value", "readonly")
-        .objectStore("key-value")
-        .get(key);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    database.close();
-    if (typeof indexedRaw !== "string") return false;
-    const fallback = JSON.parse(fallbackRaw) as { data?: { snapshot?: unknown } };
-    const indexed = JSON.parse(indexedRaw) as { data?: { snapshot?: unknown } };
-    return JSON.stringify(fallback.data?.snapshot) === JSON.stringify(indexed.data?.snapshot);
-  });
-  expect(fallbackWasMigratedWithoutChangingTheSnapshot).toBe(true);
 
   const hasHorizontalOverflow = await page.evaluate(() =>
     document.documentElement.scrollWidth > window.innerWidth,
@@ -160,7 +133,7 @@ test("Backgammon plays a legal opening move and restores the saved match", async
 });
 
 test("Backgammon themes are independent and the board supports Persian RTL", async ({ page }) => {
-  await installCleanBackgammonContext(page);
+  await installBackgammonContext(page);
   await page.goto("/#/play/backgammon");
 
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
