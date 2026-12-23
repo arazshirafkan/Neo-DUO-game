@@ -82,13 +82,17 @@ function validateState(value: unknown): value is BattleshipState {
   if (typeof ids[0] !== "string" || typeof ids[1] !== "string" || ids[0] === ids[1]) return false;
   const fleets = value["fleets"];
   const shots = value["shots"];
-  if (!ids.every((id) => Object.hasOwn(fleets, id) && Object.hasOwn(shots, id))) return false;
-  if (!ids.every((id) => isFleetValid(fleets[id]))) return false;
-  if (value["phase"] === "battle" && !ids.every((id) => (fleets[id] as readonly ShipPlacement[]).length === BATTLESHIP_FLEET.length)) return false;
-  if (value["phase"] === "placement" && ids.some((id) => (shots[id] as unknown[]).length > 0)) return false;
+  if (ids.some((id) => id.trim().length === 0) || ids[0] === ids[1]) return false;
+  if (Object.keys(fleets).length !== 2 || Object.keys(shots).length !== 2 ||
+      !ids.every((id) => Object.hasOwn(fleets, id) && Object.hasOwn(shots, id))) return false;
+  if (!ids.every((id) => isFleetValid(fleets[id]) && Array.isArray(shots[id]))) return false;
+  const bothFleetsPlaced = ids.every((id) => (fleets[id] as readonly ShipPlacement[]).length === BATTLESHIP_FLEET.length);
+  if (value["phase"] === "battle" && !bothFleetsPlaced) return false;
+  if (value["phase"] === "placement" && bothFleetsPlaced) return false;
+  if (value["phase"] === "placement" && ids.some((id) => (shots[id] as readonly unknown[]).length > 0)) return false;
   return ids.every((id) => {
-    const playerShots = shots[id];
-    return Array.isArray(playerShots) &&
+    const playerShots = shots[id] as readonly unknown[];
+    return playerShots.length <= BATTLESHIP_SIZE * BATTLESHIP_SIZE &&
       playerShots.every((key) => typeof key === "string" && /^\d,\d$/.test(key) &&
         (() => { const [r, c] = key.split(",").map(Number); return r !== undefined && c !== undefined && isCoordinate(r, BATTLESHIP_SIZE) && isCoordinate(c, BATTLESHIP_SIZE); })()) &&
       new Set(playerShots).size === playerShots.length;
@@ -107,7 +111,7 @@ export const battleshipEngine: GameEngine<BattleshipState, BattleshipAction> = {
     };
   },
   getLegalActions(state, playerId) {
-    if (!state.playerIds.includes(playerId)) return [];
+    if (!validateState(state) || this.getResult(state) !== null || !state.playerIds.includes(playerId)) return [];
     if (state.phase === "placement") {
       const fleet = state.fleets[playerId] ?? [];
       const nextShip = BATTLESHIP_FLEET[fleet.length];
@@ -133,7 +137,7 @@ export const battleshipEngine: GameEngine<BattleshipState, BattleshipAction> = {
     return actions;
   },
   isActionLegal(state, playerId, action) {
-    if (!state.playerIds.includes(playerId)) return false;
+    if (!validateState(state) || this.getResult(state) !== null || !state.playerIds.includes(playerId)) return false;
     if (action.type === "place-ship") return isPlacementValid(state, playerId, action);
     return state.phase === "battle" &&
       isCoordinate(action.row, BATTLESHIP_SIZE) &&
@@ -160,7 +164,8 @@ export const battleshipEngine: GameEngine<BattleshipState, BattleshipAction> = {
   getResult(state) {
     if (state.phase !== "battle") return null;
     for (const shooterId of state.playerIds) {
-      const targetId = otherPlayerId(state.playerIds.map((id) => ({ id, name: id })), shooterId);
+      const targetId = state.playerIds.find((id) => id !== shooterId);
+      if (!targetId) continue;
       const shots = new Set(state.shots[shooterId] ?? []);
       const targetCells = (state.fleets[targetId] ?? []).flatMap(shipCells);
       if (targetCells.length > 0 && targetCells.every((cell) => shots.has(cell))) {

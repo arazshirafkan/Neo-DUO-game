@@ -49,7 +49,27 @@ function validateState(value: unknown): value is ConnectFourState {
   if (typeof ids[0] !== "string" || typeof ids[1] !== "string" || ids[0] === ids[1]) return false;
   if (!board.every((row) => Array.isArray(row) && row.length === CONNECT_FOUR_COLUMNS &&
     row.every((cell) => cell === null || cell === ids[0] || cell === ids[1]))) return false;
-  const count = board.flat().filter((cell) => cell !== null).length;
+  const typedBoard = board as readonly (readonly (string | null)[])[];
+  const count = typedBoard.flat().filter((cell) => cell !== null).length;
+  const firstCount = typedBoard.flat().filter((cell) => cell === ids[0]).length;
+  const secondCount = typedBoard.flat().filter((cell) => cell === ids[1]).length;
+  if (firstCount !== secondCount && firstCount !== secondCount + 1) return false;
+  for (let column = 0; column < CONNECT_FOUR_COLUMNS; column += 1) {
+    let foundEmpty = false;
+    for (let row = CONNECT_FOUR_ROWS - 1; row >= 0; row -= 1) {
+      if (typedBoard[row]?.[column] === null) foundEmpty = true;
+      else if (foundEmpty) return false;
+    }
+  }
+  const winningPlayers = ids.filter((playerId) =>
+    typedBoard.some((row, rowIndex) => row.some((cell, column) =>
+      cell === playerId && hasFour(typedBoard, rowIndex, column, playerId),
+    )),
+  );
+  if (winningPlayers.length > 1) return false;
+  const winner = winningPlayers[0];
+  if (winner === ids[0] && firstCount !== secondCount + 1) return false;
+  if (winner === ids[1] && firstCount !== secondCount) return false;
   return Number.isSafeInteger(value["moveCount"]) && value["moveCount"] === count &&
     count <= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS;
 }
@@ -60,13 +80,13 @@ export const connectFourEngine: GameEngine<ConnectFourState, ConnectFourAction> 
     return { board: Array.from({ length: CONNECT_FOUR_ROWS }, () => Array.from({ length: CONNECT_FOUR_COLUMNS }, () => null)), playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0 };
   },
   getLegalActions(state, playerId) {
-    if (!state.playerIds.includes(playerId) || findWinner(state.board) || state.moveCount >= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS) return [];
+    if (!validateState(state) || !state.playerIds.includes(playerId) || findWinner(state.board) || state.moveCount >= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS) return [];
     return Array.from({ length: CONNECT_FOUR_COLUMNS }, (_, column) => column)
       .filter((column) => state.board[0]?.[column] === null)
       .map((column) => ({ type: "drop" as const, column }));
   },
   isActionLegal(state, _playerId, action) {
-    return action.type === "drop" && state.playerIds.includes(_playerId) && isCoordinate(action.column, CONNECT_FOUR_COLUMNS) &&
+    return validateState(state) && action.type === "drop" && state.playerIds.includes(_playerId) && isCoordinate(action.column, CONNECT_FOUR_COLUMNS) &&
       state.board[0]?.[action.column] === null &&
       !findWinner(state.board) && state.moveCount < CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS;
   },
