@@ -10,6 +10,7 @@ function renderPage() {
 describe("Truth or Dare gameplay", () => {
   it("lets each active player choose a deck and complete or skip a prompt", () => {
     renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /^light$/i }));
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     expect(screen.getByText(/turn: player 1/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
