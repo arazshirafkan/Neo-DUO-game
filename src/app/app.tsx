@@ -45,7 +45,7 @@ export function App() {
 
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
-    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || route.name === "pack" || route.name === "game" },
+    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || (route.name === "game" && !["backgammon", "ludo", "chess"].includes(route.id)) },
     { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: route.name === "pack" && route.id === "board-games" },
     { href: "#/settings", label: copy.navSettings, icon: Settings, active: route.name === "settings" },
   ];
