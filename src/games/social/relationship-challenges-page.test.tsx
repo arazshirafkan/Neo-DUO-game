@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+afterEach(() => vi.useRealTimers());
 import { AppSettingsProvider } from "../../app/providers/app-settings-provider";
 import { RelationshipChallengesPage } from "./relationship-challenges-page";
 
@@ -25,6 +26,5 @@ describe("Relationship Challenges gameplay", () => {
     expect(screen.getByRole("button", { name: /completed together/i })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /next challenge/i }));
     expect(screen.getByText(/challenge 2 \/ 5/i)).toBeInTheDocument();
-    vi.useRealTimers();
   });
 });
