@@ -49,6 +49,27 @@ describe("social session lifecycle", () => {
     expect(finished.answers).toEqual({});
   });
 
+  it("alternates the first player on every round", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who", 2), { type: "start", cards, random: () => 0 });
+    const first = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "guess" });
+    const second = reduceSocialSession(first, { type: "submit", player: "player-2", answer: "truth" });
+    const next = reduceSocialSession(second, { type: "next", cards, random: () => 0 });
+    expect(next.round).toBe(2);
+    expect(next.activePlayer).toBe("player-2");
+    const third = reduceSocialSession(next, { type: "submit", player: "player-2", answer: "truth" });
+    expect(third.activePlayer).toBe("player-1");
+    expect(reduceSocialSession(third, { type: "submit", player: "player-1", answer: "guess" }).phase).toBe("revealed");
+  });
+
+  it("resets a session without retaining private answers", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who"), { type: "start", cards });
+    const answered = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "private" });
+    const reset = reduceSocialSession(answered, { type: "reset" });
+    expect(reset.phase).toBe("ready");
+    expect(reset.answers).toEqual({});
+    expect(reset.round).toBe(0);
+  });
+
   it("validates snapshots and rejects malformed persisted data", () => {
     const state = createSocialSession("who-knows-who");
     expect(createSocialSession("who-knows-who", Number.NaN).rounds).toBe(8);

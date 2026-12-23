@@ -47,6 +47,7 @@ const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
   "backgammon",
   "ludo",
   "chess",
+  "who-knows-who",
 ]);
 const game = (
   id: string,

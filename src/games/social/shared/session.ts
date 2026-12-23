@@ -20,7 +20,8 @@ export type SocialSessionAction =
   | { readonly type: "reveal" }
   | { readonly type: "skip"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number }
   | { readonly type: "next"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number }
-  | { readonly type: "finish" };
+  | { readonly type: "finish" }
+  | { readonly type: "reset" };
 
 export function createSocialSession(gameId: SocialGameId, rounds = 8): SocialSessionState {
   return {
@@ -33,8 +34,10 @@ export function createSocialSession(gameId: SocialGameId, rounds = 8): SocialSes
 function drawNext(state: SocialSessionState, cards: readonly SocialContentCard[], random?: () => number): SocialSessionState {
   const next = selectNextCard(cards.filter((card) => card.gameId === state.gameId), state.usedCardIds, random);
   if (!next) return { ...state, phase: "finished", currentCard: null, answers: {} };
+  const nextRound = state.round + 1;
   return {
-    ...state, phase: "answering", round: state.round + 1, activePlayer: "player-1",
+    ...state, phase: "answering", round: nextRound,
+    activePlayer: nextRound % 2 === 1 ? "player-1" : "player-2",
     currentCard: next.card, usedCardIds: next.usedIds, answers: {},
   };
 }
@@ -43,6 +46,7 @@ export function reduceSocialSession(
   state: SocialSessionState,
   action: SocialSessionAction,
 ): SocialSessionState {
+  if (action.type === "reset") return createSocialSession(state.gameId, state.rounds);
   if (state.phase === "finished") return state;
   switch (action.type) {
     case "start":
@@ -53,8 +57,9 @@ export function reduceSocialSession(
       const answer = action.answer.trim();
       if (!answer || answer.length > 500 || state.answers[action.player] !== undefined) return state;
       const answers = { ...state.answers, [action.player]: answer };
-      if (action.player === "player-1") return { ...state, answers, activePlayer: "player-2" };
-      return { ...state, answers, phase: "revealed" };
+      const otherPlayer: SocialPlayerId = action.player === "player-1" ? "player-2" : "player-1";
+      if (answers[otherPlayer] !== undefined) return { ...state, answers, phase: "revealed" };
+      return { ...state, answers, activePlayer: otherPlayer };
     }
     case "reveal":
       if (state.phase !== "answering" || !state.answers["player-1"] || !state.answers["player-2"]) return state;
@@ -68,6 +73,8 @@ export function reduceSocialSession(
       return drawNext(state, action.cards, action.random);
     case "finish":
       return { ...state, phase: "finished", currentCard: null, answers: {} };
+    case "reset":
+      return createSocialSession(state.gameId, state.rounds);
   }
 }
 
