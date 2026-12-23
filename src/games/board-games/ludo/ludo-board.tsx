@@ -163,8 +163,8 @@ export function LudoBoard({
 
         {Array.from({ length: 6 }, (_, index) => (
           <g key={`inactive-lane-${index}`}>
-            <rect x="242" y={index * 40 + 2} width="36" height="36" rx="8" fill="var(--field-surface)" opacity=".35" />
-            <rect x="322" y={index * 40 + 362} width="36" height="36" rx="8" fill="var(--field-surface)" opacity=".35" />
+            <rect x="282" y={index * 40 + 42} width="36" height="36" rx="8" fill="var(--field-surface)" opacity=".35" />
+            <rect x="282" y={index * 40 + 322} width="36" height="36" rx="8" fill="var(--field-surface)" opacity=".35" />
           </g>
         ))}
 
