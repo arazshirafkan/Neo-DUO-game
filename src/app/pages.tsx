@@ -125,7 +125,7 @@ export function LibraryPage() {
     const searchable = [
       game.title.en, game.title.fa,
       game.description.en, game.description.fa,
-      game.id, ...game.tags,
+      game.id, ...(game.tags ?? []),
       pack?.title.en, pack?.title.fa,
     ].filter(Boolean).join(" ").toLocaleLowerCase();
     return (packFilter === "all" || game.pack === packFilter) &&
