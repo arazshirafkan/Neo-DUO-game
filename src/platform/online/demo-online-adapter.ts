@@ -18,7 +18,12 @@ const leaderboard:readonly LeaderboardEntry[]=[
  {userId:"demo-noah",displayName:"Noah",rating:1765,wins:38},
  {userId:"demo-mika",displayName:"Mika",rating:1690,wins:31},
 ];
-function validState(v:unknown):v is State { if(typeof v!=="object"||v===null||Array.isArray(v))return false; const x=v as Record<string,unknown>; return (x["profile"]===null||typeof x["profile"]==="object")&&Array.isArray(x["rooms"])&&Array.isArray(x["saves"])&&Array.isArray(x["joined"])&&Array.isArray(x["unlocked"])&&typeof x["credits"]==="number"&&typeof x["stats"]==="object"&&x["stats"]!==null; }
+function isRecord(v:unknown):v is Record<string,unknown>{return typeof v==="object"&&v!==null&&!Array.isArray(v);}
+function isProfile(v:unknown):v is OnlineProfile{return isRecord(v)&&typeof v["id"]==="string"&&typeof v["displayName"]==="string"&&typeof v["createdAt"]==="number"&&v["mode"]==="demo";}
+function isRoom(v:unknown):v is OnlineRoom{return isRecord(v)&&typeof v["code"]==="string"&&/^[A-Z0-9]{6}$/.test(v["code"])&&typeof v["gameId"]==="string"&&typeof v["hostId"]==="string"&&typeof v["createdAt"]==="number"&&["waiting","ready"].includes(String(v["status"]))&&Array.isArray(v["players"])&&v["players"].length>=1&&v["players"].length<=2&&v["players"].every(p=>isRecord(p)&&typeof p["id"]==="string"&&typeof p["name"]==="string");}
+function isSave(v:unknown):v is CloudSaveRecord{return isRecord(v)&&typeof v["userId"]==="string"&&typeof v["gameId"]==="string"&&Number.isSafeInteger(v["revision"])&&(v["revision"] as number)>0&&typeof v["updatedAt"]==="number"&&(v["syncState"]==="pending"||v["syncState"]==="synced")&&"payload" in v;}
+function isStats(v:unknown):v is PlayerStats{return isRecord(v)&&["matchesPlayed","wins","losses","currentStreak","bestStreak"].every(k=>Number.isSafeInteger(v[k])&&(v[k] as number)>=0)&&typeof v["winRate"]==="number"&&v["winRate"]>=0&&v["winRate"]<=100&&Array.isArray(v["achievements"])&&v["achievements"].every(a=>typeof a==="string");}
+function validState(v:unknown):v is State {if(!isRecord(v))return false;return (v["profile"]===null||isProfile(v["profile"]))&&Array.isArray(v["rooms"])&&v["rooms"].every(isRoom)&&Array.isArray(v["saves"])&&v["saves"].every(isSave)&&Array.isArray(v["joined"])&&v["joined"].every(x=>typeof x==="string")&&Array.isArray(v["unlocked"])&&v["unlocked"].every(x=>typeof x==="string")&&isStats(v["stats"])&&typeof v["credits"]==="number"&&Number.isFinite(v["credits"])&&v["credits"]>=0;}
 function makeId(){return typeof crypto!=="undefined"&&"randomUUID"in crypto?crypto.randomUUID():"demo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 export class DemoOnlineAdapter implements OnlinePlatformPort {
  private state:State;
