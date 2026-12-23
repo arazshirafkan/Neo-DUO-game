@@ -6,6 +6,7 @@ export const CONNECT_FOUR_COLUMNS = 7;
 
 export interface ConnectFourState {
   readonly board: readonly (readonly (string | null)[])[];
+  readonly playerIds: readonly [string, string];
   readonly moveCount: number;
 }
 
@@ -42,10 +43,12 @@ function findWinner(board: readonly (readonly (string | null)[])[]): string | nu
 }
 
 function validateState(value: unknown): value is ConnectFourState {
-  if (!isRecord(value) || !Array.isArray(value["board"]) || value["board"].length !== CONNECT_FOUR_ROWS) return false;
+  if (!isRecord(value) || !Array.isArray(value["board"]) || value["board"].length !== CONNECT_FOUR_ROWS || !Array.isArray(value["playerIds"]) || value["playerIds"].length !== 2) return false;
   const board = value["board"];
+  const ids = value["playerIds"];
+  if (typeof ids[0] !== "string" || typeof ids[1] !== "string" || ids[0] === ids[1]) return false;
   if (!board.every((row) => Array.isArray(row) && row.length === CONNECT_FOUR_COLUMNS &&
-    row.every((cell) => cell === null || (typeof cell === "string" && cell.length > 0)))) return false;
+    row.every((cell) => cell === null || cell === ids[0] || cell === ids[1]))) return false;
   const count = board.flat().filter((cell) => cell !== null).length;
   return Number.isSafeInteger(value["moveCount"]) && value["moveCount"] === count &&
     count <= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS;
@@ -54,7 +57,7 @@ function validateState(value: unknown): value is ConnectFourState {
 export const connectFourEngine: GameEngine<ConnectFourState, ConnectFourAction> = {
   createInitialState(players: readonly Player[]) {
     assertTwoPlayers(players, "Connect Four");
-    return { board: Array.from({ length: CONNECT_FOUR_ROWS }, () => Array.from({ length: CONNECT_FOUR_COLUMNS }, () => null)), moveCount: 0 };
+    return { board: Array.from({ length: CONNECT_FOUR_ROWS }, () => Array.from({ length: CONNECT_FOUR_COLUMNS }, () => null)), playerIds: [players[0]!.id, players[1]!.id], moveCount: 0 };
   },
   getLegalActions(state) {
     if (findWinner(state.board) || state.moveCount >= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS) return [];
@@ -63,7 +66,7 @@ export const connectFourEngine: GameEngine<ConnectFourState, ConnectFourAction> 
       .map((column) => ({ type: "drop" as const, column }));
   },
   isActionLegal(state, _playerId, action) {
-    return action.type === "drop" && isCoordinate(action.column, CONNECT_FOUR_COLUMNS) &&
+    return action.type === "drop" && state.playerIds.includes(_playerId) && isCoordinate(action.column, CONNECT_FOUR_COLUMNS) &&
       state.board[0]?.[action.column] === null &&
       !findWinner(state.board) && state.moveCount < CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS;
   },
