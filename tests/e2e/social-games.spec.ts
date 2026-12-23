@@ -80,7 +80,7 @@ test("Two Truths and a Lie hides author input until the guesser takes over", asy
   await inputs.nth(0).fill("I like tea");
   await inputs.nth(1).fill("I can speak three languages");
   await inputs.nth(2).fill("I have visited the moon");
-  await inputs.nth(3).fill("The third statement is invented.");
+  await page.getByLabel("Optional explanation").fill("The third statement is invented.");
   await page.getByRole("radio").nth(2).check();
   await page.getByRole("button", { name: /submit private statements/i }).click();
   await expect(page.getByText("I like tea")).toHaveCount(0);
