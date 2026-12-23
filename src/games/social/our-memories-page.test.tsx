@@ -31,6 +31,25 @@ describe("Our Memories local archive", () => {
     await waitFor(() => expect(JSON.parse(localStorage.getItem("araz-duo:our-memories:v1") ?? "[]")).toHaveLength(0));
   });
 
+
+  it("runs a private memory detail guessing round without exposing the author's answer", async () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText(/memory title/i), { target: { value: "First trip" } });
+    fireEvent.change(screen.getByLabelText(/memory details/i), { target: { value: "A day by the sea." } });
+    fireEvent.click(screen.getByRole("button", { name: /save memory/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /play this memory/i }));
+    const textboxes = screen.getAllByRole("textbox");
+    fireEvent.change(textboxes[2]!, { target: { value: "The red bicycle" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    expect(screen.queryByText("The red bicycle")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+    const guessInput = screen.getAllByRole("textbox")[2]!;
+    fireEvent.change(guessInput, { target: { value: "A red bicycle" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
+    expect(screen.getByText("The red bicycle")).toBeInTheDocument();
+    expect(screen.getByText("A red bicycle")).toBeInTheDocument();
+  });
+
   it("does not save incomplete memories and disables empty export", () => {
     renderPage();
     expect(screen.getByRole("button", { name: /export json/i })).toBeDisabled();
