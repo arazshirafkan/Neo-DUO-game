@@ -17,6 +17,7 @@ export interface SocialSessionState {
 export type SocialSessionAction =
   | { readonly type: "start"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number; readonly rounds?: number }
   | { readonly type: "submit"; readonly player: SocialPlayerId; readonly answer: string }
+  | { readonly type: "edit"; readonly player: SocialPlayerId }
   | { readonly type: "reveal" }
   | { readonly type: "skip"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number }
   | { readonly type: "next"; readonly cards: readonly SocialContentCard[]; readonly random?: () => number }
@@ -60,6 +61,14 @@ export function reduceSocialSession(
       const otherPlayer: SocialPlayerId = action.player === "player-1" ? "player-2" : "player-1";
       if (answers[otherPlayer] !== undefined) return { ...state, answers, phase: "revealed" };
       return { ...state, answers, activePlayer: otherPlayer };
+    }
+    case "edit": {
+      if (state.phase !== "answering" || state.answers[action.player] === undefined) return state;
+      const otherPlayer: SocialPlayerId = action.player === "player-1" ? "player-2" : "player-1";
+      if (state.answers[otherPlayer] !== undefined) return state;
+      const answers = { ...state.answers };
+      delete answers[action.player];
+      return { ...state, answers, activePlayer: action.player };
     }
     case "reveal":
       if (state.phase !== "answering" || !state.answers["player-1"] || !state.answers["player-2"]) return state;
