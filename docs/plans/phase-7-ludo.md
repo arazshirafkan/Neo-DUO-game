@@ -1,12 +1,12 @@
 # Phase 7 — Ludo: Engineering Plan
 
-**Status:** In progress  
-**Branch:** feat/phase-7-ludo-v2  
+**Status:** Implementation complete; awaiting PR merge  
+**Branch:** feat/phase-7-ludo-final  
 **Scope:** Complete two-player local Ludo, integrated into ARAZ DUO with the shared board-theme system.
 
 ## 1. Baseline audit
 
-The repository already contains a Ludo rules engine and 13 unit tests, but no playable Ludo page, board renderer, route integration, browser tests or dedicated rules documentation.
+The initial audit found an engine-only scaffold. The implementation now includes a hardened rules engine, canonical board geometry shared by the SVG renderer, a bilingual React game page, catalog and route integration, layered theme controls, local session persistence, rules documentation and desktop/mobile Playwright coverage.
 
 ### Existing implementation worth retaining
 - Two players with four tokens each.
@@ -19,12 +19,12 @@ The repository already contains a Ludo rules engine and 13 unit tests, but no pl
 - A shared board-theme hook and catalog entry already exist.
 
 ### Defects and gaps found
-1. Blockades are checked only at the destination. An opponent can currently pass through a two-token blockade.
-2. There is no consecutive-six counter, so players can roll six indefinitely.
-3. State validation does not validate turn/event/dice consistency or a consecutive-six state.
-4. The engine is not exposed through a playable route; the catalog still marks Ludo as planned.
-5. There is no Ludo UI, responsive board, theme controls, browser coverage or rules documentation.
-6. Existing tests do not cover blockade traversal, three consecutive sixes, legacy state validation, or the full user flow.
+1. Blockades were initially checked only at the destination. Fixed with path scanning that prevents landing on or crossing an opponent blockade.
+2. Consecutive sixes were initially untracked. Fixed: the third consecutive six forfeits the roll and ends the turn.
+3. State validation was expanded to cover turn/event/dice consistency, consecutive-six state and legacy-save migration.
+4. A playable route and catalog entry are now integrated; Ludo is exposed from the board-games pack.
+5. Responsive SVG board UI, independent theme controls, browser tests and full rules documentation are implemented.
+6. Unit and browser coverage now includes blockade traversal, three consecutive sixes, legacy state validation and full user journeys.
 
 ## 2. ARAZ DUO rule profile
 
@@ -136,3 +136,33 @@ The board geometry follows the common 15×15 cross layout with a 52-square share
 - https://vogclub.com/en/s/ludo/rules/0
 - https://www.dashain.app/ludo/rules
 - https://www.mastersofgames.com/rules/ludo-rules-instructions-guide.htm
+
+
+## 8. Completion report
+
+**Implementation branch:** `feat/phase-7-ludo-final`  
+**Validated commit:** `90c92fab2f228bcd6ee28ce43ecaab410da5099c`  
+**CI run:** [51330108166](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51330108166)
+
+### Delivered
+- Hardened Ludo engine with legal-path blockade scanning, safe-square capture rules, six-to-enter, exact home finish, capture/home bonus rolls and third-consecutive-six forfeiture.
+- Explicit state validation, legacy snapshot migration and GameResult contract.
+- Canonical 52-square board geometry shared by engine mapping, SVG renderer and tests.
+- Responsive React board with accessible token controls, legal-move highlighting, current-player status, dice state, undo and rematch.
+- Two-player setup, local session save/restore and validated persistence.
+- Independent board, field, pieces and environment theme selection, custom color overrides and theme persistence.
+- Complete English/Persian copy, RTL layout and mirrored navigation.
+- Rules documentation and phase acceptance plan.
+
+### Verification evidence
+- TypeScript: passed.
+- ESLint: passed.
+- Unit tests: 194 passed.
+- Production build: passed.
+- Playwright desktop + mobile: 38 passed.
+- CI run 51330108166: success.
+
+### Remaining release steps
+- Merge the reviewed feature branch into `main`.
+- Verify the Pages deployment and perform a live URL smoke test after merge.
+- Keep the final manual accessibility and visual review in the global Phase 11 release audit.
