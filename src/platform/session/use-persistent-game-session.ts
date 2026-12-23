@@ -15,6 +15,7 @@ async function restoreFromRepository<State, Action>(
   const saved = await repository.load<State>(gameId);
   if (saved.status === "missing") return "missing";
   if (saved.status === "invalid") {
+    if (import.meta.env.DEV) console.warn("[ARAZ DUO] Invalid persisted session envelope", gameId);
     await repository.remove(gameId).catch(() => undefined);
     return "invalid";
   }
@@ -23,8 +24,9 @@ async function restoreFromRepository<State, Action>(
   try {
     session.restore(saved.value.snapshot);
     return "restored";
-  } catch {
+  } catch (error) {
     // A corrupt or obsolete engine snapshot must not be retried forever.
+    if (import.meta.env.DEV) console.warn("[ARAZ DUO] Saved game snapshot failed engine validation", gameId, error);
     await repository.remove(gameId).catch(() => undefined);
     return "invalid";
   }
@@ -79,7 +81,8 @@ export function usePersistentGameSession<State, Action>(
           selectedRepository = indexedRepository;
           fallbackRequired = result === "missing" || result === "invalid";
           unrecoveredCorruption = result === "invalid";
-        } catch {
+        } catch (error) {
+          if (import.meta.env.DEV) console.warn("[ARAZ DUO] IndexedDB session read failed; trying LocalStorage", error);
           indexedDbUsable = false;
           fallbackRequired = true;
         }
@@ -106,9 +109,13 @@ export function usePersistentGameSession<State, Action>(
             }
           } else {
             selectedRepository = indexedDbUsable ? indexedRepository : localRepository;
-            if (fallbackResult === "invalid") unrecoveredCorruption = true;
+            if (fallbackResult === "invalid") {
+              if (import.meta.env.DEV) console.warn("[ARAZ DUO] LocalStorage fallback contained an invalid session", gameId);
+              unrecoveredCorruption = true;
+            }
           }
-        } catch {
+        } catch (error) {
+          if (import.meta.env.DEV) console.warn("[ARAZ DUO] LocalStorage session read failed", error);
           selectedRepository = indexedDbUsable ? indexedRepository : null;
           unrecoveredCorruption = true;
         }
