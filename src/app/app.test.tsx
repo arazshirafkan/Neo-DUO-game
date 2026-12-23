@@ -60,7 +60,7 @@ describe("ARAZ DUO product experience", () => {
   it("launches the first fully playable Reflex game", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("link", { name: /reaction duel/i }));
-    expect(await screen.findByRole("heading", { name: "Reaction Duel" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Reaction Duel" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
     expect(await screen.findByRole("heading", { name: "Reaction Duel" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
