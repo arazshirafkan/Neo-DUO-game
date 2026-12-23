@@ -50,12 +50,13 @@ interface StrategyGameFrameProps<State> {
   readonly onRematch: () => void;
   readonly copy: StrategyCopy;
   readonly scoreByPlayer?: Readonly<Record<string, number>>;
+  readonly scoreLabel?: string;
   readonly children?: ReactNode;
 }
 
 export function StrategyGameFrame<State>({
   gameId, title, subtitle, rules, players, names, updateName, snapshot,
-  onStart, onRematch, copy, scoreByPlayer, children,
+  onStart, onRematch, copy, scoreByPlayer, scoreLabel, children,
 }: StrategyGameFrameProps<State>) {
   const currentPlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const winner = players.find((player) => player.id === snapshot.result?.winnerId);
@@ -85,7 +86,7 @@ export function StrategyGameFrame<State>({
             ) : (
               <strong className="strategy-player-name-display">{player.name}</strong>
             )}
-            {scoreByPlayer && <span className="strategy-player-score">{copy.boxes}: {scoreByPlayer[player.id] ?? 0}</span>}
+            {scoreByPlayer && <span className="strategy-player-score">{scoreLabel ?? copy.boxes}: {scoreByPlayer[player.id] ?? 0}</span>}
           </Card>
         ))}
       </section>
