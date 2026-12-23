@@ -38,6 +38,7 @@ function makeState(
     lastRoll: options.lastRoll ?? null,
     remainingDice: options.remainingDice ?? [],
     turnEnded: options.turnEnded ?? false,
+    openingPlayerId: null,
     cubeValue: options.cubeValue ?? 1,
     cubeOwnerId: options.cubeOwnerId ?? null,
     doubleOfferById: options.doubleOfferById ?? null,
