@@ -20,7 +20,11 @@ export class AppSettingsRepository {
   ) {}
 
   async load(): Promise<SettingsLoadResult> {
-    const result = await this.store.read(this.key, 2, isAppSettings, {\n      1: (value) => typeof value === "object" && value !== null && !Array.isArray(value)\n        ? { ...(value as Record<string, unknown>), favoriteGameIds: [], onboardingCompleted: false }\n        : value,\n    });
+    const result = await this.store.read(this.key, 2, isAppSettings, {
+      1: (value) => typeof value === "object" && value !== null && !Array.isArray(value)
+        ? { ...(value as Record<string, unknown>), favoriteGameIds: [], onboardingCompleted: false }
+        : value,
+    });
     if (result.status === "found") {
       return { settings: updateAppSettings(DEFAULT_APP_SETTINGS, result.value), storageStatus: "found", migrated: result.migrated };
     }
