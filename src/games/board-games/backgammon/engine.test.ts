@@ -158,7 +158,6 @@ describe("Backgammon engine", () => {
     );
     const module = createBackgammonModule(() => [1, 2]);
     const session = new GameSession(module, players);
-    session.start();
     session.restore({
       ...session.snapshot(),
       status: "playing",
@@ -177,7 +176,7 @@ describe("Backgammon engine", () => {
   });
 
   it("bears off exactly and ends the game when all fifteen checkers are home", () => {
-    const state = makeState({ 0: 1, 5: 14 }, { 18: 15 });
+    const state = makeState({ 0: 1, 5: 1 }, { 18: 15 }, { borneOff: { p1: 13 } });
     const rolled = roll(state, [1, 6]);
     const firstMove = backgammonEngine.applyAction(rolled, "p1", { type: "move", from: 0, to: "off", die: 1 });
     const secondMoves = backgammonEngine.getLegalActions(firstMove, "p1");
