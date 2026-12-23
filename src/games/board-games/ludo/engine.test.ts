@@ -115,8 +115,8 @@ describe("Ludo rules engine", () => {
     expect(engine.validateState?.(state)).toBe(true);
     expect(LUDO_SAFE_TRACK_INDICES).toContain(8);
     const moved = engine.applyAction(state, "red", { type: "move", tokenIndex: 0 });
-    expect(moved.tokens["red"][0]).toBe(8);
-    expect(moved.tokens["yellow"][0]).toBe(34);
+    expect(moved.tokens["red"]![0]).toBe(8);
+    expect(moved.tokens["yellow"]![0]).toBe(34);
     expect(moved.lastEvent).toBe("move");
     expect(moved.turnEnded).toBe(true);
   });
@@ -125,8 +125,8 @@ describe("Ludo rules engine", () => {
     const engine = engineWithDie(2);
     const state = movingState(tokens([7, -1, -1, -1], [35, -1, -1, -1]), 2);
     const moved = engine.applyAction(state, "red", { type: "move", tokenIndex: 0 });
-    expect(moved.tokens["red"][0]).toBe(9);
-    expect(moved.tokens["yellow"][0]).toBe(-1);
+    expect(moved.tokens["red"]![0]).toBe(9);
+    expect(moved.tokens["yellow"]![0]).toBe(-1);
     expect(moved.lastEvent).toBe("capture");
     expect(moved.turnEnded).toBe(false);
     expect(engine.getNextPlayerId?.(moved, "red", players)).toBe("red");
@@ -142,7 +142,7 @@ describe("Ludo rules engine", () => {
     const engine = engineWithDie(2);
     const state = movingState(tokens([7, 9, -1, -1]), 2);
     const moved = engine.applyAction(state, "red", { type: "move", tokenIndex: 0 });
-    expect(moved.tokens["red"].slice(0, 2)).toEqual([9, 9]);
+    expect(moved.tokens["red"]!.slice(0, 2)).toEqual([9, 9]);
   });
 
   it("requires an exact roll to finish and rejects overshooting the goal", () => {
@@ -153,7 +153,7 @@ describe("Ludo rules engine", () => {
     const finishEngine = engineWithDie(1);
     const exact = movingState(tokens([56, -1, -1, -1]), 1);
     const finishedToken = finishEngine.applyAction(exact, "red", { type: "move", tokenIndex: 0 });
-    expect(finishedToken.tokens["red"][0]).toBe(LUDO_FINISH_PROGRESS);
+    expect(finishedToken.tokens["red"]![0]).toBe(LUDO_FINISH_PROGRESS);
     expect(finishedToken.lastEvent).toBe("home");
     expect(finishedToken.turnEnded).toBe(false);
   });
