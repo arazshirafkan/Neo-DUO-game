@@ -179,6 +179,10 @@ function applyAction(state: Readonly<ChessState>, playerId: string, action: Ches
   return createState(chess, state.playerIds, state.initialFen);
 }
 
+function getStartingPlayerId(state: Readonly<ChessState>): string {
+  return playerForColor(state, loadChess(state).turn());
+}
+
 function getNextPlayerId(state: Readonly<ChessState>, currentPlayerId: string): string {
   const chess = loadChess(state);
   const nextPlayerId = playerForColor(state, chess.turn());
@@ -260,6 +264,7 @@ export const chessEngine = {
   isActionLegal,
   applyAction,
   getResult,
+  getStartingPlayerId,
   getNextPlayerId,
   validateState,
 };
