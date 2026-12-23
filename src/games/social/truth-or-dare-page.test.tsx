@@ -34,6 +34,18 @@ describe("Truth or Dare gameplay", () => {
   });
 
 
+
+  it("supports quiet skip tracking without changing turn progression", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /skip without tracking/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
+    expect(screen.getByText(/turn: player 2/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /end game/i }));
+    expect(screen.getByText(/skip: 0/i)).toBeInTheDocument();
+  });
+
   it("filters by category and intensity together", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /^medium$/i }));
