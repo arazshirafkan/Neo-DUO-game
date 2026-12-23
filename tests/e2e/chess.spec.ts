@@ -78,5 +78,5 @@ test("supports undo, theme persistence and Persian RTL without mirroring the boa
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "شطرنج" })).toBeVisible();
   await expect(page.getByLabel("سطح تخته")).toHaveValue("royal-gold");
-  await expect(page.getByLabel("مهره‌ها")).toHaveValue("marble");
+  await expect(page.getByLabel("مهره‌ها")).toHaveValue("jade-coral");
 });
