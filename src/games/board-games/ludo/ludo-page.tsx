@@ -23,6 +23,7 @@ export function LudoPage() {
   const { session, snapshot, isRestoring, persistenceError } = usePersistentGameSession(ludoModule, players);
   const theme = useBoardGameTheme("ludo");
   const state = snapshot.state as LudoState | null;
+  const previewState = useMemo(() => ludoEngine.createInitialState(players), [players]);
   const currentPlayerId = snapshot.currentPlayerId;
   const legalActions = useMemo(() => state && currentPlayerId && snapshot.status === "playing"
     ? ludoEngine.getLegalActions(state, currentPlayerId)
@@ -164,16 +165,28 @@ export function LudoPage() {
 
       {snapshot.status === "ready" ? (
         <section className="ludo-ready-layout">
-          <Card className="ludo-ready-card">
-            <div className="ludo-section-heading">
-              <span><Dice5 size={17} /></span>
-              <h2>{copy.rulesTitle}</h2>
-            </div>
-            <p>{copy.rulesText}</p>
-            <p className="ludo-three-sixes-note">{copy.threeSixes}</p>
-            <Button size="lg" onClick={start} disabled={isRestoring}>{copy.startGame}</Button>
+          <Card className="ludo-board-shell ludo-board-shell--preview">
+            <LudoBoard
+              state={previewState}
+              players={players}
+              currentPlayerId={null}
+              legalTokenIndexes={[]}
+              onMoveToken={() => undefined}
+              copy={copy}
+            />
           </Card>
-          {themePanel}
+          <div className="ludo-ready-side">
+            <Card className="ludo-ready-card">
+              <div className="ludo-section-heading">
+                <span><Dice5 size={17} /></span>
+                <h2>{copy.rulesTitle}</h2>
+              </div>
+              <p>{copy.rulesText}</p>
+              <p className="ludo-three-sixes-note">{copy.threeSixes}</p>
+              <Button size="lg" onClick={start} disabled={isRestoring}>{copy.startGame}</Button>
+            </Card>
+            {themePanel}
+          </div>
         </section>
       ) : null}
 
