@@ -6,7 +6,7 @@ import {
 import { GAME_CATALOG, GAME_PACK_CATALOG, getGame, getGamesByPack, getPack } from "../catalog/game-catalog";
 import { getMessages } from "../localization/messages";
 import type { AppLocale, MotionPreference, ThemePreference } from "../platform/settings/app-settings";
-import { useAppSettings } from "./settings-context";
+import { useAppSettings } from "./use-app-settings";
 import { GameCard, GameGlyph, PackCard, SectionHeading, StatChip } from "./components/ui";
 
 export function HomePage() {
@@ -28,7 +28,7 @@ export function HomePage() {
           <div className="hero-orbit hero-orbit-one" />
           <div className="hero-orbit hero-orbit-two" />
           <div className="hero-player hero-player-one"><Sparkles size={26} /><small>{settings.locale === "fa" ? "بازیکن" : "PLAYER"}</small><strong>01</strong></div>
-          <div className="hero-player hero-player-two"><SwordsIcon /><small>PLAYER</small><strong>02</strong></div>
+          <div className="hero-player hero-player-two"><SwordsIcon /><small>{settings.locale === "fa" ? "بازیکن" : "PLAYER"}</small><strong>02</strong></div>
           <span className="hero-versus">VS</span>
           <span className="hero-star hero-star-one">✦</span><span className="hero-star hero-star-two">✳</span>
         </div>
