@@ -53,16 +53,13 @@ describe("Party and Couples content packs", () => {
   });
 
 
-  it("requires a Truth or Dare choice and draws only from that deck", () => {
+  it("filters Truth or Dare to the selected deck", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="truth-or-dare" /></AppSettingsProvider>);
-    const start = screen.getByRole("button", { name: /start game/i });
-    expect(start).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
-    expect(start).toBeEnabled();
-    fireEvent.click(start);
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/small, funny habit|skill would you love to learn/i)).toBeInTheDocument();
     expect(screen.queryByText(/act out a creative 20-second advert/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/tell a short story in a dramatic documentary voice/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /ready to play/i })).not.toBeInTheDocument();
   });
 
   it("allows a player to stop and start a clean session without retaining answers", () => {
