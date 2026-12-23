@@ -43,8 +43,8 @@ export interface BackgammonCopy {
   readonly resetTheme: string;
   readonly storageWarning: string;
   readonly winner: string;
-  readonly point: string;
-  readonly points: string;
+  readonly scorePoint: string;
+  readonly scorePoints: string;
   readonly singleWin: string;
   readonly gammonWin: string;
   readonly backgammonWin: string;
@@ -99,8 +99,8 @@ const en: BackgammonCopy = {
   resetTheme: "Reset appearance",
   storageWarning: "Theme preferences could not be saved in this browser.",
   winner: "{name} wins!",
-  point: "point",
-  points: "points",
+  scorePoint: "point",
+  scorePoints: "points",
   singleWin: "Single game",
   gammonWin: "Gammon",
   backgammonWin: "Backgammon",
@@ -155,8 +155,8 @@ const fa: BackgammonCopy = {
   resetTheme: "بازنشانی ظاهر",
   storageWarning: "تنظیمات تم در این مرورگر ذخیره نشد.",
   winner: "{name} برنده شد!",
-  point: "امتیاز",
-  points: "امتیاز",
+  scorePoint: "امتیاز",
+  scorePoints: "امتیاز",
   singleWin: "برد عادی",
   gammonWin: "گامون",
   backgammonWin: "بک‌گامون",
@@ -176,7 +176,7 @@ export function formatBackgammonResult(reason: string, text: BackgammonCopy): st
   const points = Number.parseInt(parts[1] ?? "", 10);
   if (!Number.isSafeInteger(points) || points < 1) return "";
 
-  const pointLabel = points === 1 ? text.point : text.points;
+  const pointLabel = points === 1 ? text.scorePoint : text.scorePoints;
   if (reason.startsWith("double-drop:")) {
     return `${text.doubleDrop} ${points} ${pointLabel}`;
   }
