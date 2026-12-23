@@ -1,16 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_APP_SETTINGS, updateAppSettings, type AppSettings } from "../platform/settings/app-settings";
 import { AppSettingsRepository } from "../platform/settings/app-settings-repository";
 import { LocalStorageAdapter } from "../platform/storage/storage-adapter";
 import { VersionedJsonStore } from "../platform/storage/versioned-json-store";
-
-interface AppSettingsContextValue {
-  readonly settings: AppSettings;
-  readonly ready: boolean;
-  updateSettings: (patch: Partial<AppSettings>) => void;
-}
-
-const AppSettingsContext = createContext<AppSettingsContextValue | null>(null);
+import { AppSettingsContext } from "./settings-context";
 
 export function AppSettingsProvider({ children }: { readonly children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
@@ -19,20 +12,19 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
 
   useEffect(() => {
     let active = true;
-    try {
-      repository.current = new AppSettingsRepository(
-        new VersionedJsonStore(new LocalStorageAdapter()),
-      );
-      void repository.current.load().then((result) => {
+    void (async () => {
+      try {
+        repository.current = new AppSettingsRepository(
+          new VersionedJsonStore(new LocalStorageAdapter()),
+        );
+        const result = await repository.current.load();
         if (active) setSettings(result.settings);
-      }).catch(() => {
+      } catch {
         // Defaults remain usable when browser storage is unavailable or corrupt.
-      }).finally(() => {
+      } finally {
         if (active) setReady(true);
-      });
-    } catch {
-      setReady(true);
-    }
+      }
+    })();
     return () => { active = false; };
   }, []);
 
@@ -46,8 +38,8 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
   useEffect(() => {
     const root = document.documentElement;
     root.lang = settings.locale;
-    document.title = settings.locale === "fa" ? "ARAZ DUO | آرکید دونفره" : "ARAZ DUO | Two-player arcade";
     root.dir = settings.locale === "fa" ? "rtl" : "ltr";
+    document.title = settings.locale === "fa" ? "ARAZ DUO | آرکید دونفره" : "ARAZ DUO | Two-player arcade";
 
     const media = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-color-scheme: dark)")
@@ -70,10 +62,4 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
 
   const value = useMemo(() => ({ settings, ready, updateSettings: update }), [settings, ready, update]);
   return <AppSettingsContext.Provider value={value}>{children}</AppSettingsContext.Provider>;
-}
-
-export function useAppSettings(): AppSettingsContextValue {
-  const value = useContext(AppSettingsContext);
-  if (!value) throw new Error("useAppSettings must be used within AppSettingsProvider.");
-  return value;
 }
