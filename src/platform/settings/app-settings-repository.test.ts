@@ -9,7 +9,7 @@ class MemoryStorage implements KeyValueStorage {
   async getItem(key: string) { return this.values.get(key) ?? null; }
   async setItem(key: string, value: string) { this.values.set(key, value); }
   async removeItem(key: string) { this.values.delete(key); }
-  async clear() { this.values.clear(); }
+  async clear(prefix: string) { for (const key of this.values.keys()) if (key.startsWith(prefix)) this.values.delete(key); }
 }
 
 describe("AppSettingsRepository", () => {
