@@ -1,3 +1,5 @@
+import type { LudoEvent } from "./engine";
+
 export interface LudoCopy {
   readonly back: string;
   readonly eyebrow: string;
@@ -17,6 +19,8 @@ export interface LudoCopy {
   readonly eventCapture: string;
   readonly eventHome: string;
   readonly eventWin: string;
+  readonly eventThreeSixes: string;
+  readonly threeSixes: string;
   readonly resultTitle: string;
   readonly winner: string;
   readonly rulesTitle: string;
@@ -61,10 +65,12 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     eventCapture: "Captured an opponent token. Roll again!",
     eventHome: "A token reached home. Roll again!",
     eventWin: "All four tokens are home. You win!",
+    eventThreeSixes: "Three sixes in a row. The third roll is forfeited and the turn passes.",
+    threeSixes: "Three consecutive sixes end the turn. Earlier moves remain.",
     resultTitle: "Race complete",
     winner: "Winner",
     rulesTitle: "How to play",
-    rulesText: "Roll a six to leave base. Move clockwise, capture a lone opponent on an unsafe square, and reach the center with an exact roll. A six, capture or home arrival earns a bonus roll. Two opponent tokens together block the square.",
+    rulesText: "Roll a six to leave base. Move clockwise and capture a lone opponent on an unsafe square. Two same-player tokens form a blockade that opponents cannot pass or land on. A six, capture or home arrival earns a bonus roll. The third consecutive six ends the turn; earlier moves remain. Finish with an exact roll.",
     safeSquare: "Safe square",
     homeLane: "Home lane",
     base: "Base",
@@ -103,10 +109,12 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
     eventCapture: "مهره حریف زده شد. دوباره تاس بینداز!",
     eventHome: "یک مهره به خانه رسید. دوباره تاس بینداز!",
     eventWin: "هر چهار مهره به خانه رسیدند. برنده شدی!",
+    eventThreeSixes: "سه بار پشت سر هم شش آوردی؛ تاس سوم سوخت و نوبت به حریف رسید.",
+    threeSixes: "سه شش متوالی نوبت را تمام می‌کند؛ حرکت‌های دو شش قبلی باقی می‌مانند.",
     resultTitle: "مسابقه تمام شد",
     winner: "برنده",
     rulesTitle: "روش بازی",
-    rulesText: "برای خروج از پایگاه باید ۶ بیاوری. در مسیر ساعت‌گرد حرکت کن، مهره تنها حریف را در خانه غیرامن بزن و با عدد دقیق به مرکز برس. عدد ۶، زدن مهره یا رسیدن به خانه یک نوبت اضافه می‌دهد. دو مهره حریف کنار هم مسیر را مسدود می‌کنند.",
+    rulesText: "برای خروج از پایگاه باید ۶ بیاوری. ساعت‌گرد حرکت کن و مهره تنها حریف را در خانه غیرامن بزن. دو مهره هم‌رنگ در یک خانه مسیر را برای حریف می‌بندند و عبور یا فرود روی آن مجاز نیست. عدد ۶، زدن مهره یا رسیدن به خانه نوبت اضافه می‌دهد. سومین شش متوالی نوبت را تمام می‌کند و دو حرکت قبلی باقی می‌مانند. برای رسیدن به خانه عدد دقیق لازم است.",
     safeSquare: "خانه امن",
     homeLane: "مسیر خانه",
     base: "پایگاه",
@@ -128,15 +136,13 @@ export const ludoCopy: Readonly<Record<"en" | "fa", LudoCopy>> = {
   },
 };
 
-export function formatLudoEvent(
-  event: LudoCopy["eventRoll"] extends string ? "roll" | "no-move" | "move" | "capture" | "home" | "win" | null : never,
-  copy: LudoCopy,
-): string {
+export function formatLudoEvent(event: LudoEvent, copy: LudoCopy): string {
   if (event === "roll") return copy.eventRoll;
   if (event === "no-move") return copy.noLegalMove;
   if (event === "move") return copy.eventMove;
   if (event === "capture") return copy.eventCapture;
   if (event === "home") return copy.eventHome;
   if (event === "win") return copy.eventWin;
+  if (event === "three-sixes") return copy.eventThreeSixes;
   return "";
 }
