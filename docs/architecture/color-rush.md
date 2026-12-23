@@ -23,7 +23,7 @@ Two local players identify a target color under time pressure. Correct and faste
 - Incorrect or invalid answers: 0 points.
 
 ## Engine boundary
-The engine validates only the submitted correctness and integer response time (1–5,000 ms). Challenge generation, color rendering, timeout handling, and user input remain in the UI layer.
+The engine creates and stores the target color and four unique options. Its random source is injectable for deterministic tests. Both players receive the same challenge in a paired round. The UI submits the selected `colorId` and measured response time; the engine determines correctness and calculates the score. Countdown, color rendering, and physical input remain UI responsibilities.
 
 ## UX and accessibility
 - Display target color name in the selected language.
