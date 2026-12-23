@@ -22,7 +22,6 @@ export function SocialGamePage({ gameId }: Props) {
   const [deepCategory, setDeepCategory] = useState<"all" | "growth" | "support" | "future" | "daily">("all");
   const [choiceCategory, setChoiceCategory] = useState<ChoiceCategory>("all");
   const [choiceIntensity, setChoiceIntensity] = useState<"all" | "light" | "medium" | "deep">("all");
-  const [showDiscussion, setShowDiscussion] = useState(false);
   const [choiceStats, setChoiceStats] = useState({ matches: 0, differences: 0 });
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
@@ -63,7 +62,7 @@ export function SocialGamePage({ gameId }: Props) {
     setAnswer("");
     if (first) setHandoff(true);
   };
-  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); setShowDiscussion(false); setChoiceStats({ matches: 0, differences: 0 }); };
+  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); setChoiceStats({ matches: 0, differences: 0 }); };
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
     <header className="social-game-header"><span className="eyebrow">{fa ? "بازی اجتماعی · دونفره" : "SOCIAL GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p></header>
