@@ -239,7 +239,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[dir="rtl"] .hero-player-one { transform: rotate(12deg) translate(62px, -2px); }
 :root[dir="rtl"] .hero-player-two { transform: rotate(-12deg) translate(-65px, 8px); }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *:before, :root[data-motion="reduced"] *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-@media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *:before, :root:not([data-motion="full"]) *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 @media (max-width: 980px) {
   .main-content { padding-inline: 28px; }
   .hero-panel { min-height: 500px; padding: 38px 30px; }
