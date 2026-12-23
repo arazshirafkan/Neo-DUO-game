@@ -213,3 +213,4 @@ button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inh
 .timed-option:hover{transform:translateY(-2px);border-color:var(--lime)}
 .timed-option:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 @media(max-width:390px){.timed-options{gap:8px}.timed-option{min-height:68px}}
+.persistence-notice{margin:12px 0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--surface);font-size:11px;line-height:1.7}.persistence-notice--warning{border-color:color-mix(in srgb,var(--pink) 45%,var(--line));color:var(--text);background:color-mix(in srgb,var(--pink) 7%,var(--surface))}
