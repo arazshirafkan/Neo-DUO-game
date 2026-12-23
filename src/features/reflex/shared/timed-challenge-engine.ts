@@ -1,119 +1,194 @@
-import type { GameEngine, GameModule, Player } from "../../../platform/games/game-types";
+import type { GameEngine, GameModule } from "../../../platform/games/game-types";
+import type { GameResult, Player } from "../../../platform/players/player-types";
+import type { RandomSource, TimedChallenge } from "./challenge-generators";
 
 export interface TimedChallengeState {
-  readonly maxRounds: number;
+  readonly maxRounds: 5;
+  readonly challengeIndex: number;
+  readonly challenge: TimedChallenge;
   readonly rounds: Readonly<Record<string, number>>;
   readonly scores: Readonly<Record<string, number>>;
-  readonly correctAnswers: Readonly<Record<string, number>>;
   readonly bestTimes: Readonly<Record<string, number | null>>;
   readonly totalTimes: Readonly<Record<string, number>>;
 }
+
 export interface TimedChallengeAction {
   readonly type: "answer";
-  readonly correct: boolean;
+  readonly optionId: string | null;
   readonly responseMs: number;
 }
 
 export function scoreTimedAnswer(correct: boolean, responseMs: number): number {
-  if (!correct || !Number.isSafeInteger(responseMs) || responseMs <= 0 || responseMs > 5000) return 0;
-  if (responseMs <= 500) return 5;
-  if (responseMs <= 1000) return 4;
-  if (responseMs <= 1500) return 3;
-  if (responseMs <= 2500) return 2;
+  if (!correct) return 0;
+  if (responseMs <= 1_000) return 5;
+  if (responseMs <= 2_000) return 4;
+  if (responseMs <= 3_000) return 3;
+  if (responseMs <= 4_000) return 2;
   return 1;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function validateState(value: unknown): value is TimedChallengeState {
-  if (!isRecord(value) || value["maxRounds"] !== 5) return false;
-  const maps = ["rounds", "scores", "correctAnswers", "bestTimes", "totalTimes"].map((key) => value[key]);
-  if (!maps.every(isRecord)) return false;
-  const [rounds, scores, correct, best, total] = maps as Record<string, unknown>[];
-  const ids = Object.keys(rounds!);
-  if (ids.length !== 2 || maps.some((map) => Object.keys(map as object).length !== 2)) return false;
-  return ids.every((id) => {
-    const round = rounds![id];
-    const score = scores![id];
-    const correctCount = correct![id];
-    const bestTime = best![id];
-    const totalTime = total![id];
-    return Number.isSafeInteger(round) && (round as number) >= 0 && (round as number) <= 5 &&
-      Number.isSafeInteger(score) && (score as number) >= 0 && (score as number) <= 25 &&
-      Number.isSafeInteger(correctCount) && (correctCount as number) >= 0 && (correctCount as number) <= 5 &&
-      (bestTime === null || (Number.isSafeInteger(bestTime) && (bestTime as number) > 0 && (bestTime as number) <= 5000)) &&
-      Number.isSafeInteger(totalTime) && (totalTime as number) >= 0 && (totalTime as number) <= (round as number) * 5000 &&
-      (correctCount as number) <= (round as number) && (score as number) <= (correctCount as number) * 5 &&
-      (bestTime === null ? (correctCount as number) === 0 : (correctCount as number) > 0 && (bestTime as number) <= (totalTime as number));
-  });
+
+function isTimedChallenge(value: unknown): value is TimedChallenge {
+  if (!isRecord(value) || typeof value.prompt !== "string" || value.prompt.length === 0 ||
+      typeof value.answerId !== "string" || !Array.isArray(value.options) || value.options.length !== 4) return false;
+  const ids = value.options.map((option) => isRecord(option) ? option.id : undefined);
+  if (!ids.every((id): id is string => typeof id === "string" && id.length > 0) || new Set(ids).size !== 4) return false;
+  if (!ids.includes(value.answerId)) return false;
+  return value.options.every((option) =>
+    isRecord(option) && typeof option.id === "string" && typeof option.label === "string" &&
+    (option.color === undefined || typeof option.color === "string"),
+  );
 }
 
-export const timedChallengeEngine: GameEngine<TimedChallengeState, TimedChallengeAction> = {
-  createInitialState(players: readonly Player[]) {
-    if (players.length !== 2) throw new RangeError("Timed challenge requires exactly two players.");
-    return {
-      maxRounds: 5,
-      rounds: Object.fromEntries(players.map((player) => [player.id, 0])),
-      scores: Object.fromEntries(players.map((player) => [player.id, 0])),
-      correctAnswers: Object.fromEntries(players.map((player) => [player.id, 0])),
-      bestTimes: Object.fromEntries(players.map((player) => [player.id, null])),
-      totalTimes: Object.fromEntries(players.map((player) => [player.id, 0])),
-    };
-  },
-  getLegalActions(state, playerId) {
-    if (!(playerId in state.rounds) || state.rounds[playerId]! >= state.maxRounds) return [];
-    return [{ type: "answer", correct: false, responseMs: 1 }];
-  },
-  isActionLegal(state, playerId, action) {
-    return action.type === "answer" &&
-      typeof action.correct === "boolean" &&
-      playerId in state.rounds &&
-      state.rounds[playerId]! < state.maxRounds &&
-      Number.isSafeInteger(action.responseMs) &&
-      action.responseMs > 0 &&
-      action.responseMs <= 5000;
-  },
-  applyAction(state, playerId, action) {
-    if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal timed challenge action.");
-    const points = scoreTimedAnswer(action.correct, action.responseMs);
-    const previousBest = state.bestTimes[playerId]!;
-    return {
-      ...state,
-      rounds: { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 },
-      scores: { ...state.scores, [playerId]: state.scores[playerId]! + points },
-      correctAnswers: { ...state.correctAnswers, [playerId]: state.correctAnswers[playerId]! + (action.correct ? 1 : 0) },
-      bestTimes: { ...state.bestTimes, [playerId]: action.correct ? (previousBest === null ? action.responseMs : Math.min(previousBest, action.responseMs)) : previousBest },
-      totalTimes: { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs },
-    };
-  },
-  getResult(state) {
-    const ids = Object.keys(state.rounds);
-    if (!ids.every((id) => state.rounds[id]! >= state.maxRounds)) return null;
-    const [first, second] = ids as [string, string];
-    const a = state.scores[first]!;
-    const b = state.scores[second]!;
-    if (a === b) return { type: "draw", reason: "equal-timed-challenge-score" };
-    return { type: "win", winnerId: a > b ? first : second, reason: "highest-timed-challenge-score" };
-  },
-  validateState,
-};
+function hasTwoPlayerMaps(state: Record<string, unknown>, players: readonly Player[]): boolean {
+  const rounds = state.rounds;
+  const scores = state.scores;
+  const bestTimes = state.bestTimes;
+  const totalTimes = state.totalTimes;
+  if (!isRecord(rounds) || !isRecord(scores) || !isRecord(bestTimes) || !isRecord(totalTimes)) return false;
+  const ids = players.map((player) => player.id);
+  if (ids.length !== 2 || new Set(ids).size !== 2) return false;
+  const hasExactKeys = (map: Record<string, unknown>) =>
+    Object.keys(map).length === 2 && ids.every((id) => Object.hasOwn(map, id));
+  if (![rounds, scores, bestTimes, totalTimes].every(hasExactKeys)) return false;
+  if (!ids.every((id) =>
+    Number.isSafeInteger(rounds[id]) && (rounds[id] as number) >= 0 && (rounds[id] as number) <= 5 &&
+    Number.isSafeInteger(scores[id]) && (scores[id] as number) >= 0 && (scores[id] as number) <= 25 &&
+    (bestTimes[id] === null || (Number.isSafeInteger(bestTimes[id]) && (bestTimes[id] as number) >= 1 && (bestTimes[id] as number) <= 5_000)) &&
+    Number.isSafeInteger(totalTimes[id]) && (totalTimes[id] as number) >= 0,
+  )) return false;
+  return Math.max(...ids.map((id) => rounds[id] as number)) - Math.min(...ids.map((id) => rounds[id] as number)) <= 1;
+}
 
 export function createTimedChallengeModule(
   id: "quick-math-duel" | "pattern-race",
-  nameKey: "quickMathDuel" | "patternRace",
-  descriptionKey: "quickMathDuelSubtitle" | "patternRaceSubtitle",
+  title: { readonly en: string; readonly fa: string },
+  description: { readonly en: string; readonly fa: string },
+  icon: string,
   tags: readonly string[],
+  challengeFactory: () => TimedChallenge,
 ): GameModule<TimedChallengeState, TimedChallengeAction> {
+  const engine: GameEngine<TimedChallengeState, TimedChallengeAction> = {
+    createInitialState(players) {
+      const rounds = Object.fromEntries(players.map((player) => [player.id, 0]));
+      const scores = Object.fromEntries(players.map((player) => [player.id, 0]));
+      const bestTimes = Object.fromEntries(players.map((player) => [player.id, null]));
+      const totalTimes = Object.fromEntries(players.map((player) => [player.id, 0]));
+      return {
+        maxRounds: 5,
+        challengeIndex: 0,
+        challenge: challengeFactory(),
+        rounds,
+        scores,
+        bestTimes,
+        totalTimes,
+      };
+    },
+    getLegalActions(state) {
+      return [
+        ...state.challenge.options.map((option) => ({ type: "answer" as const, optionId: option.id, responseMs: 1 })),
+        { type: "answer", optionId: null, responseMs: 5_000 },
+      ];
+    },
+    isActionLegal(state, _playerId, action) {
+      return action.type === "answer" &&
+        (action.optionId === null || state.challenge.options.some((option) => option.id === action.optionId)) &&
+        Number.isSafeInteger(action.responseMs) && action.responseMs >= 1 && action.responseMs <= 5_000;
+    },
+    applyAction(state, playerId, action, players) {
+      const correct = action.optionId !== null && action.optionId === state.challenge.answerId;
+      const points = scoreTimedAnswer(correct, action.responseMs);
+      const rounds = { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 };
+      const scores = { ...state.scores, [playerId]: state.scores[playerId]! + points };
+      const bestTimes = {
+        ...state.bestTimes,
+        [playerId]: correct
+          ? Math.min(state.bestTimes[playerId] ?? action.responseMs, action.responseMs)
+          : state.bestTimes[playerId],
+      };
+      const totalTimes = { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs };
+      const pairedRoundComplete = players.every((player) => rounds[player.id]! > state.challengeIndex);
+      const challengeIndex = pairedRoundComplete ? state.challengeIndex + 1 : state.challengeIndex;
+      return {
+        ...state,
+        challengeIndex,
+        challenge: pairedRoundComplete && challengeIndex < state.maxRounds ? challengeFactory() : state.challenge,
+        rounds,
+        scores,
+        bestTimes,
+        totalTimes,
+      };
+    },
+    getResult(state, players): GameResult | null {
+      if (!players.every((player) => state.rounds[player.id] === state.maxRounds)) return null;
+      const [first, second] = players;
+      const firstScore = state.scores[first!.id]!;
+      const secondScore = state.scores[second!.id]!;
+      if (firstScore === secondScore) return { type: "draw", reason: "equal-score" };
+      return {
+        type: "win",
+        winnerId: firstScore > secondScore ? first!.id : second!.id,
+        reason: "highest-score",
+      };
+    },
+    validateState(value, players) {
+      if (!isRecord(value) || value.maxRounds !== 5 || !Number.isSafeInteger(value.challengeIndex) ||
+          (value.challengeIndex as number) < 0 || (value.challengeIndex as number) > 5 ||
+          !isTimedChallenge(value.challenge) || !hasTwoPlayerMaps(value, players)) return false;
+      const rounds = value.rounds as Record<string, number>;
+      return value.challengeIndex === Math.min(...players.map((player) => rounds[player.id]!));
+    },
+  };
+
   return {
-    definition: { id, pack: "reflex", nameKey, descriptionKey, minPlayers: 2, maxPlayers: 2, estimatedMinutes: 2, tags },
-    engine: timedChallengeEngine,
+    definition: {
+      id,
+      nameKey: id,
+      descriptionKey: `${id}.description`,
+      minPlayers: 2,
+      maxPlayers: 2,
+      category: "reflex",
+      tags,
+    },
+    engine,
   };
 }
 
 export const quickMathDuelModule = createTimedChallengeModule(
-  "quick-math-duel", "quickMathDuel", "quickMathDuelSubtitle", ["math", "speed", "mental-arithmetic"],
+  "quick-math-duel",
+  { en: "Quick Math Duel", fa: "دوئل ریاضی سریع" },
+  { en: "Solve the same quick-fire equations and outscore your rival.", fa: "معادله‌های یکسان را سریع حل کن و از رقیبت امتیاز بیشتری بگیر." },
+  "calculator",
+  ["math", "speed", "mental"],
+  () => {
+    // The generator is supplied by the game feature to keep the platform engine independent.
+    throw new Error("Quick Math challenge factory was not configured.");
+  },
 );
+
 export const patternRaceModule = createTimedChallengeModule(
-  "pattern-race", "patternRace", "patternRaceSubtitle", ["pattern", "memory", "speed"],
+  "pattern-race",
+  { en: "Pattern Race", fa: "مسابقه الگوها" },
+  { en: "Spot the next symbol in the pattern before the clock runs out.", fa: "پیش از تمام شدن زمان، نماد بعدی الگو را پیدا کن." },
+  "shapes",
+  ["pattern", "logic", "speed"],
+  () => {
+    throw new Error("Pattern Race challenge factory was not configured.");
+  },
 );
+
+export function createTimedChallengeEngineForTest(challengeFactory: () => TimedChallenge) {
+  return createTimedChallengeModule(
+    "quick-math-duel",
+    { en: "Test", fa: "آزمایش" },
+    { en: "Test challenge", fa: "چالش آزمایشی" },
+    "test",
+    [],
+    challengeFactory,
+  ).engine;
+}
+
+export type { RandomSource };
