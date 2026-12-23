@@ -38,7 +38,10 @@ function getCopy(locale: "en" | "fa") {
   return backgammonCopy[locale];
 }
 
-function createMatchTargetConfig(initial: BackgammonMatchTarget) {
+function createMatchTargetConfig(initial: BackgammonMatchTarget): {
+  readonly get: () => BackgammonMatchTarget;
+  readonly set: (next: BackgammonMatchTarget) => void;
+} {
   let target = initial;
   return {
     get: () => target,
