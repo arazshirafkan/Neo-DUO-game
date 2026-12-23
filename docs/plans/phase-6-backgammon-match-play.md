@@ -1,5 +1,7 @@
 # Phase 6 — Backgammon Match Play Completion Plan
 
+**Status:** Completed and merged to main via PR #30. TypeScript, ESLint, unit tests, production build and Playwright desktop/mobile checks passed.
+
 ## Goal
 
 Close the Phase 6 acceptance gap by turning the shipped single-game Backgammon implementation into a complete local match-play experience. This work must preserve existing saved games and remain independent of React, storage providers and hosting.
@@ -49,4 +51,4 @@ Reference rules: World Backgammon Association General Rules §4.4; U.S. Backgamm
 - Existing legacy single-game saves restore safely without data loss.
 - The UI clearly distinguishes a completed game from a completed match.
 - All new states and transitions have unit, integration and browser tests.
-- Phase 6 remains open until the acceptance criteria above pass.
+- Phase 6 was closed after all acceptance criteria passed and the implementation was squash-merged to main.
