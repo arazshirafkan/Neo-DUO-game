@@ -100,7 +100,7 @@ test("Truth or Dare alternates players and lets them skip", async ({ page }) => 
   await page.getByRole("button", { name: /start game/i }).click();
   await page.getByRole("button", { name: /^truth$/i }).click();
   await page.getByRole("button", { name: /completed/i }).click();
-  await expect(page.getByText(/turn: player 2/i)).toBeVisible();
+  await expect(page.locator(".social-game-topline")).toContainText("Turn: Player 2");
   await page.getByRole("button", { name: /^dare$/i }).click();
   await page.getByRole("button", { name: /^skip$/i }).click();
   await expect(page.locator(".social-game-topline")).toContainText("Turn: Player 1");
