@@ -23,6 +23,8 @@ export function TruthOrDarePage() {
   const [completed, setCompleted] = useState(0);
   const [skipped, setSkipped] = useState(0);
   const [intensityFilter, setIntensityFilter] = useState<"all" | "light" | "medium" | "deep">("all");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | "lighthearted" | "growth">("all");
+  const availableCards = cards.filter((item) => (intensityFilter === "all" || item.intensity === intensityFilter) && (categoryFilter === "all" || item.category === categoryFilter));
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     intro: fa ? "بازیکن فعال حقیقت یا جرئت را انتخاب می‌کند. انجام هر چالش اختیاری است؛ رد کردن یا پایان دادن همیشه مجاز است." : "The active player chooses Truth or Dare. Every prompt is optional, and skipping or ending is always allowed.",
@@ -40,6 +42,7 @@ export function TruthOrDarePage() {
     rematch: fa ? "بازی دوباره" : "Play again",
     safety: fa ? "هیچ‌کس مجبور به پاسخ‌گویی یا انجام چالش نیست." : "No one is required to answer or complete a challenge.",
     intensity: fa ? "سطح محتوا" : "Content intensity", all: fa ? "همه" : "All", light: fa ? "سبک" : "Light", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
+    category: fa ? "دسته محتوا" : "Content category", lighthearted: fa ? "سرگرم‌کننده" : "Lighthearted", growth: fa ? "رشد و ارتباط" : "Growth & connection", noPrompts: fa ? "برای این فیلترها محتوایی نیست." : "No prompts match these filters.",
   };
   const begin = () => {
     setActive("player-1");
@@ -52,7 +55,7 @@ export function TruthOrDarePage() {
     setPhase("choosing");
   };
   const choose = (nextMode: Mode) => {
-    const deck = cards.filter((item) => item.id.startsWith(`tod-${nextMode}-`) && (intensityFilter === "all" || item.intensity === intensityFilter));
+    const deck = availableCards.filter((item) => item.id.startsWith(`tod-${nextMode}-`));
     const selection = selectNextCard(deck, usedIds);
     if (!selection) {
       setPhase("finished");
@@ -93,7 +96,7 @@ export function TruthOrDarePage() {
         <label>{fa ? "بازیکن اول" : "Player 1"}<input maxLength={24} value={names["player-1"]} onChange={(e)=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
-      <p>{copy.safety}</p><fieldset className="social-game-actions"><legend>{copy.intensity}</legend>{(["all","light","medium","deep"] as const).map((value)=><button key={value} type="button" className={intensityFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setIntensityFilter(value)}>{copy[value]}</button>)}</fieldset><button className="button button-primary" type="button" onClick={begin}>{copy.start}</button>
+      <p>{copy.safety}</p><fieldset className="social-game-actions"><legend>{copy.intensity}</legend>{(["all","light","medium","deep"] as const).map((value)=><button key={value} type="button" className={intensityFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setIntensityFilter(value)}>{copy[value]}</button>)}</fieldset><fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","lighthearted","growth"] as const).map((value)=><button key={value} type="button" className={categoryFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setCategoryFilter(value)}>{copy[value]}</button>)}</fieldset>{availableCards.length===0 && <p role="status">{copy.noPrompts}</p>}<button className="button button-primary" type="button" disabled={availableCards.length===0} onClick={begin}>{copy.start}</button>
     </div>}
     {phase === "choosing" && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round} / 8</span><span>{copy.turn}: {names[active]}</span></div>
