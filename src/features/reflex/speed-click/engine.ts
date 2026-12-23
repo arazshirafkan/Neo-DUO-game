@@ -29,7 +29,9 @@ function validateState(value: unknown): value is SpeedClickState {
     const best = bestRound[id];
     return Number.isSafeInteger(round) && (round as number) >= 0 && (round as number) <= 3 &&
       Number.isSafeInteger(total) && (total as number) >= 0 && (total as number) <= 3000 &&
-      Number.isSafeInteger(best) && (best as number) >= 0 && (best as number) <= 1000;
+      Number.isSafeInteger(best) && (best as number) >= 0 && (best as number) <= 1000 &&
+      (best as number) <= (total as number) && (total as number) <= (round as number) * 1000 &&
+      ((round as number) > 0 || ((total as number) === 0 && (best as number) === 0));
   });
 }
 
