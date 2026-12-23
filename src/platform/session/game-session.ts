@@ -74,12 +74,22 @@ export class GameSession<State, Action> {
     return () => { this.listeners.delete(listener); };
   }
 
-  start(): GameSessionSnapshot<State> {
+  start(initialStateOverride?: State): GameSessionSnapshot<State> {
     if (this.status !== "ready") throw new Error("Only a ready session can be started.");
-    const initialState = this.game.engine.createInitialState(cloneData(this.players));
+    const initialState = initialStateOverride === undefined
+      ? this.game.engine.createInitialState(cloneData(this.players))
+      : cloneData(initialStateOverride);
     this.assertValidState(initialState);
     const initialResult = this.game.engine.getResult(cloneData(initialState));
     this.assertValidResult(initialResult);
+    const startingPlayerId = this.game.engine.getStartingPlayerId?.(
+      cloneData(initialState),
+      cloneData(this.players),
+    ) ?? this.players[0]!.id;
+    if (!this.players.some((player) => player.id === startingPlayerId)) {
+      throw new RangeError("Game engine selected a starting player outside this session.");
+    }
+    this.turns.restore(startingPlayerId, 1);
     this.history.length = 0;
     this.state = cloneData(initialState);
     this.result = initialResult ? cloneData(initialResult) : null;
