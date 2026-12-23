@@ -43,6 +43,7 @@ export interface BackgammonCopy {
   readonly gammonWin: string;
   readonly backgammonWin: string;
   readonly doubleDrop: string;
+  readonly doubleOffered: string;
   readonly persistenceWarning: string;
   readonly rollAgain: string;
   readonly passDevice: string;
@@ -92,6 +93,7 @@ const en: BackgammonCopy = {
   gammonWin: "Gammon",
   backgammonWin: "Backgammon",
   doubleDrop: "The double was declined.",
+  doubleOffered: "Your opponent has offered a double.",
   persistenceWarning: "Game progress could not be saved in this browser. You can keep playing, but a reload may lose this game.",
   rollAgain: "Roll for the next turn",
   passDevice: "Pass the device",
@@ -141,6 +143,7 @@ const fa: BackgammonCopy = {
   gammonWin: "گامون",
   backgammonWin: "بک‌گامون",
   doubleDrop: "پیشنهاد دوبرابر رد شد.",
+  doubleOffered: "حریف پیشنهاد دوبرابر داده است.",
   persistenceWarning: "ذخیره پیشرفت بازی در این مرورگر ممکن نشد. می‌توانی ادامه بدهی، اما با بارگذاری دوباره ممکن است بازی از دست برود.",
   rollAgain: "برای نوبت بعد تاس بریز",
   passDevice: "دستگاه را بده",
