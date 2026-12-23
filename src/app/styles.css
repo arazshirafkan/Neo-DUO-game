@@ -96,6 +96,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-player { position: absolute; display: flex; width: 156px; height: 210px; flex-direction: column; justify-content: space-between; padding: 18px; border-radius: 16px; color: #171914; box-shadow: 0 28px 65px rgb(0 0 0 / 30%); }
 .hero-player-one { z-index: 1; background: var(--lime); transform: rotate(-12deg) translate(-62px, -2px); }
 .hero-player-two { background: var(--pink); transform: rotate(12deg) translate(65px, 8px); }
+.hero-swords { font-size: 30px; font-weight: 900; }
 .hero-player small { font-size: 9px; font-weight: 900; letter-spacing: 2px; }
 .hero-player strong { font-size: 53px; font-weight: 850; letter-spacing: -3px; }
 .hero-versus { z-index: 2; display: grid; width: 68px; height: 68px; place-items: center; border: 1px solid rgb(255 255 255 / 25%); border-radius: 50%; color: var(--text); background: var(--surface-raised); box-shadow: 0 14px 36px rgb(0 0 0 / 30%); font-size: 17px; font-weight: 900; }
