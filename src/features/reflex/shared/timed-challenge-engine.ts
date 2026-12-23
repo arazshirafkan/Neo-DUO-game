@@ -43,7 +43,7 @@ function isTimedChallenge(value: unknown): value is TimedChallenge {
   );
 }
 
-function hasTwoPlayerMaps(state: Record<string, unknown>, players: readonly Player[]): boolean {
+function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
   const rounds = state.rounds;
   const scores = state.scores;
   const correctAnswers = state.correctAnswers;
@@ -51,7 +51,7 @@ function hasTwoPlayerMaps(state: Record<string, unknown>, players: readonly Play
   const totalTimes = state.totalTimes;
   if (!isRecord(rounds) || !isRecord(scores) || !isRecord(correctAnswers) ||
       !isRecord(bestTimes) || !isRecord(totalTimes)) return false;
-  const ids = players.map((player) => player.id);
+  const ids = Object.keys(rounds);
   if (ids.length !== 2 || new Set(ids).size !== 2) return false;
   const hasExactKeys = (map: Record<string, unknown>) =>
     Object.keys(map).length === 2 && ids.every((id) => Object.hasOwn(map, id));
@@ -110,7 +110,7 @@ export function createTimedChallengeModule(
         (action.optionId === null || state.challenge.options.some((option) => option.id === action.optionId)) &&
         Number.isSafeInteger(action.responseMs) && action.responseMs >= 1 && action.responseMs <= 5_000;
     },
-    applyAction(state, playerId, action, players) {
+    applyAction(state, playerId, action) {
       const correct = action.optionId !== null && action.optionId === state.challenge.answerId;
       const points = scoreTimedAnswer(correct, action.responseMs);
       const rounds = { ...state.rounds, [playerId]: state.rounds[playerId]! + 1 };
@@ -126,7 +126,7 @@ export function createTimedChallengeModule(
           : state.bestTimes[playerId],
       };
       const totalTimes = { ...state.totalTimes, [playerId]: state.totalTimes[playerId]! + action.responseMs };
-      const pairedRoundComplete = players.every((player) => rounds[player.id]! > state.challengeIndex);
+      const pairedRoundComplete = Object.keys(rounds).every((id) => rounds[id]! > state.challengeIndex);
       const challengeIndex = pairedRoundComplete ? state.challengeIndex + 1 : state.challengeIndex;
       return {
         ...state,
@@ -139,24 +139,24 @@ export function createTimedChallengeModule(
         totalTimes,
       };
     },
-    getResult(state, players) {
-      if (!players.every((player) => state.rounds[player.id] === state.maxRounds)) return null;
-      const [first, second] = players;
-      const firstScore = state.scores[first!.id]!;
-      const secondScore = state.scores[second!.id]!;
+    getResult(state) {
+      const [first, second] = Object.keys(state.rounds);
+      if (!first || !second || state.rounds[first] !== state.maxRounds || state.rounds[second] !== state.maxRounds) return null;
+      const firstScore = state.scores[first]!;
+      const secondScore = state.scores[second]!;
       if (firstScore === secondScore) return { type: "draw", reason: "equal-timed-challenge-score" };
       return {
         type: "win",
-        winnerId: firstScore > secondScore ? first!.id : second!.id,
+        winnerId: firstScore > secondScore ? first : second,
         reason: "highest-timed-challenge-score",
       };
     },
-    validateState(value, players) {
+    validateState(value) {
       if (!isRecord(value) || value.maxRounds !== 5 || !Number.isSafeInteger(value.challengeIndex) ||
           (value.challengeIndex as number) < 0 || (value.challengeIndex as number) > 5 ||
-          !isTimedChallenge(value.challenge) || !hasTwoPlayerMaps(value, players)) return false;
+          !isTimedChallenge(value.challenge) || !hasTwoPlayerMaps(value)) return false;
       const rounds = value.rounds as Record<string, number>;
-      return value.challengeIndex === Math.min(...players.map((player) => rounds[player.id]!));
+      return value.challengeIndex === Math.min(...Object.values(rounds));
     },
   };
 
