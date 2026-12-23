@@ -36,7 +36,7 @@ export function SocialGamePage({ gameId }: Props) {
     safety: fa ? "هر دو نفر می‌توانند هر پرسشی را رد کنند یا بازی را متوقف کنند. پاسخ‌ها فقط روی همین دستگاه نمایش داده می‌شوند." : "Either player can skip any prompt or stop. Answers are handled only on this device.",
     deckMode: fa ? "نوع کارت" : "Prompt type", truth: fa ? "حقیقت" : "Truth", dare: fa ? "جرئت" : "Dare", mixed: fa ? "ترکیبی" : "Mixed",
     matched: fa ? "هر دو یک گزینه را انتخاب کردید." : "You both chose the same option.", different: fa ? "انتخاب‌ها متفاوت بود؛ هر دو پاسخ معتبرند." : "You chose differently. Both answers are valid.",
-    intensity: fa ? "عمق پرسش" : "Question depth", all: fa ? "همه" : "All", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
+    intensity: fa ? "عمق پرسش" : "Question depth", all: fa ? "همه" : "All", light: fa ? "سبک" : "Light", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
     category: fa ? "دسته‌بندی" : "Category", travel: fa ? "سفر" : "Travel", lifestyle: fa ? "سبک زندگی" : "Lifestyle", time: fa ? "زمان" : "Time", learning: fa ? "یادگیری" : "Learning", food: fa ? "خوراکی" : "Food", entertainment: fa ? "سرگرمی" : "Entertainment", habits: fa ? "عادت‌ها" : "Habits",
   };
   if (!game || !cards.length) return null;
