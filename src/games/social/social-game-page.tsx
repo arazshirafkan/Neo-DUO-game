@@ -1,0 +1,74 @@
+import { useReducer, useState } from "react";
+import { ArrowLeft, SkipForward, X, RefreshCw } from "lucide-react";
+import { getGame } from "../../catalog/game-catalog";
+import { useAppSettings } from "../../app/providers/use-app-settings";
+import { createSocialSession, reduceSocialSession } from "./shared/session";
+import { SOCIAL_GAME_CONTENT } from "./social-game-content";
+import type { SocialGameId } from "./shared/content";
+import "./social-game.css";
+
+interface Props { gameId: SocialGameId }
+export function SocialGamePage({ gameId }: Props) {
+  const { settings } = useAppSettings();
+  const fa = settings.locale === "fa";
+  const game = getGame(gameId);
+  const cards = SOCIAL_GAME_CONTENT[gameId];
+  const [session, dispatch] = useReducer(reduceSocialSession, gameId, (id) => createSocialSession(id, 4));
+  const [answer, setAnswer] = useState("");
+  const [handoff, setHandoff] = useState(false);
+  const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
+  const copy = {
+    start: fa ? "شروع بازی" : "Start game", round: fa ? "دور" : "Round",
+    turn: fa ? "نوبت" : "Turn", submit: fa ? "ثبت پاسخ خصوصی" : "Submit private answer",
+    placeholder: fa ? "پاسخ خود را بنویسید…" : "Write your answer…",
+    pass: fa ? "دستگاه را به نفر بعد بدهید" : "Pass the device to the next player",
+    passBody: fa ? "پاسخ قبلی پنهان است. نفر بعدی می‌تواند پاسخ خودش را ثبت کند." : "The previous answer is hidden. The next player can now submit.",
+    continue: fa ? "ادامه" : "Continue", reveal: fa ? "پاسخ‌ها" : "Answers revealed",
+    next: fa ? "دور بعد" : "Next round", skip: fa ? "رد کردن" : "Skip",
+    stop: fa ? "پایان بازی" : "End game", done: fa ? "بازی تمام شد" : "Game complete",
+    again: fa ? "شروع دوباره" : "Play again", back: fa ? "بازگشت به بازی‌ها" : "Back to games",
+    player1: fa ? "بازیکن اول" : "Player 1", player2: fa ? "بازیکن دوم" : "Player 2",
+    safety: fa ? "هر دو نفر می‌توانند هر پرسشی را رد کنند یا بازی را متوقف کنند. پاسخ‌ها فقط روی همین دستگاه نمایش داده می‌شوند." : "Either player can skip any prompt or stop. Answers are handled only on this device.",
+  };
+  if (!game || !cards.length) return null;
+  const activeName = session.activePlayer === "player-1" ? names["player-1"] : names["player-2"];
+  const submit = (value: string) => {
+    if (!value.trim()) return;
+    const first = session.answers["player-1"] === undefined && session.answers["player-2"] === undefined;
+    dispatch({ type: "submit", player: session.activePlayer, answer: value });
+    setAnswer("");
+    if (first) setHandoff(true);
+  };
+  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); };
+  return <section className="social-game page-stack" aria-labelledby="social-game-title">
+    <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
+    <header className="social-game-header"><span className="eyebrow">{fa ? "بازی اجتماعی · دونفره" : "SOCIAL GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p></header>
+    {session.phase === "ready" && <div className="social-game-panel">
+      <h2>{fa ? "آماده‌اید؟" : "Ready to play?"}</h2><p>{copy.safety}</p>
+      <div className="social-player-fields">
+        <label>{copy.player1}<input maxLength={24} value={names["player-1"]} onChange={e=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
+        <label>{copy.player2}<input maxLength={24} value={names["player-2"]} onChange={e=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
+      </div>
+      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards})}>{copy.start}</button>
+    </div>}
+    {session.phase === "answering" && session.currentCard && <div className="social-game-panel">
+      <div className="social-game-topline"><span>{copy.round} {session.round} / {session.rounds}</span><span>{copy.turn}: {activeName}</span></div>
+      {handoff ? <div className="social-handoff" role="status"><h2>{copy.pass}</h2><p>{copy.passBody}</p><button className="button button-primary" type="button" onClick={()=>setHandoff(false)}>{copy.continue}</button></div> : <>
+        <span className="eyebrow">{session.currentCard.intensity === "deep" ? (fa ? "عمیق" : "DEEP") : session.currentCard.intensity === "medium" ? (fa ? "متوسط" : "MEDIUM") : (fa ? "سبک" : "LIGHT")}</span>
+        <h2>{session.currentCard.prompt[settings.locale]}</h2>
+        {session.currentCard.choices?.length ? <div className="social-game-actions">{session.currentCard.choices.map(option=><button key={option.id} className={answer===option.id?"button button-primary":"button button-secondary"} type="button" onClick={()=>setAnswer(option.id)}>{option.label[settings.locale]}</button>)}</div> : null}
+        <label className="social-answer-label"><span>{activeName}</span><input autoComplete="off" maxLength={500} value={answer} onChange={e=>setAnswer(e.target.value)} placeholder={copy.placeholder} onKeyDown={e=>{if(e.key==="Enter")submit(answer)}}/></label>
+        <div className="social-game-actions">
+          <button className="button button-primary" type="button" disabled={!answer.trim()} onClick={()=>submit(session.currentCard?.choices?.find(c=>c.id===answer)?.label[settings.locale] ?? answer)}>{copy.submit}</button>
+          <button className="button button-secondary" type="button" onClick={()=>{dispatch({type:"skip",cards});setAnswer("");setHandoff(false)}}><SkipForward size={16}/>{copy.skip}</button>
+          <button className="button button-ghost" type="button" onClick={()=>{dispatch({type:"finish"});setAnswer("");setHandoff(false)}}><X size={16}/>{copy.stop}</button>
+        </div>
+      </>}
+    </div>}
+    {session.phase === "revealed" && <div className="social-game-panel"><h2>{copy.reveal}</h2>
+      <div className="social-answer-reveal"><div><small>{names["player-1"]}</small><strong>{session.answers["player-1"]}</strong></div><div><small>{names["player-2"]}</small><strong>{session.answers["player-2"]}</strong></div></div>
+      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards});setAnswer("")}}>{copy.next}</button>
+    </div>}
+    {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.done}</span><h2>{game.title[settings.locale]}</h2><p>{fa ? "ممنون که با هم بازی کردید." : "Thanks for playing together."}</p><button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.again}</button></div>}
+  </section>;
+}
