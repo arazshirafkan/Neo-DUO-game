@@ -32,7 +32,7 @@ describe("Guess the Picture gameplay", () => {
     fireEvent.click(screen.getByRole("button", { name: /skip riddle/i }));
     expect(screen.getByText(/that was not the answer/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /next riddle/i }));
-    expect(screen.getByText(/guesser: player 2/i)).toBeInTheDocument();
+    expect(screen.getByText((_, element) => element?.classList.contains("social-player-badge") === true && element.textContent?.replace(/\\s+/g, " ").includes("Guesser: Player 2") === true)).toBeInTheDocument();
   });
 
   it("reveals the answer when the timer expires", () => {
