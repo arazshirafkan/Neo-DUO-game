@@ -86,6 +86,15 @@ describe("social session lifecycle", () => {
     expect(getSocialSessionSnapshot(answered).answers).toEqual({});
   });
 
+
+  it("supports a game-specific round limit for filtered decks", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who", 5), { type: "start", cards, rounds: 1 });
+    expect(started.rounds).toBe(1);
+    const first = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "A" });
+    const second = reduceSocialSession(first, { type: "submit", player: "player-2", answer: "B" });
+    expect(reduceSocialSession(second, { type: "next", cards }).phase).toBe("finished");
+  });
+
   it("does not allow actions after the session is finished", () => {
     const state = { ...createSocialSession("who-knows-who"), phase: "finished" as const };
     expect(reduceSocialSession(state, { type: "start", cards })).toEqual(state);
