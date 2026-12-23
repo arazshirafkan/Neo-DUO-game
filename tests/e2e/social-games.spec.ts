@@ -34,7 +34,7 @@ test("Who Knows Who keeps answers private until both players submit", async ({ p
   await page.getByRole("textbox").fill("tea");
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await expect(page.getByRole("heading", { name: /round reveal/i })).toBeVisible();
-  await expect(page.getByText("Tea")).toBeVisible();
+  await expect(page.getByText("Tea", { exact: true })).toBeVisible();
   await expect(page.getByText("tea", { exact: true })).toBeVisible();
   await expect(page.getByText(/correct prediction/i)).toBeVisible();
 });
