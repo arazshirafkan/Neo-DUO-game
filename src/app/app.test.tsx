@@ -87,7 +87,7 @@ describe("ARAZ DUO product experience", () => {
     Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
     renderApp();
     expect(await screen.findByRole("status")).toHaveTextContent(/you are offline/i);
-    expect(screen.getByRole("link", { name: /explore the collection/i })).toBeEnabled();
+    expect(screen.getByRole("link", { name: /explore the collection/i })).toBeInTheDocument();
   });
 
   it("opens pack and game detail routes without advertising unfinished games as playable", async () => {
