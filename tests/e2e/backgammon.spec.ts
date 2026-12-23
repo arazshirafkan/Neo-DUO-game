@@ -38,6 +38,12 @@ async function installBackgammonContext(page: import("@playwright/test").Page) {
 }
 
 test("Backgammon plays a legal move, restores IndexedDB state, and falls back to LocalStorage", async ({ page }) => {
+  page.on("console", (message) => {
+    if (message.type() === "warning" || message.type() === "error") {
+      console.log(`BROWSER ${message.type()}: ${message.text()}`);
+    }
+  });
+  page.on("pageerror", (error) => console.log(`BROWSER PAGE ERROR: ${error.message}`));
   await installBackgammonContext(page);
   await page.goto("/#/play/backgammon");
 
