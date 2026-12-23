@@ -4,7 +4,7 @@ import { assertTwoPlayers, isRecord, otherPlayerId } from "../shared";
 export interface NimState {
   readonly piles: readonly number[];
   readonly playerIds: readonly [string, string];
-  readonly moveCount: number;
+  readonly objectsTaken: number;
   readonly lastPlayerId: string | null;
 }
 
@@ -21,14 +21,14 @@ function validateState(value: unknown): value is NimState {
   const piles = value["piles"];
   return typeof ids[0] === "string" && typeof ids[1] === "string" && ids[0] !== ids[1] &&
     piles.every((pile) => Number.isSafeInteger(pile) && (pile as number) >= 0 && (pile as number) <= 5) &&
-    Number.isSafeInteger(value["moveCount"]) && value["moveCount"] === 12 - piles.reduce((sum, pile) => sum + (pile as number), 0) &&
+    Number.isSafeInteger(value["objectsTaken"]) && value["objectsTaken"] === 12 - piles.reduce((sum, pile) => sum + (pile as number), 0) &&
     (value["lastPlayerId"] === null || value["lastPlayerId"] === ids[0] || value["lastPlayerId"] === ids[1]);
 }
 
 export const nimEngine: GameEngine<NimState, NimAction> = {
   createInitialState(players: readonly Player[]) {
     assertTwoPlayers(players, "Nim");
-    return { piles: [3, 4, 5], playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0, lastPlayerId: null };
+    return { piles: [3, 4, 5], playerIds: [players[0]!.id, players[1]!.id] as const, objectsTaken: 0, lastPlayerId: null };
   },
   getLegalActions(state, playerId) {
     if (!state.playerIds.includes(playerId)) return [];
@@ -46,7 +46,7 @@ export const nimEngine: GameEngine<NimState, NimAction> = {
     if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal Nim move.");
     const piles = [...state.piles];
     piles[action.pileIndex] = piles[action.pileIndex]! - action.count;
-    return { ...state, piles, moveCount: state.moveCount + 1, lastPlayerId: playerId };
+    return { ...state, piles, objectsTaken: state.objectsTaken + action.count, lastPlayerId: playerId };
   },
   getResult(state) {
     if (state.piles.some((pile) => pile > 0)) return null;
