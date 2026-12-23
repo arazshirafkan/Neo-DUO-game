@@ -46,7 +46,7 @@ export const ticTacToeEngine: GameEngine<TicTacToeState, TicTacToeAction> = {
     return { board: Array.from({ length: 9 }, () => null), playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0 };
   },
   getLegalActions(state, playerId) {
-    if (winnerId(state) || state.moveCount >= 9) return [];
+    if (!state.playerIds.includes(playerId) || winnerId(state) || state.moveCount >= 9) return [];
     return state.board.flatMap((cell, index) => cell === null ? [{ type: "place" as const, index }] : []);
   },
   isActionLegal(state, playerId, action) {
@@ -60,7 +60,7 @@ export const ticTacToeEngine: GameEngine<TicTacToeState, TicTacToeAction> = {
     if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal Tic Tac Toe move.");
     const board = [...state.board];
     board[action.index] = playerId;
-    return { board, moveCount: state.moveCount + 1 };
+    return { board, playerIds: state.playerIds, moveCount: state.moveCount + 1 };
   },
   getResult(state) {
     const winner = winnerId(state);
