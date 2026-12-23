@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { ArrowLeft, ArrowRight, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
@@ -40,7 +40,7 @@ function ReactionDuelSession({
   readonly session: GameSession<ReactionDuelState, ReactionDuelAction>;
   readonly players: readonly { readonly id: string; readonly name: string }[];
   readonly playerNames: readonly string[];
-  readonly setPlayerNames: React.Dispatch<React.SetStateAction<string[]>>;
+  readonly setPlayerNames: Dispatch<SetStateAction<string[]>>;
   readonly t: (key: MessageKey) => string;
   readonly persian: boolean;
 }) {
