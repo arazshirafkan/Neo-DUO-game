@@ -47,7 +47,7 @@ test("starts a match, enters a token on six, grants a bonus roll and restores th
   await expect(page.locator(".ludo-bonus-pill")).toBeVisible();
   await expect(page.getByRole("button", { name: /Player one.*Token 1$/ })).toBeDisabled();
   await page.getByRole("button", { name: "Roll dice" }).click();
-  const movedToken = page.getByRole("button", { name: "Player one, Token 1" });
+  const movedToken = page.getByRole("button", { name: /Player one.*Token 1$/ });
   await expect(movedToken).toBeEnabled();
   await movedToken.click();
   await expect(page.locator(".ludo-turn-card")).toContainText("Player two · Yellow");
