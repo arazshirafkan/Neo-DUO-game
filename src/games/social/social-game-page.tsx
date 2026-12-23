@@ -96,7 +96,7 @@ export function SocialGamePage({ gameId }: Props) {
     {session.phase === "revealed" && <div className="social-game-panel"><h2>{copy.reveal}</h2>
       <div className="social-answer-reveal"><div><small>{names["player-1"]}</small><strong>{session.answers["player-1"]}</strong></div><div><small>{names["player-2"]}</small><strong>{session.answers["player-2"]}</strong></div></div>
       {(gameId === "would-you-rather" || gameId === "this-or-that") && <p role="status">{session.answers["player-1"] === session.answers["player-2"] ? copy.matched : copy.different}</p>}
-      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards:sessionCards});setAnswer("")}}>{copy.next}</button>
+      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards:sessionCards});setAnswer("");setShowDiscussion(false)}}>{copy.next}</button>
     </div>}
     {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.done}</span><h2>{game.title[settings.locale]}</h2><p>{fa ? "ممنون که با هم بازی کردید." : "Thanks for playing together."}</p>{choiceGame && <div className="social-final-score"><strong>{copy.matches}: {choiceStats.matches}</strong><strong>{copy.differences}: {choiceStats.differences}</strong></div>}<button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.again}</button></div>}
   </section>;
