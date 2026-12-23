@@ -12,6 +12,11 @@ async function restoreFromRepository<State, Action>(
   session: GameSession<State, Action>,
   gameId: string,
 ): Promise<RestoreAttempt> {
+  // React StrictMode can re-run mount effects while preserving this session instance.
+  // If an earlier effect already restored it, never restore the same snapshot twice:
+  // GameSession.restore intentionally accepts only a ready session.
+  if (session.snapshot().status !== "ready") return "restored";
+
   const saved = await repository.load<State>(gameId);
   if (saved.status === "missing") return "missing";
   if (saved.status === "invalid") {
