@@ -1,4 +1,4 @@
-name: Temporary npm lockfile sync
+name: Temporary npm lockfile sync # lockfile refresh
 
 on:
   push:
