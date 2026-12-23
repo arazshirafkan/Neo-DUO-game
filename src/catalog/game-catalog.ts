@@ -31,6 +31,14 @@ export const GAME_PACK_CATALOG: readonly GamePackDefinition[] = [
 ];
 
 const planned = "planned" as const;
+const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
+  "reaction-duel",
+  "speed-click",
+  "color-rush",
+  "memory-flash",
+  "quick-math-duel",
+  "pattern-race",
+]);
 const game = (
   id: string,
   pack: GamePack,
@@ -45,7 +53,7 @@ const game = (
   title,
   description,
   icon,
-  status: planned,
+  status: PLAYABLE_GAME_IDS.has(id) ? "playable" : planned,
   nameKey: `games.${id}.name`,
   descriptionKey: `games.${id}.description`,
   minPlayers: 2,
@@ -55,7 +63,7 @@ const game = (
 });
 
 export const GAME_CATALOG: readonly CatalogGame[] = [
-  { ...game("reaction-duel", "reflex", { en: "Reaction Duel", fa: "دوئل واکنش" }, { en: "Hit the signal first. Stay sharp and don't jump the gun.", fa: "زودتر از حریف به علامت واکنش نشان بده، اما عجله نکن." }, "zap", 2, ["speed", "reaction"]), status: "playable" },
+  game("reaction-duel", "reflex", { en: "Reaction Duel", fa: "دوئل واکنش" }, { en: "Hit the signal first. Stay sharp and don't jump the gun.", fa: "زودتر از حریف به علامت واکنش نشان بده، اما عجله نکن." }, "zap", 2, ["speed", "reaction"]),
   game("speed-click", "reflex", { en: "Speed Click", fa: "کلیک سرعتی" }, { en: "A rapid-fire clicking race with a clean scoreline.", fa: "مسابقه کلیک سریع با امتیازدهی دقیق." }, "mouse-pointer-click", 2, ["speed"]),
   game("color-rush", "reflex", { en: "Color Rush", fa: "هجوم رنگ‌ها" }, { en: "Match the right color under pressure.", fa: "زیر فشار زمان، رنگ درست را پیدا کن." }, "palette", 3, ["focus"]),
   game("memory-flash", "reflex", { en: "Memory Flash", fa: "حافظه برق‌آسا" }, { en: "Remember the sequence and beat the other player.", fa: "دنباله را به خاطر بسپار و از حریف جلو بزن." }, "brain", 4, ["memory"]),
