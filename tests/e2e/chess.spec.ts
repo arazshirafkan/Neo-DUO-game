@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -26,7 +26,7 @@ async function openChess(page: Page) {
   return page.getByRole("grid", { name: "Chess board" });
 }
 
-async function playMove(board: ReturnType<Page["getByRole"]>, from: RegExp, to: RegExp) {
+async function playMove(board: Locator, from: RegExp, to: RegExp) {
   await board.getByRole("gridcell", { name: from }).click();
   await board.getByRole("gridcell", { name: to }).click();
 }
