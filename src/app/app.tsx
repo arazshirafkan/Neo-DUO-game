@@ -73,7 +73,7 @@ export function App() {
         </div>
       </header>
 
-      <main id="main-content" className="app-content">
+      <main id="main-content" className="app-content" dir={isPersian ? "rtl" : "ltr"}>
         {route.name === "home" && <HomePage />}
         {route.name === "library" && <LibraryPage />}
         {route.name === "settings" && <SettingsPage />}
