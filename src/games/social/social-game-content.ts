@@ -9,14 +9,14 @@ const choice = (id: string, fa: string, en: string) => ({ id, label: { fa, en } 
 export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialContentCard[]>> = {
   "who-knows-who": [],
   "truth-or-dare": [
-    card("tod-truth-1","truth-or-dare","یک عادت کوچک و بامزه‌ات که کمتر کسی می‌داند چیست؟","What is a small, funny habit of yours that few people know?","light"),
-    card("tod-truth-2","truth-or-dare","کدام مهارت را دوست داری یاد بگیری؟","What skill would you love to learn?","light"),
-    card("tod-dare-1","truth-or-dare","در ۲۰ ثانیه یک تبلیغ خلاقانه برای یک وسیله معمولی اجرا کن.","Act out a creative 20-second advert for an ordinary object.","light","challenge"),
-    card("tod-dare-2","truth-or-dare","یک داستان کوتاه را با صدای گوینده مستند تعریف کن.","Tell a short story in a dramatic documentary voice.","light","challenge"),
-    card("tod-truth-3","truth-or-dare","کدام هدف کوچک را مدام عقب می‌اندازی و اولین قدمش چیست؟","What small goal do you keep postponing, and what is its first step?","medium"),
-    card("tod-truth-4","truth-or-dare","کدام ارزش شخصی را حتی در روزهای سخت می‌خواهی حفظ کنی؟","Which personal value do you want to protect even on difficult days?","deep"),
-    card("tod-dare-3","truth-or-dare","در یک دقیقه یک پرتره بامزه از نفر مقابل بکشید.","Draw a playful one-minute portrait of the other player.","medium","challenge"),
-    card("tod-dare-4","truth-or-dare","یک تعریف صادقانه و مشخص از نفر مقابل بگو و دلیلش را توضیح بده.","Give the other player a sincere, specific compliment and explain why.","deep","challenge"),
+    card("tod-truth-1","truth-or-dare","یک عادت کوچک و بامزه‌ات که کمتر کسی می‌داند چیست؟","What is a small, funny habit of yours that few people know?","light","question",undefined,"lighthearted"),
+    card("tod-truth-2","truth-or-dare","کدام مهارت را دوست داری یاد بگیری؟","What skill would you love to learn?","light","question",undefined,"lighthearted"),
+    card("tod-dare-1","truth-or-dare","در ۲۰ ثانیه یک تبلیغ خلاقانه برای یک وسیله معمولی اجرا کن.","Act out a creative 20-second advert for an ordinary object.","light","challenge",undefined,"lighthearted"),
+    card("tod-dare-2","truth-or-dare","یک داستان کوتاه را با صدای گوینده مستند تعریف کن.","Tell a short story in a dramatic documentary voice.","light","challenge",undefined,"lighthearted"),
+    card("tod-truth-3","truth-or-dare","کدام هدف کوچک را مدام عقب می‌اندازی و اولین قدمش چیست؟","What small goal do you keep postponing, and what is its first step?","medium","question",undefined,"growth"),
+    card("tod-truth-4","truth-or-dare","کدام ارزش شخصی را حتی در روزهای سخت می‌خواهی حفظ کنی؟","Which personal value do you want to protect even on difficult days?","deep","question",undefined,"growth"),
+    card("tod-dare-3","truth-or-dare","در یک دقیقه یک پرتره بامزه از نفر مقابل بکشید.","Draw a playful one-minute portrait of the other player.","medium","challenge",undefined,"growth"),
+    card("tod-dare-4","truth-or-dare","یک تعریف صادقانه و مشخص از نفر مقابل بگو و دلیلش را توضیح بده.","Give the other player a sincere, specific compliment and explain why.","deep","challenge",undefined,"growth"),
   ],
   "word-battle": [
     card("word-food","word-battle","در نوبت خود یک خوراکی با حرف «م» نام ببر؛ تکرار ممنوع.","Name a food beginning with M on your turn. No repeats."),
