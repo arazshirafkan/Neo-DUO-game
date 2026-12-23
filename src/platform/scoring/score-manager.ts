@@ -26,6 +26,7 @@ export class ScoreManager {
   addPoints(playerId: string, points: number): number {
     if (!Number.isFinite(points)) throw new TypeError("Points must be a finite number.");
     const next = this.requirePlayer(playerId) + points;
+    if (!Number.isFinite(next)) throw new RangeError("Score total exceeds the supported numeric range.");
     this.scores.set(playerId, next);
     return next;
   }
