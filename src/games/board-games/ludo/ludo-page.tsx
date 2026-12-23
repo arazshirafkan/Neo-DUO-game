@@ -31,7 +31,7 @@ export function LudoPage() {
   const legalTokenIndexes = legalActions.flatMap((action) => action.type === "move" ? [action.tokenIndex] : []);
   const displayPlayers = snapshot.status === "ready" ? players : snapshot.players;
   const currentPlayer = displayPlayers.find((player) => player.id === currentPlayerId);
-  const winnerId = snapshot.result?.winnerId;
+  const winnerId = snapshot.result?.type === "win" ? snapshot.result.winnerId : null;
   const winner = displayPlayers.find((player) => player.id === winnerId);
   const resolvedTheme = theme.resolved;
   const themeStyle = {
