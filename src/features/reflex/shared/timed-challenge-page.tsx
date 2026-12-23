@@ -11,6 +11,10 @@ type ChallengeKind = "math" | "pattern";
 type ChallengeOption = { readonly id: string; readonly label: string; readonly color?: string };
 type Challenge = { readonly prompt: string; readonly options: readonly ChallengeOption[]; readonly answerId: string };
 
+const PATTERN_LABEL_KEYS: Record<string, MessageKey> = {
+  circle: "patternCircle", triangle: "patternTriangle", square: "patternSquare", diamond: "patternDiamond",
+};
+
 const PATTERN_SYMBOLS = [
   { id: "circle", label: "●", color: "#d7ff63" },
   { id: "triangle", label: "▲", color: "#81d8f5" },
@@ -28,11 +32,11 @@ function shuffled<T>(items: readonly T[]): T[] {
 }
 
 function createMathChallenge(): Challenge {
-  const operator = Math.random() < 0.5 ? "+" : "−";
-  const first = Math.floor(Math.random() * 12) + 1;
-  const secondRaw = Math.floor(Math.random() * 12) + 1;
+  const operator = ["+", "−", "×"][Math.floor(Math.random() * 3)]!;
+  const first = Math.floor(Math.random() * (operator === "×" ? 9 : 12)) + 1;
+  const secondRaw = Math.floor(Math.random() * (operator === "×" ? 9 : 12)) + 1;
   const second = operator === "−" ? Math.min(first, secondRaw) : secondRaw;
-  const answer = operator === "+" ? first + second : first - second;
+  const answer = operator === "+" ? first + second : operator === "−" ? first - second : first * second;
   const options = new Set<number>([answer]);
   while (options.size < 4) {
     const offset = Math.floor(Math.random() * 11) - 5;
@@ -47,11 +51,17 @@ function createMathChallenge(): Challenge {
 
 function createPatternChallenge(): Challenge {
   const [first, second, third, fourth] = shuffled(PATTERN_SYMBOLS);
-  const pattern = [first, second, first, second, first];
+  const patterns = [
+    { sequence: [first, second, first, second, first], answer: second },
+    { sequence: [first, first, second, second, first], answer: first },
+    { sequence: [first, second, third, first, second], answer: third },
+    { sequence: [first, second, third, second, first], answer: second },
+  ];
+  const selected = patterns[Math.floor(Math.random() * patterns.length)]!;
   return {
-    prompt: `${pattern.map((symbol) => symbol.label).join(" ")}  ?`,
+    prompt: `${selected.sequence.map((symbol) => symbol.label).join(" ")}  ?`,
     options: shuffled([first, second, third, fourth]).map((symbol) => ({ id: symbol.id, label: symbol.label, color: symbol.color })),
-    answerId: second.id,
+    answerId: selected.answer.id,
   };
 }
 
@@ -177,7 +187,7 @@ function TimedChallengeSession({
               <div className="timed-challenge-prompt">{challenge.prompt}</div>
               <div className="speed-timer" role="timer" aria-label={t("timeLeft")}>{(remainingMs / 1000).toFixed(1)}s</div>
               <div className={`timed-options ${isMath ? "timed-options--math" : "timed-options--pattern"}`} role="group" aria-label={t(isMath ? "solveNow" : "chooseNext")}>
-                {challenge.options.map((option) => <button key={option.id} type="button" className="timed-option" style={option.color ? { color: option.color } : undefined} onClick={() => answer(option.id)} aria-label={option.label}>{option.label}</button>)}
+                {challenge.options.map((option) => <button key={option.id} type="button" className="timed-option" style={option.color ? { color: option.color } : undefined} onClick={() => answer(option.id)} aria-label={isMath ? option.label : t(PATTERN_LABEL_KEYS[option.id]!)}>{option.label}</button>)}
               </div>
             </>}
           </div> : null}
