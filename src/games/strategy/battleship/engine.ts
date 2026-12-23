@@ -85,6 +85,7 @@ function validateState(value: unknown): value is BattleshipState {
   if (!ids.every((id) => Object.hasOwn(fleets, id) && Object.hasOwn(shots, id))) return false;
   if (!ids.every((id) => isFleetValid(fleets[id]))) return false;
   if (value["phase"] === "battle" && !ids.every((id) => (fleets[id] as readonly ShipPlacement[]).length === BATTLESHIP_FLEET.length)) return false;
+  if (value["phase"] === "placement" && ids.some((id) => (shots[id] as unknown[]).length > 0)) return false;
   return ids.every((id) => {
     const playerShots = shots[id];
     return Array.isArray(playerShots) &&
