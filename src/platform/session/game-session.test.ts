@@ -93,13 +93,14 @@ describe("GameSession", () => {
   });
 
   it("restores a playing session with its current player, state and turn number", () => {
-    const original = new GameSession(counterGame, players);
+    const original = new GameSession(counterGame, [{ id: "p1", name: "Araz" }, { id: "p2", name: "Kimia" }]);
     original.start();
     original.applyAction("p1", increment);
     const saved = original.snapshot();
     const restored = new GameSession(counterGame, players);
     expect(restored.restore(saved)).toMatchObject({
       status: "playing", currentPlayerId: "p2", turnNumber: 2,
+      players: [{ id: "p1", name: "Araz" }, { id: "p2", name: "Kimia" }],
       state: { count: 1, lastPlayerId: "p1" },
     });
     expect(restored.applyAction("p2", increment).ok).toBe(true);
