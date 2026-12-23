@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { ArrowLeft, ArrowRight, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
+import { usePersistentSessionSnapshot } from "../../../platform/session/use-persistent-session-snapshot";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
-import { Button, Card } from "../../../shared/ui";
+import { Button, Card, PersistenceNotice } from "../../../shared/ui";
 import { reactionDuelModule, type ReactionDuelAction, type ReactionDuelState } from "./engine";
 
 type SignalState = "waiting" | "go";
@@ -42,20 +43,23 @@ function ReactionDuelSession({
   readonly t: (key: MessageKey) => string;
   readonly persian: boolean;
 }) {
-  const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
-  const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
+  const { snapshot, persistenceStatus, persistenceError } = usePersistentSessionSnapshot(session);
+  const sessionPlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const [signal, setSignal] = useState<SignalState>("waiting");
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const signalAt = useRef<number | null>(null);
-  const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
+  const activePlayer = sessionPlayers.find((player) => player.id === snapshot.currentPlayerId);
   const gameState = snapshot.state;
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
 
-  useEffect(
-    () => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })),
-    [session],
-  );
+  useEffect(() => {
+    if (persistenceStatus !== "restored" || snapshot.status !== "ready") return;
+    const restoredNames = sessionPlayers.map((player) => player.name);
+    if (restoredNames.some((name, index) => name !== playerNames[index])) setPlayerNames(restoredNames);
+  }, [persistenceStatus, snapshot.status, snapshot.revision, playerNames, setPlayerNames]);
+
+
 
   useEffect(() => {
     if (!isPlaying || !snapshot.currentPlayerId) return;
@@ -70,7 +74,7 @@ function ReactionDuelSession({
   }, [isPlaying, snapshot.currentPlayerId, snapshot.revision]);
 
   const startGame = () => {
-    if (session.snapshot().status !== "ready") return;
+    if (persistenceStatus === "loading" || session.snapshot().status !== "ready") return;
     setSignal("waiting");
     setFeedback(null);
     signalAt.current = null;
@@ -99,7 +103,7 @@ function ReactionDuelSession({
 
   const gameResult = snapshot.result;
   const winner = gameResult?.type === "win"
-    ? players.find((player) => player.id === gameResult.winnerId)
+    ? sessionPlayers.find((player) => player.id === gameResult.winnerId)
     : null;
 
   return (
@@ -111,6 +115,7 @@ function ReactionDuelSession({
       </header>
 
       <section className="game-layout">
+        <PersistenceNotice status={persistenceStatus} hasActiveSave={snapshot.status !== "ready"} error={persistenceError} t={t} />
         <div className="game-intro">
           <div className="eyebrow"><Zap size={13} aria-hidden="true" />{t("packReflex")}</div>
           <h1>{t("reactionDuel")}<span>.</span></h1>
@@ -118,7 +123,7 @@ function ReactionDuelSession({
         </div>
 
         <div className="game-players">
-          {players.map((player, index) => (
+          {sessionPlayers.map((player, index) => (
             <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
               <div className="game-player-heading">
                 <span className={index === 0 ? "player-avatar player-avatar--lime" : "player-avatar player-avatar--pink"}>{index + 1}</span>
