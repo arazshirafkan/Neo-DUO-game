@@ -167,3 +167,13 @@ button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inh
 @keyframes reaction-pulse{0%,100%{transform:scale(.85);opacity:.5}50%{transform:scale(1.25);opacity:1}}
 @media(max-width:680px){.game-topbar{height:64px;padding-inline:18px}.game-pack-label{font-size:8px}.game-layout{width:min(100% - 32px,520px);padding-top:38px}.game-players{gap:9px;margin-top:26px}.game-player-card{padding:13px}.game-player-stats{grid-template-columns:1fr auto;gap:6px}.reaction-arena{min-height:340px;padding:22px 14px}.reaction-pad{width:min(66vw,210px)}.not-found-panel{margin:12vh 16px;padding:25px}}
 @media(max-width:390px){.game-brand{display:none}.game-players{grid-template-columns:1fr}.game-player-card{padding:15px}.game-player-stats{grid-template-columns:1fr auto 1fr auto}.game-layout{width:calc(100% - 24px)}}
+
+.speed-click-arena .reaction-active{gap:15px}
+.speed-timer{color:var(--lime);font:700 clamp(38px,6vw,58px) ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.speed-click-pad{display:flex;width:min(100%,390px);min-height:180px;align-items:center;justify-content:center;flex-direction:column;gap:12px;border:1px solid rgb(215 255 99 / 40%);border-radius:18px;color:#14170e;background:var(--lime);box-shadow:0 16px 45px rgb(215 255 99 / 14%);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.speed-click-pad:active{transform:scale(.975);box-shadow:0 8px 20px rgb(215 255 99 / 12%)}
+.speed-click-pad strong{font-size:15px;font-weight:900;letter-spacing:1px}
+.speed-click-pad span{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.speed-round-ready{display:flex;align-items:center;flex-direction:column;gap:12px;text-align:center}
+.speed-round-ready h2{margin:0;font:600 23px ui-sans-serif,system-ui,sans-serif}
+.speed-round-ready p{margin:0;color:var(--muted);font-size:11px}
