@@ -95,6 +95,19 @@ describe("social session lifecycle", () => {
     expect(reduceSocialSession(second, { type: "next", cards }).phase).toBe("finished");
   });
 
+
+  it("allows the first player to edit a private answer before the second player submits", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who"), { type: "start", cards });
+    const first = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "Old answer" });
+    expect(first.activePlayer).toBe("player-2");
+    const edited = reduceSocialSession(first, { type: "edit", player: "player-1" });
+    expect(edited.activePlayer).toBe("player-1");
+    expect(edited.answers).toEqual({});
+    const replacement = reduceSocialSession(edited, { type: "submit", player: "player-1", answer: "New answer" });
+    expect(replacement.answers["player-1"]).toBe("New answer");
+    expect(reduceSocialSession(replacement, { type: "edit", player: "player-1" }).answers["player-1"]).toBe("New answer");
+  });
+
   it("does not allow actions after the session is finished", () => {
     const state = { ...createSocialSession("who-knows-who"), phase: "finished" as const };
     expect(reduceSocialSession(state, { type: "start", cards })).toEqual(state);
