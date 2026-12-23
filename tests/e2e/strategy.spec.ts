@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("Tic Tac Toe restores a saved move after reload", async ({ page }) => {
   await page.addInitScript(async () => {
@@ -69,12 +69,12 @@ test("all six strategy games launch and render their playable boards", async ({ 
   });
 
   const games = [
-    { id: "tic-tac-toe-pro", title: /tic tac toe pro/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /tic tac toe pro/i }) },
-    { id: "connect-four", title: /connect four/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /connect four/i }) },
-    { id: "dots-and-boxes", title: /dots & boxes/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /dots & boxes/i }) },
-    { id: "reversi", title: /reversi/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: /reversi/i }) },
-    { id: "battleship", title: /battleship/i, board: (page: import("@playwright/test").Page) => page.getByRole("group", { name: "Your fleet" }) },
-    { id: "nim", title: /nim/i, board: (page: import("@playwright/test").Page) => page.getByRole("button", { name: /take 1/i }).first() },
+    { id: "tic-tac-toe-pro", title: /tic tac toe pro/i, board: (page: Page) => page.getByRole("group", { name: /tic tac toe pro/i }) },
+    { id: "connect-four", title: /connect four/i, board: (page: Page) => page.getByRole("group", { name: /connect four/i }) },
+    { id: "dots-and-boxes", title: /dots & boxes/i, board: (page: Page) => page.getByRole("group", { name: /dots & boxes/i }) },
+    { id: "reversi", title: /reversi/i, board: (page: Page) => page.getByRole("group", { name: /reversi/i }) },
+    { id: "battleship", title: /battleship/i, board: (page: Page) => page.getByRole("group", { name: "Your fleet" }) },
+    { id: "nim", title: /nim/i, board: (page: Page) => page.getByRole("button", { name: /take 1/i }).first() },
   ] as const;
 
   for (const game of games) {
