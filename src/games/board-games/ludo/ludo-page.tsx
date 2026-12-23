@@ -127,12 +127,7 @@ export function LudoPage() {
         <div>
           <p className="ludo-kicker">{copy.eyebrow}</p>
           <h1>{settings.locale === "fa" ? "منچ" : "Ludo"}</h1>
-          <p>{copy.rulesText}</p>
         </div>
-        <Card className="ludo-dice-summary">
-          <span>{copy.dice}</span>
-          <strong>{state?.lastDice ?? "—"}</strong>
-        </Card>
       </section>
 
       <section className="ludo-player-strip" aria-label={copy.playersLabel}>
