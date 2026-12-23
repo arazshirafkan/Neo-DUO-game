@@ -1,4 +1,4 @@
-import type { GameEngine, GameModule, Player } from "../../../platform/games/game-types";
+import type { GameEngine, GameModule } from "../../../platform/games/game-types";
 import { createMathChallenge, createPatternChallenge, type TimedChallenge } from "./challenge-generators";
 
 export interface TimedChallengeState {
