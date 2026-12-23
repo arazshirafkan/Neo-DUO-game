@@ -106,7 +106,7 @@ function ColorRushSession({
     setRoundActive(true);
   };
 
-  const answer = (colorId: ColorId) => {
+  const answer = (colorId: ColorId, eventTime: number) => {
     if (!roundActiveRef.current || !snapshot.currentPlayerId) return;
     const now = nowRef.current;
     if (now >= deadlineRef.current) {
@@ -165,7 +165,7 @@ function ColorRushSession({
               <div className="color-options" role="group" aria-label={t("answerNow")}>
                 {challenge.options.map((id) => {
                   const color = COLORS.find((entry) => entry.id === id)!;
-                  return <button key={id} type="button" className="color-choice" style={{ backgroundColor: color.value }} onClick={() => answer(id)} aria-label={t(color.key)} title={t(color.key)} />;
+                  return <button key={id} type="button" className="color-choice" style={{ backgroundColor: color.value }} onClick={(event) => answer(id, event.timeStamp)} aria-label={t(color.key)} title={t(color.key)} />;
                 })}
               </div>
               <p className="reaction-feedback" aria-live="polite">{t("answerNow")}</p>
