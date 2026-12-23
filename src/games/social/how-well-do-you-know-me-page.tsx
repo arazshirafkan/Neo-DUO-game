@@ -4,13 +4,13 @@ import { useAppSettings } from "../../app/providers/use-app-settings";
 import { getGame } from "../../catalog/game-catalog";
 import { createSocialSession, reduceSocialSession } from "./shared/session";
 import { SOCIAL_GAME_CONTENT } from "./social-game-content";
+import { normalizeSocialAnswer } from "./shared/normalize-answer";
 import "./social-game.css";
 
 type Player = "player-1" | "player-2";
 type QuizGameId = "how-well-do-you-know-me" | "couple-quiz";
 type QuizCategory = "all" | "preferences" | "travel" | "habits" | "planning";
 interface Props { gameId?: QuizGameId }
-const normalize = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
 
 export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: Props) {
   const { settings } = useAppSettings();
@@ -54,7 +54,7 @@ export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: P
     const isSecond = session.answers[session.activePlayer === "player-1" ? "player-2" : "player-1"] !== undefined;
     const firstValue = session.answers[author];
     dispatch({ type: "submit", player: session.activePlayer, answer });
-    if (isSecond && firstValue !== undefined && normalize(firstValue) === normalize(answer)) {
+    if (isSecond && firstValue !== undefined && normalizeSocialAnswer(firstValue) === normalize(answer)) {
       setScores((value) => ({ ...value, [guesser]: value[guesser] + 1 }));
     }
     setAnswer("");
