@@ -448,7 +448,7 @@ describe("Backgammon engine", () => {
     const finished = backgammonEngine.applyAction(state, "p1", { type: "move", from: 0, to: "off", die: 1 });
     const match = (finished as unknown as { match: MatchStateForTests }).match;
     expect(finished.phase).toBe("finished");
-    expect(match.scores.p1).toBe(6);
+    expect(match.scores["p1"]).toBe(6);
     expect(match.history[0]).toMatchObject({ points: 6, reason: "bear-off:6:3x" });
     expect(backgammonEngine.getResult(finished)?.reason).toBe("match-win:6:5");
   });
