@@ -213,6 +213,7 @@ export function LudoPage() {
                 <Dice5 size={17} />{copy.rollDice}
               </Button>
               {state.phase === "moving" ? <p>{copy.chooseToken}</p> : null}
+              {snapshot.canUndo ? <Button variant="ghost" size="sm" onClick={() => session.undoLastAction()}><RotateCcw size={14} />{copy.undo}</Button> : null}
               {state.lastEvent === "no-move" ? <p role="status">{state.turnEnded ? copy.noLegalMove : copy.noMoveBonus}</p> : null}
               {state.lastEvent === "three-sixes" ? <p className="ludo-three-sixes-note" role="status">{copy.eventThreeSixes}</p> : null}
               {state.phase === "awaiting-roll" && !state.turnEnded && state.lastDice !== null && state.lastEvent !== "three-sixes" ? (
@@ -238,6 +239,7 @@ export function LudoPage() {
           <p className="ludo-kicker">{copy.resultTitle}</p>
           <h2>{winner?.name ?? copy.winner}</h2>
           <p>{copy.eventWin}</p>
+          {snapshot.canUndo ? <Button variant="ghost" size="sm" onClick={() => session.undoLastAction()}>{copy.undo}</Button> : null}
           <Button size="lg" onClick={rematch} disabled={isRestoring}><RotateCcw size={16} />{copy.rematch}</Button>
         </Card>
       ) : null}
