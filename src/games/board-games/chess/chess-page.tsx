@@ -14,8 +14,10 @@ import { useBoardGameTheme } from "../shared/use-board-game-theme";
 import { ChessBoard } from "./chess-board";
 import { chessCopy } from "./copy";
 import {
+  CHESS_INITIAL_FEN,
   chessEngine,
   chessModule,
+  createChessStateFromPgn,
   getChessBoardView,
   getChessPositionStatus,
   type ChessAction,
@@ -56,6 +58,8 @@ export function ChessPage() {
   const [promotionRequest, setPromotionRequest] = useState<PromotionRequest | null>(null);
   const [confirmNewGame, setConfirmNewGame] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
+  const [pgnInput, setPgnInput] = useState("");
+  const [importError, setImportError] = useState("");
 
   const previewState = useMemo(() => chessEngine.createInitialState(players), [players]);
   const state = snapshot.state as ChessState | null;
@@ -154,6 +158,34 @@ export function ChessPage() {
   const choosePromotion = (promotion: ChessPromotion) => {
     const action = promotionRequest?.choices.find((choice) => choice.promotion === promotion);
     if (action) runAction(action);
+  };
+
+  const loadPgn = () => {
+    try {
+      const imported = createChessStateFromPgn(pgnInput, players);
+      if (imported.initialFen !== CHESS_INITIAL_FEN) {
+        setImportError(copy.pgnStandardOnly);
+        return;
+      }
+      session.reset();
+      session.start();
+      for (const move of imported.moveHistory) {
+        const playerId = move.color === "w" ? players[0]!.id : players[1]!.id;
+        session.applyAction(playerId, {
+          type: "move",
+          from: move.from,
+          to: move.to,
+          ...(move.promotion ? { promotion: move.promotion } : {}),
+        });
+      }
+      setSelectedSquare(null);
+      setPromotionRequest(null);
+      setPgnInput("");
+      setImportError("");
+      setCopyMessage(copy.pgnLoaded);
+    } catch {
+      setImportError(copy.invalidPgn);
+    }
   };
 
   const copyText = async (value: string) => {
@@ -297,6 +329,12 @@ export function ChessPage() {
                 <textarea readOnly value={state?.fen ?? previewState.fen} rows={2} aria-label={copy.fen} />
               </label>
               <Button variant="ghost" size="sm" onClick={() => void copyText(state?.fen ?? previewState.fen)}><Copy size={14} />{copy.copy}</Button>
+              <label>{copy.importPgn}
+                <textarea value={pgnInput} onChange={(event) => setPgnInput(event.currentTarget.value)} rows={4} placeholder={copy.pgnInputPlaceholder} aria-label={copy.importPgn} />
+              </label>
+              <p className="chess-import-hint">{copy.pgnStandardOnly}</p>
+              <Button variant="secondary" size="sm" onClick={loadPgn} disabled={!pgnInput.trim()}>{copy.importPgn}</Button>
+              {importError && <small className="chess-import-error" role="alert">{importError}</small>}
               {copyMessage && <small className="chess-copy-message" role="status">{copyMessage}</small>}
             </details>
           </Card>
