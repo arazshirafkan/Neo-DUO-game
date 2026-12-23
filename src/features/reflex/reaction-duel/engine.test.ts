@@ -11,7 +11,8 @@ describe("Reaction Duel engine", () => {
   it("creates a valid two-player state", () => {
     const state = reactionDuelEngine.createInitialState(players);
     expect(reactionDuelEngine.validateState?.(state)).toBe(true);
-    expect(state.attempts).toEqual({ p1: 0, p2: 0 });
+    expect(state.attempts["p1"]).toBe(0);
+    expect(state.attempts["p2"]).toBe(0);
   });
 
   it("scores reaction times using deterministic thresholds", () => {
@@ -27,11 +28,11 @@ describe("Reaction Duel engine", () => {
     const initial = reactionDuelEngine.createInitialState(players);
     const next = reactionDuelEngine.applyAction(initial, "p1", record(180));
     const afterFalseStart = reactionDuelEngine.applyAction(next, "p2", record(0, true));
-    expect(initial.attempts.p1).toBe(0);
-    expect(next.scores.p1).toBe(4);
-    expect(afterFalseStart.falseStarts.p2).toBe(1);
-    expect(afterFalseStart.scores.p2).toBe(0);
-    expect(afterFalseStart.bestTimes.p1).toBe(180);
+    expect(initial.attempts["p1"]).toBe(0);
+    expect(next.scores["p1"]).toBe(4);
+    expect(afterFalseStart.falseStarts["p2"]).toBe(1);
+    expect(afterFalseStart.scores["p2"]).toBe(0);
+    expect(afterFalseStart.bestTimes["p1"]).toBe(180);
   });
 
   it("rejects illegal and exhausted attempts", () => {

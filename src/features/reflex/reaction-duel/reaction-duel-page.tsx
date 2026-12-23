@@ -73,8 +73,9 @@ export function ReactionDuelPage() {
     setSnapshot(session.start());
   };
 
-  const winner = snapshot.result?.type === "win"
-    ? players.find((player) => player.id === snapshot.result?.winnerId)
+  const gameResult = snapshot.result;
+  const winner = gameResult?.type === "win"
+    ? players.find((player) => player.id === gameResult.winnerId)
     : null;
 
   return (

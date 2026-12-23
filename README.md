@@ -23,7 +23,7 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 - Static, host-portable production output
 
 ## Development
-Requirements: Node.js 22.12+ and npm 10.9+.
+Requirements: Node.js 22.22+ and npm 10.9+.
 
 ```bash
 npm ci
