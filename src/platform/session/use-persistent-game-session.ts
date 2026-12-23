@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { GameSession } from "./game-session";
 import { IndexedDBStorageAdapter, LocalStorageAdapter } from "../storage/storage-adapter";
 import { GameSessionRepository } from "../storage/game-session-repository";
@@ -38,6 +38,9 @@ export function usePersistentGameSession<State, Action>(
   const session = useMemo(() => new GameSession(game, players), [game, players]);
   const [readySession, setReadySession] = useState<GameSession<State, Action> | null>(null);
   const [persistenceError, setPersistenceError] = useState(false);
+  const subscribe = useCallback((listener: () => void) => session.subscribe(listener), [session]);
+  const getSnapshot = useCallback(() => session.snapshot(), [session]);
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => {
     let active = true;
@@ -148,7 +151,7 @@ export function usePersistentGameSession<State, Action>(
 
   return {
     session,
-    snapshot: session.snapshot(),
+    snapshot,
     isRestoring: readySession !== session,
     persistenceError,
   };
