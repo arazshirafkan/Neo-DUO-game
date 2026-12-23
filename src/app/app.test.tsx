@@ -104,6 +104,32 @@ describe("ARAZ DUO product experience", () => {
     expect(await screen.findByRole("group", { name: /repeat the sequence/i }, { timeout: 5000 })).toBeInTheDocument();
   });
 
+  it("launches Quick Math Duel and shows timed answer choices", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "quick math duel" } });
+    fireEvent.click(screen.getByRole("link", { name: /quick math duel/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Quick Math Duel" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    expect(await screen.findByRole("group", { name: /choose the answer/i })).toBeInTheDocument();
+  });
+
+  it("launches Pattern Race and shows pattern choices", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "pattern race" } });
+    fireEvent.click(screen.getByRole("link", { name: /pattern race/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Pattern Race" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    expect(await screen.findByRole("group", { name: /choose the next symbol/i })).toBeInTheDocument();
+  });
+
   it("switches themes and persists user settings", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
