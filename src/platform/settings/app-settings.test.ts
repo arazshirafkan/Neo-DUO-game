@@ -12,7 +12,8 @@ describe("app settings", () => {
     const updated = updateAppSettings(DEFAULT_APP_SETTINGS, { locale: "fa", soundEnabled: false });
     expect(updated).toEqual({ locale: "fa", theme: "system", soundEnabled: false, motion: "system", favoriteGameIds: [], onboardingCompleted: false });
     expect(DEFAULT_APP_SETTINGS.locale).toBe("en");
-    expect(Object.isFrozen(updated)).toBe(true);\n    expect(Object.isFrozen(updated.favoriteGameIds)).toBe(true);
+    expect(Object.isFrozen(updated)).toBe(true);
+    expect(Object.isFrozen(updated.favoriteGameIds)).toBe(true);
   });
 
   it("rejects invalid patches", () => {
