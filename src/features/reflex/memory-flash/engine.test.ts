@@ -33,8 +33,10 @@ describe("Memory Flash engine", () => {
     const engine = createMemoryFlashEngine(() => 0);
     const initial = engine.createInitialState(players);
     const first = engine.applyAction(initial, "p1", complete(correctSequence(3)));
-    const second = engine.applyAction(first, "p1", complete(["square"]));
-    const third = engine.applyAction(second, "p1", complete(correctSequence(5)));
+    const firstPair = engine.applyAction(first, "p2", complete(["square"]));
+    const second = engine.applyAction(firstPair, "p1", complete(["square"]));
+    const secondPair = engine.applyAction(second, "p2", complete(["square"]));
+    const third = engine.applyAction(secondPair, "p1", complete(correctSequence(5)));
     expect(initial.scores.p1).toBe(0);
     expect(first.scores.p1).toBe(3);
     expect(second.scores.p1).toBe(3);
