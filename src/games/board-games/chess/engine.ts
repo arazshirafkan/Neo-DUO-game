@@ -212,6 +212,43 @@ function validateState(value: unknown): value is ChessState {
   }
 }
 
+export interface ChessPieceView {
+  readonly square: ChessSquare;
+  readonly type: ChessPieceSymbol;
+  readonly color: ChessColor;
+}
+
+export interface ChessPositionStatus {
+  readonly turn: ChessColor;
+  readonly isCheck: boolean;
+  readonly checkSquare: ChessSquare | null;
+  readonly canClaimThreefold: boolean;
+  readonly canClaimFiftyMove: boolean;
+}
+
+export function getChessBoardView(state: Readonly<ChessState>): readonly (readonly (ChessPieceView | null)[])[] {
+  return loadChess(state).board().map((row) => row.map((piece) => piece ? ({
+    square: piece.square,
+    type: piece.type,
+    color: piece.color,
+  }) : null));
+}
+
+export function getChessPositionStatus(state: Readonly<ChessState>): ChessPositionStatus {
+  const chess = loadChess(state);
+  const turn = chess.turn();
+  const checkedKing = chess.isCheck()
+    ? chess.board().flat().find((piece) => piece?.type === "k" && piece.color === turn)
+    : null;
+  return {
+    turn,
+    isCheck: chess.isCheck(),
+    checkSquare: checkedKing?.square ?? null,
+    canClaimThreefold: chess.isThreefoldRepetition(),
+    canClaimFiftyMove: chess.isDrawByFiftyMoves(),
+  };
+}
+
 export const chessEngine = {
   createInitialState(players: readonly Player[]): ChessState {
     assertPlayers(players);
