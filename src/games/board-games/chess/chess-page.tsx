@@ -320,8 +320,8 @@ export function ChessPage() {
               <Button className="chess-block-button" onClick={startGame} disabled={isRestoring}>{copy.startGame}</Button>
             ) : snapshot.status === "finished" ? (
               <div className="chess-result">
-                <small>{result?.type === "win" ? copy.winner : copy.draw}</small>
-                <strong>{result?.type === "win" ? winner?.name : drawReason(result?.reason, copy)}</strong>
+                <small>{result?.type === "win" ? copy.checkmate : copy.draw}</small>
+                <strong>{result?.type === "win" ? copy.winner + " · " + (winner?.name ?? "") : drawReason(result?.reason, copy)}</strong>
                 <Button className="chess-block-button" onClick={resetAndStart}>{copy.rematch}</Button>
               </div>
             ) : (
