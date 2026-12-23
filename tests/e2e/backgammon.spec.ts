@@ -93,7 +93,7 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
   await expect(playerStrip.getByText("Arman", { exact: true })).toBeVisible();
 
   // Save the active snapshot to LocalStorage, then simulate a browser where IndexedDB is denied.
-  await page.evaluate(async () => {
+  const fallbackSnapshot = await page.evaluate(async () => {
     const key = "araz-duo:session:backgammon";
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("araz-duo");
@@ -108,11 +108,34 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    database.close();
-    if (typeof raw !== "string") throw new Error("Expected the saved IndexedDB session to exist.");
+    if (typeof raw !== "string") {
+      database.close();
+      throw new Error("Expected the saved IndexedDB session to exist.");
+    }
+    const envelope = JSON.parse(raw) as { schemaVersion?: unknown; data?: { snapshot?: Record<string, unknown> } };
+    const snapshot = envelope.data?.snapshot;
+    const state = snapshot?.["state"] as Record<string, unknown> | null | undefined;
     localStorage.setItem(key, raw);
     sessionStorage.setItem("__force_indexeddb_failure", "1");
+    database.close();
+    return {
+      schemaVersion: envelope.schemaVersion,
+      gameId: snapshot?.["gameId"],
+      status: snapshot?.["status"],
+      players: snapshot?.["players"],
+      currentPlayerId: snapshot?.["currentPlayerId"],
+      turnNumber: snapshot?.["turnNumber"],
+      state: state ? {
+        phase: state["phase"],
+        turnEnded: state["turnEnded"],
+        remainingDice: state["remainingDice"],
+        lastRoll: state["lastRoll"],
+        openingPlayerId: state["openingPlayerId"],
+      } : null,
+      undoHistoryLength: Array.isArray(snapshot?.["undoHistory"]) ? snapshot["undoHistory"].length : null,
+    };
   });
+  console.log("Backgammon fallback snapshot:", JSON.stringify(fallbackSnapshot));
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
