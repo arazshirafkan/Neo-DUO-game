@@ -4,7 +4,7 @@ import type { GameModule, GameResult, Player } from "../../../platform/games/gam
 export type ChessSquare = (typeof SQUARES)[number];
 export type ChessColor = "w" | "b";
 export type ChessPieceSymbol = "p" | "n" | "b" | "r" | "q" | "k";
-export type ChessPromotion = "q" | "r" | "b" | "n";
+export type ChessPromotion = Exclude<ChessPieceSymbol, "p" | "k">;
 export type ChessDrawClaim = "threefold-repetition" | "fifty-move-rule";
 
 export interface ChessMoveRecord {
@@ -37,10 +37,6 @@ export type ChessAction =
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function otherPlayerId(playerIds: readonly [string, string], playerId: string): string {
-  return playerIds[0] === playerId ? playerIds[1] : playerIds[0];
 }
 
 function playerForColor(state: Pick<ChessState, "playerIds">, color: ChessColor): string {
@@ -79,7 +75,7 @@ function getMoveHistory(chess: Chess): ChessMoveRecord[] {
     san: move.san,
     flags: move.flags,
     ...(move.captured ? { captured: move.captured } : {}),
-    ...(move.promotion ? { promotion: move.promotion } : {}),
+    ...(move.promotion ? { promotion: move.promotion as ChessPromotion } : {}),
     before: move.before,
     after: move.after,
   }));
@@ -150,7 +146,7 @@ function getLegalActions(state: Readonly<ChessState>, playerId: string): readonl
     type: "move",
     from: move.from,
     to: move.to,
-    ...(move.promotion ? { promotion: move.promotion } : {}),
+    ...(move.promotion ? { promotion: move.promotion as ChessPromotion } : {}),
   }));
   const claims: ChessAction[] = [];
   if (chess.isThreefoldRepetition()) claims.push({ type: "claim-draw", reason: "threefold-repetition" });
@@ -204,6 +200,8 @@ function validateState(value: unknown): value is ChessState {
     const expectedHistory = getMoveHistory(chess);
     const expectedPositions = [value["initialFen"], ...expectedHistory.map((move) => move.after)];
     if (JSON.stringify(expectedHistory) !== JSON.stringify(moveHistory)) return false;
+    if (value["claimedDrawReason"] === "threefold-repetition" && !chess.isThreefoldRepetition()) return false;
+    if (value["claimedDrawReason"] === "fifty-move-rule" && !chess.isDrawByFiftyMoves()) return false;
     if (JSON.stringify(expectedPositions) !== JSON.stringify(positionHistory)) return false;
     const expectedLastMove = expectedHistory.at(-1) ?? null;
     return JSON.stringify(expectedLastMove) === JSON.stringify(value["lastMove"]);
