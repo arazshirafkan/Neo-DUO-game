@@ -16,6 +16,7 @@ export function SocialGamePage({ gameId }: Props) {
   const [session, dispatch] = useReducer(reduceSocialSession, gameId, (id) => createSocialSession(id, 4));
   const [answer, setAnswer] = useState("");
   const [handoff, setHandoff] = useState(false);
+  const [truthOrDareMode, setTruthOrDareMode] = useState<"truth" | "dare" | null>(null);
   const [truthDareMode, setTruthDareMode] = useState<"mixed" | "truth" | "dare">("mixed");
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
@@ -27,7 +28,7 @@ export function SocialGamePage({ gameId }: Props) {
     continue: fa ? "ادامه" : "Continue", reveal: fa ? "پاسخ‌ها" : "Answers revealed",
     next: fa ? "دور بعد" : "Next round", skip: fa ? "رد کردن" : "Skip",
     stop: fa ? "پایان بازی" : "End game", done: fa ? "بازی تمام شد" : "Game complete",
-    again: fa ? "شروع دوباره" : "Play again", back: fa ? "بازگشت به بازی‌ها" : "Back to games",
+    again: fa ? "شروع دوباره" : "Play again", truth: fa ? "حقیقت" : "Truth", dare: fa ? "جرئت" : "Dare", chooseMode: fa ? "اول انتخاب کنید: حقیقت یا جرئت" : "Choose first: Truth or Dare", back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     player1: fa ? "بازیکن اول" : "Player 1", player2: fa ? "بازیکن دوم" : "Player 2",
     safety: fa ? "هر دو نفر می‌توانند هر پرسشی را رد کنند یا بازی را متوقف کنند. پاسخ‌ها فقط روی همین دستگاه نمایش داده می‌شوند." : "Either player can skip any prompt or stop. Answers are handled only on this device.",
     deckMode: fa ? "نوع کارت" : "Prompt type", truth: fa ? "حقیقت" : "Truth", dare: fa ? "جرئت" : "Dare", mixed: fa ? "ترکیبی" : "Mixed",
@@ -35,6 +36,7 @@ export function SocialGamePage({ gameId }: Props) {
   if (!game || !cards.length) return null;
   const sessionCards = gameId === "truth-or-dare" && truthDareMode !== "mixed" ? cards.filter((item) => item.id.startsWith(`tod-${truthDareMode}-`)) : cards;
   const activeName = session.activePlayer === "player-1" ? names["player-1"] : names["player-2"];
+  const roundCards = gameId === "truth-or-dare" && truthOrDareMode ? cards.filter((item) => item.category === truthOrDareMode) : cards;
   const submit = (value: string) => {
     if (!value.trim()) return;
     const first = session.answers["player-1"] === undefined && session.answers["player-2"] === undefined;
@@ -42,12 +44,13 @@ export function SocialGamePage({ gameId }: Props) {
     setAnswer("");
     if (first) setHandoff(true);
   };
-  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); };
+  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); setTruthOrDareMode(null); };
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
     <header className="social-game-header"><span className="eyebrow">{fa ? "بازی اجتماعی · دونفره" : "SOCIAL GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p></header>
     {session.phase === "ready" && <div className="social-game-panel">
       <h2>{fa ? "آماده‌اید؟" : "Ready to play?"}</h2><p>{copy.safety}</p>
+      {gameId === "truth-or-dare" && <div className="social-game-actions" aria-label={copy.chooseMode}><button className={truthOrDareMode === "truth" ? "button button-primary" : "button button-secondary"} type="button" aria-pressed={truthOrDareMode === "truth"} onClick={() => setTruthOrDareMode("truth")}>{copy.truth}</button><button className={truthOrDareMode === "dare" ? "button button-primary" : "button button-secondary"} type="button" aria-pressed={truthOrDareMode === "dare"} onClick={() => setTruthOrDareMode("dare")}>{copy.dare}</button></div>}
       <div className="social-player-fields">
         <label>{copy.player1}<input maxLength={24} value={names["player-1"]} onChange={e=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{copy.player2}<input maxLength={24} value={names["player-2"]} onChange={e=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
