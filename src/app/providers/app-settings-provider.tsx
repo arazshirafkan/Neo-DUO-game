@@ -45,6 +45,7 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
     const root = document.documentElement;
     root.lang = settings.locale;
     root.dir = settings.locale === "fa" ? "rtl" : "ltr";
+    root.dataset["motion"] = settings.motion;
     const media = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     const applyTheme = () => {
       const resolved = resolveTheme(settings.theme, media?.matches ?? true);
@@ -55,7 +56,7 @@ export function AppSettingsProvider({ children }: { readonly children: ReactNode
     if (settings.theme !== "system" || !media) return;
     media.addEventListener("change", applyTheme);
     return () => media.removeEventListener("change", applyTheme);
-  }, [settings.locale, settings.theme]);
+  }, [settings.locale, settings.motion, settings.theme]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     userChangedSettings.current = true;
