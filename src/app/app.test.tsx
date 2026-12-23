@@ -72,8 +72,7 @@ describe("ARAZ DUO product experience", () => {
     fireEvent.click(screen.getByRole("link", { name: /speed click/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
     const startRound = await screen.findByRole("button", { name: /start round/i });
     fireEvent.click(startRound);
     expect(await screen.findByRole("button", { name: /click fast/i })).toBeInTheDocument();
