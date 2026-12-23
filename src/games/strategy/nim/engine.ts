@@ -28,7 +28,7 @@ function validateState(value: unknown): value is NimState {
 export const nimEngine: GameEngine<NimState, NimAction> = {
   createInitialState(players: readonly Player[]) {
     assertTwoPlayers(players, "Nim");
-    return { piles: [3, 4, 5], playerIds: [players[0]!.id, players[1]!.id], moveCount: 0, lastPlayerId: null };
+    return { piles: [3, 4, 5], playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0, lastPlayerId: null };
   },
   getLegalActions(state, playerId) {
     if (!state.playerIds.includes(playerId)) return [];
