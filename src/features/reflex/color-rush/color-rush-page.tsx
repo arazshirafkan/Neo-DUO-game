@@ -60,7 +60,6 @@ function ColorRushSession({
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
   const [feedback, setFeedback] = useState<"correctAnswer" | "wrongAnswer" | null>(null);
   const deadlineRef = useRef(0);
-  const nowRef = useRef(0);
   const roundActiveRef = useRef(false);
   const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
@@ -81,8 +80,7 @@ function ColorRushSession({
   useEffect(() => {
     if (!roundActive) return;
     const interval = window.setInterval(() => {
-      nowRef.current = performance.now();
-      const remaining = Math.max(0, deadlineRef.current - nowRef.current);
+      const remaining = Math.max(0, deadlineRef.current - performance.now());
       setRemainingMs(remaining);
       if (remaining <= 0) finishRound();
     }, 40);
@@ -100,15 +98,14 @@ function ColorRushSession({
     setChallenge(createChallenge());
     setRemainingMs(ROUND_DURATION_MS);
     setFeedback(null);
-    nowRef.current = performance.now();
-    deadlineRef.current = nowRef.current + ROUND_DURATION_MS;
+    deadlineRef.current = performance.now() + ROUND_DURATION_MS;
     roundActiveRef.current = true;
     setRoundActive(true);
   };
 
   const answer = (colorId: ColorId, eventTime: number) => {
     if (!roundActiveRef.current || !snapshot.currentPlayerId) return;
-    const now = nowRef.current;
+    const now = eventTime;
     if (now >= deadlineRef.current) {
       finishRound();
       return;
