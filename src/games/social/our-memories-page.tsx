@@ -112,6 +112,12 @@ export function OurMemoriesPage() {
       setTitle("");
       setDetail("");
     }
+    if (activeMemory?.id === id) {
+      setActiveMemory(null);
+      setChallengeAnswer("");
+      setChallengeGuess("");
+      setChallengePhase("idle");
+    }
   };
   const startChallenge = (memory: MemoryEntry) => {
     setActiveMemory(memory);
