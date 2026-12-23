@@ -2,6 +2,7 @@ import {
   ArrowUpRight, Brain, Crown, Dice6, Gamepad2, Heart, Puzzle, Sparkles, Swords,
   Timer, Users, Zap, type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import type { CatalogGame, GamePackDefinition } from "../../catalog/game-catalog";
 import { useAppSettings } from "../settings-context";
 import { getMessages } from "../../localization/messages";
@@ -70,7 +71,7 @@ export function SectionHeading({
   readonly eyebrow: string;
   readonly title: string;
   readonly description?: string;
-  readonly action?: React.ReactNode;
+  readonly action?: ReactNode;
 }) {
   return (
     <div className="section-heading">
