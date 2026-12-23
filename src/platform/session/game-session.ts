@@ -10,6 +10,7 @@ export interface GameSessionSnapshot<State> {
   readonly turnNumber: number;
   readonly revision: number;
   readonly result: GameResult | null;
+  readonly canUndo: boolean;
 }
 
 export type SessionActionFailure = "not-playing" | "not-active-player" | "illegal-action";
@@ -32,12 +33,21 @@ function freezeData<Value>(value: Value): Value {
   return value;
 }
 
+interface SessionCheckpoint<State> {
+  readonly state: State;
+  readonly currentPlayerId: string;
+  readonly turnNumber: number;
+  readonly status: GameStatus;
+  readonly result: GameResult | null;
+}
+
 export class GameSession<State, Action> {
   private players: readonly Player[];
   private readonly turns: TurnManager;
   private status: GameStatus = "ready";
   private state: State | null = null;
   private result: GameResult | null = null;
+  private readonly history: SessionCheckpoint<State>[] = [];
   private revision = 0;
   private cachedSnapshot: GameSessionSnapshot<State> | null = null;
   private cachedSnapshotRevision = -1;
@@ -69,6 +79,7 @@ export class GameSession<State, Action> {
     this.assertValidState(initialState);
     const initialResult = this.game.engine.getResult(cloneData(initialState));
     this.assertValidResult(initialResult);
+    this.history.length = 0;
     this.state = cloneData(initialState);
     this.result = initialResult ? cloneData(initialResult) : null;
     this.status = this.result ? "finished" : "playing";
@@ -102,6 +113,14 @@ export class GameSession<State, Action> {
       throw new RangeError("Game engine selected a next player outside this session.");
     }
 
+    // Keep a reversible checkpoint only after the next state and turn are validated.
+    this.history.push({
+      state: cloneData(this.state),
+      currentPlayerId: this.turns.currentPlayerId,
+      turnNumber: this.turns.turnNumber,
+      status: this.status,
+      result: this.result ? cloneData(this.result) : null,
+    });
     // Commit only after every engine output and turn transition has been validated.
     this.state = cloneData(nextState);
     this.result = nextResult ? cloneData(nextResult) : null;
@@ -111,6 +130,23 @@ export class GameSession<State, Action> {
     this.revision += 1;
     this.emit();
     return { ok: true, snapshot: this.snapshot() };
+  }
+
+  get canUndo(): boolean {
+    return this.history.length > 0 && (this.status === "playing" || this.status === "finished");
+  }
+
+  undoLastAction(): boolean {
+    if (!this.canUndo) return false;
+    const checkpoint = this.history.pop();
+    if (!checkpoint) return false;
+    this.state = cloneData(checkpoint.state);
+    this.result = checkpoint.result ? cloneData(checkpoint.result) : null;
+    this.status = checkpoint.status;
+    this.turns.restore(checkpoint.currentPlayerId, checkpoint.turnNumber);
+    this.revision += 1;
+    this.emit();
+    return true;
   }
 
   pause(): boolean {
@@ -131,6 +167,7 @@ export class GameSession<State, Action> {
 
   reset(): GameSessionSnapshot<State> {
     this.turns.reset();
+    this.history.length = 0;
     this.status = "ready";
     this.state = null;
     this.result = null;
@@ -159,6 +196,7 @@ export class GameSession<State, Action> {
         throw new TypeError("Saved ready session contains active game state.");
       }
       this.turns.reset();
+      this.history.length = 0;
       this.players = restoredPlayers;
       this.state = null;
       this.result = null;
@@ -194,6 +232,7 @@ export class GameSession<State, Action> {
     }
 
     this.players = restoredPlayers;
+    this.history.length = 0;
     this.state = cloneData(saved.state);
     this.result = derivedResult ? cloneData(derivedResult) : null;
     this.status = saved.status;
@@ -213,6 +252,7 @@ export class GameSession<State, Action> {
       turnNumber: this.status === "ready" ? 0 : this.turns.turnNumber,
       revision: this.revision,
       result: this.result ? freezeData(cloneData(this.result)) : null,
+      canUndo: this.canUndo,
     });
     this.cachedSnapshotRevision = this.revision;
     return this.cachedSnapshot;
