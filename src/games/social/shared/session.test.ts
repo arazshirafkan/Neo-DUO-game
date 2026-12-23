@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { createSocialSession, getVisibleSessionAnswers, isValidSocialSessionSnapshot, reduceSocialSession } from "./session";
+import type { SocialContentCard } from "./content";
+
+const cards: SocialContentCard[] = [
+  { id: "q1", gameId: "who-knows-who", prompt: { fa: "چه چیزی را ترجیح می‌دهد؟", en: "What do they prefer?" }, type: "question", category: "preferences", intensity: "light", safetyTags: ["skip-allowed"], contentVersion: 1, reviewStatus: "reviewed" },
+  { id: "q2", gameId: "who-knows-who", prompt: { fa: "روز ایده‌آل او چیست؟", en: "What is their ideal day?" }, type: "question", category: "daily-life", intensity: "light", safetyTags: ["skip-allowed"], contentVersion: 1, reviewStatus: "reviewed" },
+];
+
+describe("social session lifecycle", () => {
+  it("draws only the requested game's reviewed cards", () => {
+    const initial = createSocialSession("who-knows-who", 2);
+    const started = reduceSocialSession(initial, { type: "start", cards, random: () => 0 });
+    expect(started.phase).toBe("answering");
+    expect(started.currentCard?.id).toBe("q1");
+  });
+
+  it("requires each player to submit in turn and hides answers until both submit", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who"), { type: "start", cards, random: () => 0 });
+    const first = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "Tea" });
+    expect(first.activePlayer).toBe("player-2");
+    expect(first.phase).toBe("answering");
+    expect(first.answers["player-2"]).toBeUndefined();
+    expect(getVisibleSessionAnswers(first, "player-2")).toEqual({});
+    expect(getVisibleSessionAnswers(first, "player-1")).toEqual({ "player-1": "Tea" });
+    const second = reduceSocialSession(first, { type: "submit", player: "player-2", answer: "Coffee" });
+    expect(second.phase).toBe("revealed");
+    expect(second.answers).toEqual({ "player-1": "Tea", "player-2": "Coffee" });
+    expect(getVisibleSessionAnswers(second, "player-1")).toEqual({ "player-1": "Tea", "player-2": "Coffee" });
+  });
+
+  it("rejects out-of-turn, blank and oversized answers without mutating state", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who"), { type: "start", cards });
+    expect(reduceSocialSession(started, { type: "submit", player: "player-2", answer: "x" })).toEqual(started);
+    expect(reduceSocialSession(started, { type: "submit", player: "player-1", answer: " " })).toEqual(started);
+    expect(reduceSocialSession(started, { type: "submit", player: "player-1", answer: "x".repeat(501) })).toEqual(started);
+  });
+
+  it("supports skip, no-repeat selection and round completion", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who", 2), { type: "start", cards, random: () => 0 });
+    const skipped = reduceSocialSession(started, { type: "skip", cards, random: () => 0 });
+    expect(skipped.skipped).toBe(1);
+    expect(skipped.currentCard?.id).toBe("q2");
+    const first = reduceSocialSession(skipped, { type: "submit", player: "player-1", answer: "A" });
+    const second = reduceSocialSession(first, { type: "submit", player: "player-2", answer: "B" });
+    const finished = reduceSocialSession(second, { type: "next", cards });
+    expect(finished.phase).toBe("finished");
+    expect(finished.currentCard).toBeNull();
+    expect(finished.answers).toEqual({});
+  });
+
+  it("validates snapshots and rejects malformed persisted data", () => {
+    const state = createSocialSession("who-knows-who");
+    expect(createSocialSession("who-knows-who", Number.NaN).rounds).toBe(8);
+    expect(createSocialSession("who-knows-who", 100).rounds).toBe(30);
+    expect(isValidSocialSessionSnapshot(state)).toBe(true);
+    expect(isValidSocialSessionSnapshot({ ...state, round: -1 })).toBe(false);
+    expect(isValidSocialSessionSnapshot({ ...state, answers: { "player-3": "leak" } })).toBe(false);
+  });
+
+  it("does not allow actions after the session is finished", () => {
+    const state = { ...createSocialSession("who-knows-who"), phase: "finished" as const };
+    expect(reduceSocialSession(state, { type: "start", cards })).toEqual(state);
+  });
+});
