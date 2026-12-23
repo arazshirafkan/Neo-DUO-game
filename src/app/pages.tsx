@@ -121,9 +121,16 @@ export function LibraryPage() {
   const [query, setQuery] = useState("");
   const [packFilter, setPackFilter] = useState("all");
   const filtered = useMemo(() => GAME_CATALOG.filter((game) => {
-    const searchable = `${game.title[settings.locale]} ${game.description[settings.locale]} ${game.id}`.toLocaleLowerCase(settings.locale);
-    return (packFilter === "all" || game.pack === packFilter) && searchable.includes(query.trim().toLocaleLowerCase(settings.locale));
-  }), [packFilter, query, settings.locale]);
+    const pack = GAME_PACK_CATALOG.find((candidate) => candidate.id === game.pack);
+    const searchable = [
+      game.title.en, game.title.fa,
+      game.description.en, game.description.fa,
+      game.id, ...game.tags,
+      pack?.title.en, pack?.title.fa,
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    return (packFilter === "all" || game.pack === packFilter) &&
+      searchable.includes(query.trim().toLocaleLowerCase());
+  }), [packFilter, query]);
   return (
     <div className="page-stack">
       <section className="page-intro"><span className="eyebrow">{settings.locale === "fa" ? "مجموعه بازی‌ها" : "THE COLLECTION"}</span><h1>{t.allGames}<span>.</span></h1><p>{settings.locale === "fa" ? "تمام بازی‌ها، در یک کتابخانه قابل جست‌وجو." : "Every game and pack, together in one searchable library."}</p></section>
