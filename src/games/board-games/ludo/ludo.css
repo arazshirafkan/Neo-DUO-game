@@ -34,7 +34,7 @@
 .ludo-board{position:relative;width:100%;max-width:680px;margin:0 auto;aspect-ratio:1}
 .ludo-board-art{display:block;width:100%;height:auto}
 .ludo-token-layer{position:absolute;inset:0;pointer-events:none}
-.ludo-token{position:absolute;z-index:2;width:clamp(20px,3.8vw,32px);height:clamp(20px,3.8vw,32px);display:grid;place-items:center;padding:0;border:2px solid;border-radius:50%;font:800 clamp(9px,1.4vw,12px)/1 inherit;box-shadow:0 3px 8px #0007,inset 0 1px 2px #fff8;pointer-events:auto;transition:left .2s ease,top .2s ease,transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.ludo-token{position:absolute;z-index:2;width:clamp(20px,3.8vw,32px);height:clamp(20px,3.8vw,32px);display:grid;place-items:center;padding:0;border:2px solid;border-radius:50%;font-family:inherit;font-weight:800;font-size:clamp(9px,1.4vw,12px);line-height:1;box-shadow:0 3px 8px #0007,inset 0 1px 2px #fff8;pointer-events:auto;transition:left .2s ease,top .2s ease,transform .2s ease,box-shadow .2s ease,filter .2s ease}
 .ludo-token--one{background:var(--piece-light);border-color:var(--piece-light-edge);color:#17191d}
 .ludo-token--two{background:var(--piece-dark);border-color:var(--piece-dark-edge);color:#17191d}
 .ludo-token:disabled{cursor:default;filter:saturate(.88)}
