@@ -1,6 +1,7 @@
 import { Chess, SQUARES } from "chess.js";
 import type { GameModule, GameResult, Player } from "../../../platform/games/game-types";
 
+export const CHESS_INITIAL_FEN = new Chess().fen();
 export type ChessSquare = (typeof SQUARES)[number];
 export type ChessColor = "w" | "b";
 export type ChessPieceSymbol = "p" | "n" | "b" | "r" | "q" | "k";
@@ -89,7 +90,7 @@ function createState(
 ): ChessState {
   const moveHistory = getMoveHistory(chess);
   const positionHistory = [initialFen, ...moveHistory.map((move) => move.after)];
-  if (initialFen !== new Chess().fen()) {
+  if (initialFen !== CHESS_INITIAL_FEN) {
     chess.setHeader("SetUp", "1");
     chess.setHeader("FEN", initialFen);
   }
@@ -122,7 +123,7 @@ export function createChessStateFromPgn(pgn: string, players: readonly Player[])
   const chess = new Chess();
   chess.loadPgn(pgn);
   const headers = chess.getHeaders();
-  const initialFen = headers["FEN"] ?? new Chess().fen();
+  const initialFen = headers["FEN"] ?? CHESS_INITIAL_FEN;
   return createState(chess, [players[0].id, players[1].id], initialFen);
 }
 
