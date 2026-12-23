@@ -103,6 +103,7 @@ function TimedChallengeSession({
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
   const [feedback, setFeedback] = useState<"correctAnswer" | "wrongAnswer" | null>(null);
   const deadlineRef = useRef(0);
+  const nowRef = useRef(0);
   const roundActiveRef = useRef(false);
   const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
@@ -127,7 +128,8 @@ function TimedChallengeSession({
   useEffect(() => {
     if (!roundActive) return;
     const interval = window.setInterval(() => {
-      const remaining = Math.max(0, deadlineRef.current - performance.now());
+      nowRef.current = performance.now();
+      const remaining = Math.max(0, deadlineRef.current - nowRef.current);
       setRemainingMs(remaining);
       if (remaining <= 0) finishRound();
     }, 40);
@@ -145,14 +147,15 @@ function TimedChallengeSession({
     setChallenge(kind === "math" ? createMathChallenge() : createPatternChallenge());
     setRemainingMs(ROUND_DURATION_MS);
     setFeedback(null);
-    deadlineRef.current = performance.now() + ROUND_DURATION_MS;
+    nowRef.current = performance.now();
+    deadlineRef.current = nowRef.current + ROUND_DURATION_MS;
     roundActiveRef.current = true;
     setRoundActive(true);
   };
 
   const answer = (optionId: string) => {
     if (!roundActiveRef.current || !snapshot.currentPlayerId) return;
-    const now = performance.now();
+    const now = nowRef.current;
     if (now >= deadlineRef.current) {
       finishRound();
       return;
