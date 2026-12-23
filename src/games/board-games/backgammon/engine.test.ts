@@ -360,10 +360,10 @@ describe("Backgammon engine", () => {
   it("finishes the match immediately when a game reaches the target", () => {
     const state = withMatch(makeState(
       { 0: 1 }, { 18: 14 }, { borneOff: { p1: 14, p2: 1 }, phase: "moving", lastRoll: [1, 6], remainingDice: [1] },
-    ), matchForTests(5, { p1: 4, p2: 1 }, 4, false, false, [
+    ), matchForTests(5, { p1: 4, p2: 1 }, 4, true, false, [
       matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
-      matchRecord(2, "p2", 1, { p1: 2, p2: 1 }),
-      matchRecord(3, "p1", 2, { p1: 4, p2: 1 }),
+      matchRecord(2, "p1", 2, { p1: 4, p2: 0 }),
+      matchRecord(3, "p2", 1, { p1: 4, p2: 1 }, true),
     ]));
     const finished = backgammonEngine.applyAction(state, "p1", { type: "move", from: 0, to: "off", die: 1 });
     expect(finished.phase).toBe("finished");
@@ -406,13 +406,19 @@ describe("Backgammon engine", () => {
   it("prevents a player from doubling beyond the points still needed to win the match", () => {
     const initial = backgammonEngine.createInitialState(players);
     const oneAway = withMatch({ ...initial, phase: "awaiting-roll" } as BackgammonState,
-      matchForTests(5, { p1: 4, p2: 0 }));
+      matchForTests(5, { p1: 4, p2: 1 }, 4, true, false, [
+        matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+        matchRecord(2, "p1", 2, { p1: 4, p2: 0 }),
+        matchRecord(3, "p2", 1, { p1: 4, p2: 1 }, true),
+      ]));
     expect(backgammonEngine.getLegalActions(oneAway, "p1")).not.toContainEqual({ type: "offer-double" });
     expect(backgammonEngine.getLegalActions(oneAway, "p2")).toContainEqual({ type: "offer-double" });
 
     const cubeAtTwo = withMatch({
       ...initial, phase: "awaiting-roll", cubeValue: 2, cubeOwnerId: "p1",
-    } as BackgammonState, matchForTests(5, { p1: 3, p2: 0 }));
+    } as BackgammonState, matchForTests(5, { p1: 2, p2: 0 }, 2, false, false, [
+      matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
+    ]));
     expect(backgammonEngine.getLegalActions(cubeAtTwo, "p1")).not.toContainEqual({ type: "offer-double" });
   });
 
