@@ -3,6 +3,7 @@ import { Grid2X2, Home, Settings, Globe2, Moon, Sun } from "lucide-react";
 import { useAppSettings } from "./providers/use-app-settings";
 import { translate, type MessageKey } from "../platform/localization/messages";
 import { gameLibraryCopy } from "../platform/localization/game-library-copy";
+import { getGame, getPack } from "../catalog/game-catalog";
 import { Button, IconButton } from "../shared/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
 
@@ -39,9 +40,22 @@ export function App() {
     const onHashChange = () => setHash(window.location.hash);
     window.addEventListener("hashchange", onHashChange);
     if (!window.location.hash) window.history.replaceState(null, "", "#/");
-    document.title = isPersian ? "ARAZ DUO | آرکید دونفره" : "ARAZ DUO | Two-player arcade";
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [isPersian]);
+  }, []);
+
+  useEffect(() => {
+    let pageTitle = isPersian ? "آرکید دونفره" : "Two-player arcade";
+    if (route.name === "library") pageTitle = copy.allGames;
+    if (route.name === "settings") pageTitle = copy.navSettings;
+    if (route.name === "pack") pageTitle = getPack(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "game") pageTitle = getGame(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
+    document.title = `${pageTitle} | ARAZ DUO`;
+    document.getElementById("main-content")?.scrollIntoView?.({
+      block: "start",
+      behavior: settings.motion === "reduced" ? "auto" : "smooth",
+    });
+  }, [route.name, "id" in route ? route.id : "", settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
 
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
