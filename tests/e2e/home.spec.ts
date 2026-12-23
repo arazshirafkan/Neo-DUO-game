@@ -1,5 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("araz-duo:settings", JSON.stringify({
+      schemaVersion: 2,
+      data: {
+        locale: "en",
+        theme: "system",
+        soundEnabled: true,
+        motion: "system",
+        favoriteGameIds: [],
+        onboardingCompleted: true,
+      },
+    }));
+  });
+});
+
 async function openPlayableGame(page: Page, gameId: string, gameName: string) {
   await page.goto("/");
   const main = page.locator("main");

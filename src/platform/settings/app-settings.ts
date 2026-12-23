@@ -7,6 +7,8 @@ export interface AppSettings {
   readonly theme: ThemePreference;
   readonly soundEnabled: boolean;
   readonly motion: MotionPreference;
+  readonly favoriteGameIds: readonly string[];
+  readonly onboardingCompleted: boolean;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = Object.freeze({
@@ -14,6 +16,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = Object.freeze({
   theme: "system",
   soundEnabled: true,
   motion: "system",
+  favoriteGameIds: Object.freeze([]),
+  onboardingCompleted: false,
 });
 
 export function isAppSettings(value: unknown): value is AppSettings {
@@ -23,7 +27,11 @@ export function isAppSettings(value: unknown): value is AppSettings {
     (settings["locale"] === "en" || settings["locale"] === "fa") &&
     (settings["theme"] === "system" || settings["theme"] === "dark" || settings["theme"] === "light") &&
     typeof settings["soundEnabled"] === "boolean" &&
-    (settings["motion"] === "system" || settings["motion"] === "reduced" || settings["motion"] === "full")
+    (settings["motion"] === "system" || settings["motion"] === "reduced" || settings["motion"] === "full") &&
+    Array.isArray(settings["favoriteGameIds"]) &&
+    settings["favoriteGameIds"].every((id) => typeof id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) &&
+    new Set(settings["favoriteGameIds"]).size === settings["favoriteGameIds"].length &&
+    typeof settings["onboardingCompleted"] === "boolean"
   );
 }
 
@@ -35,5 +43,9 @@ export function updateAppSettings(
   if (!isAppSettings(updated)) {
     throw new TypeError("App settings patch contains an invalid value.");
   }
-  return Object.freeze(updated);
+  const validated = updated as AppSettings;
+  return Object.freeze({
+    ...validated,
+    favoriteGameIds: Object.freeze([...validated.favoriteGameIds]),
+  });
 }

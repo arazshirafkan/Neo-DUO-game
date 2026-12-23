@@ -1,6 +1,7 @@
 import {
   DEFAULT_APP_SETTINGS,
   isAppSettings,
+  updateAppSettings,
   type AppSettings,
 } from "./app-settings";
 import { VersionedJsonStore } from "../storage/versioned-json-store";
@@ -20,9 +21,13 @@ export class AppSettingsRepository {
   ) {}
 
   async load(): Promise<SettingsLoadResult> {
-    const result = await this.store.read(this.key, 1, isAppSettings);
+    const result = await this.store.read(this.key, 2, isAppSettings, {
+      1: (value) => typeof value === "object" && value !== null && !Array.isArray(value)
+        ? { ...(value as Record<string, unknown>), favoriteGameIds: [], onboardingCompleted: false }
+        : value,
+    });
     if (result.status === "found") {
-      return { settings: result.value, storageStatus: "found", migrated: result.migrated };
+      return { settings: updateAppSettings(DEFAULT_APP_SETTINGS, result.value), storageStatus: "found", migrated: result.migrated };
     }
     return {
       settings: DEFAULT_APP_SETTINGS,
@@ -35,6 +40,6 @@ export class AppSettingsRepository {
     if (!isAppSettings(settings)) {
       throw new TypeError("Cannot persist invalid application settings.");
     }
-    await this.store.write(this.key, 1, settings);
+    await this.store.write(this.key, 2, updateAppSettings(DEFAULT_APP_SETTINGS, settings));
   }
 }

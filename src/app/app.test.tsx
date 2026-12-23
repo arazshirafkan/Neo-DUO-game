@@ -2,8 +2,15 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./app";
 import { AppSettingsProvider } from "./providers/app-settings-provider";
+import { DEFAULT_APP_SETTINGS } from "../platform/settings/app-settings";
 
-function renderApp() {
+function renderApp(options: { readonly onboardingCompleted?: boolean } = {}) {
+  if (!localStorage.getItem("araz-duo:settings")) {
+    localStorage.setItem("araz-duo:settings", JSON.stringify({
+      schemaVersion: 2,
+      data: { ...DEFAULT_APP_SETTINGS, onboardingCompleted: options.onboardingCompleted ?? true },
+    }));
+  }
   return render(<AppSettingsProvider><App /></AppSettingsProvider>);
 }
 
@@ -13,6 +20,7 @@ beforeEach(() => {
   document.documentElement.lang = "en";
   document.documentElement.dir = "ltr";
   delete document.documentElement.dataset["theme"];
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
 });
 
 describe("ARAZ DUO product experience", () => {
@@ -44,6 +52,44 @@ describe("ARAZ DUO product experience", () => {
     expect(screen.queryByText("Backgammon")).not.toBeInTheDocument();
     fireEvent.change(search, { target: { value: "no-such-game" } });
     expect(screen.getByText(/no games match that search/i)).toBeInTheDocument();
+  });
+
+  it("sorts the library and persists favorite games", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const sort = await screen.findByRole("combobox", { name: /sort games/i });
+    fireEvent.change(sort, { target: { value: "name" } });
+    await waitFor(() => expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent("Backgammon"));
+
+    const firstFavorite = screen.getAllByRole("button", { name: /add to favorites/i }).at(0);
+    expect(firstFavorite).toBeDefined();
+    fireEvent.click(firstFavorite!);
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem("araz-duo:settings") ?? "{}") as { data?: { favoriteGameIds?: string[] } };
+      expect(saved.data?.favoriteGameIds).toContain("backgammon");
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^favorites$/i }));
+    expect(screen.getByRole("heading", { level: 3, name: "Backgammon" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3, name: "Chess" })).not.toBeInTheDocument();
+  });
+
+  it("shows an accessible first-run guide and remembers dismissal", async () => {
+    renderApp({ onboardingCompleted: false });
+    const dialog = await screen.findByRole("dialog", { name: /make room for a rematch/i });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    fireEvent.click(within(dialog).getByRole("button", { name: /let’s play/i }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem("araz-duo:settings") ?? "{}") as { data?: { onboardingCompleted?: boolean } };
+      expect(saved.data?.onboardingCompleted).toBe(true);
+    });
+  });
+
+  it("announces offline status without disabling local navigation", async () => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    renderApp();
+    expect(await screen.findByRole("status")).toHaveTextContent(/you are offline/i);
+    expect(screen.getByRole("link", { name: /explore the collection/i })).toBeInTheDocument();
   });
 
   it("opens pack and game detail routes without advertising unfinished games as playable", async () => {
