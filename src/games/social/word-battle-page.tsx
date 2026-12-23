@@ -149,7 +149,7 @@ export function WordBattlePage() {
     {ended && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.finished}</span><div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"]}</strong><strong>{names["player-2"]}: {scores["player-2"]}</strong></div><button className="button button-primary" type="button" onClick={reset}>{copy.rematch}</button></div>}
     {winner && <div className="social-game-panel social-game-results">
       <span className="eyebrow">{copy.winner}</span><h2>{names[winner]}</h2>
-      <p>{reason === "timeout" ? copy.timeout : reason === "duplicate" ? copy.duplicate : reason === "invalid" ? copy.invalid : (fa ? "همه واژه‌ها استفاده شدند." : "The word bank was exhausted.")}</p>
+      <p role="status">{reason === "timeout" ? copy.timeout : reason === "duplicate" ? copy.duplicate : reason === "invalid" ? copy.invalid : (fa ? "همه واژه‌ها استفاده شدند." : "The word bank was exhausted.")}</p>
       <div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"] + (winner === "player-1" ? 1 : 0)}</strong><strong>{names["player-2"]}: {scores["player-2"] + (winner === "player-2" ? 1 : 0)}</strong></div>
       <button className="button button-primary" type="button" onClick={continueRound}>{copy.again}<RefreshCw size={16}/></button>
       <button className="button button-secondary" type="button" onClick={reset}>{copy.rematch}</button>
