@@ -22,7 +22,7 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 - Static, host-portable production output
 
 ## Development
-Requirements: Node.js 22.12+ and npm 10.9+.
+Requirements: Node.js 22.22+ and npm 10.9+.
 
 ```bash
 npm ci
@@ -44,7 +44,7 @@ npm run test:e2e
 ```
 
 ## Continuous integration
-GitHub Actions runs strict typechecking, ESLint, component tests, and a production build for pushes to the development branches and pull requests into `main`.
+GitHub Actions runs TypeScript, ESLint, Vitest, production build, and Playwright desktop/mobile smoke tests for pull requests into `main`; push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
 
 ## Hosting
 The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page.
@@ -54,7 +54,7 @@ No backend is required for the initial local two-player experience. Future onlin
 ## Project documentation
 - [Full phase plan](./فاز.md)
 - [Architecture overview](./docs/architecture/overview.md)
-- [Frontend platform decision](./docs/architecture/decisions/0001-frontend-platform.md)
+- [Platform architecture decision (ADR-0001)](./docs/architecture/decisions/0001-frontend-platform.md)
 - [Engineering quality gates](./docs/quality/quality-gates.md)
 - [Design system](./docs/design-system/README.md)
 

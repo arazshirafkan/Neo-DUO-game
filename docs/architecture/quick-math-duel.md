@@ -13,7 +13,7 @@ Two local players solve short arithmetic questions under a five-second response 
 - Highest total score wins; equal scores draw.
 
 ## Engine boundary
-The engine validates only correctness and an integer response time between 1 and 5,000 ms. Question generation, arithmetic prompt rendering, option generation, and timeout handling remain in the UI.
+The engine generates the arithmetic challenge, creates four unique answer options, and stores the correct answer ID. Both players receive the same challenge during a paired round. The UI submits the selected `optionId` and measured response time; the engine derives correctness and score. Prompt rendering, countdown and input handling remain in the UI.
 
 ## UX
 Show a legible equation, four large answer buttons, a countdown, active player, score, and round progress. Support keyboard, touch, Persian RTL, and English LTR.
