@@ -39,13 +39,13 @@ test("starts a match, enters a token on six, grants a bonus roll and restores th
 
   await page.getByRole("button", { name: "Roll dice" }).click();
   await expect(page.locator(".ludo-die-face")).toHaveText("6");
-  const baseToken = page.getByRole("button", { name: "Player one, Token 1, In base" });
+  const baseToken = page.getByRole("button", { name: /Player one.*Token 1, In base/ });
   await expect(baseToken).toBeEnabled();
   await baseToken.click();
 
   await expect(page.getByRole("button", { name: "Roll dice" })).toBeEnabled();
   await expect(page.locator(".ludo-bonus-pill")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Player one, Token 1" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Player one.*Token 1$/ })).toBeDisabled();
   await page.getByRole("button", { name: "Roll dice" }).click();
   const movedToken = page.getByRole("button", { name: "Player one, Token 1" });
   await expect(movedToken).toBeEnabled();
@@ -63,6 +63,7 @@ test("supports Persian RTL setup and persisted board themes", async ({ page }) =
   await page.goto("/#/play/ludo");
 
   await expect(page.locator("main.ludo-page")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "منچ" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "منچ" })).toBeVisible();
   await expect(page.getByRole("button", { name: "شروع بازی" })).toBeVisible();
 
