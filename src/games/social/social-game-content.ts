@@ -71,6 +71,7 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("deep-support","deep-questions","وقتی روز سختی داری، چه نوع حمایتی برایت مفیدتر است؟","When you have a hard day, what kind of support helps most?","medium"),
     card("deep-growth","deep-questions","در یک سال گذشته درباره خودت چه چیزی یاد گرفته‌ای؟","What have you learned about yourself over the past year?","medium"),
     card("deep-future","deep-questions","دوست داری زندگی روزمره‌ات در چند سال آینده چه تغییری کند؟","What would you like to change about your everyday life in a few years?","deep"),
+    card("deep-calm","deep-questions","چه کار ساده‌ای در یک روز معمولی حالت را بهتر می‌کند؟","What simple thing can make an ordinary day better for you?","light"),
   ],
   "relationship-challenges": [
     card("challenge-plan","relationship-challenges","با هم یک برنامه کم‌هزینه و لذت‌بخش برای آخر هفته طراحی کنید.","Plan an enjoyable, low-cost weekend activity together.","light","challenge"),
