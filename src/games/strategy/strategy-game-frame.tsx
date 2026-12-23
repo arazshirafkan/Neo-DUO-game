@@ -4,7 +4,7 @@ import type { GameModule, Player } from "../../platform/games/game-types";
 import { GameSession, type GameSessionSnapshot } from "../../platform/session/game-session";
 import { Button, Card } from "../../shared/ui";
 import { useAppSettings } from "../../app/providers/use-app-settings";
-import { strategyCopy, type StrategyCopy } from "./strategy-copy";
+import type { StrategyCopy } from "./strategy-copy";
 
 export function useStrategySetup() {
   const { settings } = useAppSettings();
