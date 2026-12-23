@@ -43,7 +43,9 @@ function validateState(value: unknown): value is ColorRushState {
       Number.isSafeInteger(score) && (score as number) >= 0 && (score as number) <= 25 &&
       Number.isSafeInteger(correctCount) && (correctCount as number) >= 0 && (correctCount as number) <= 5 &&
       (bestTime === null || (Number.isSafeInteger(bestTime) && (bestTime as number) > 0 && (bestTime as number) <= 5000)) &&
-      Number.isSafeInteger(totalTime) && (totalTime as number) >= 0 && (totalTime as number) <= 25_000;
+      Number.isSafeInteger(totalTime) && (totalTime as number) >= 0 && (totalTime as number) <= (round as number) * 5000 &&
+      (correctCount as number) <= (round as number) && (score as number) <= (correctCount as number) * 5 &&
+      (bestTime === null ? (correctCount as number) === 0 : (correctCount as number) > 0 && (bestTime as number) <= (totalTime as number));
   });
 }
 
