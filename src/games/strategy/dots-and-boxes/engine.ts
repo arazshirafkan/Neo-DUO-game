@@ -101,7 +101,7 @@ export const dotsAndBoxesEngine: GameEngine<DotsAndBoxesState, DotsAndBoxesActio
     return actions;
   },
   isActionLegal(state, _playerId, action) {
-    if (action.type !== "draw-edge" || !Number.isSafeInteger(action.row) || !Number.isSafeInteger(action.column)) return false;
+    if (action.type !== "draw-edge" || !Object.hasOwn(state.scores, _playerId) || !Number.isSafeInteger(action.row) || !Number.isSafeInteger(action.column)) return false;
     const inBounds = action.orientation === "horizontal"
       ? action.row >= 0 && action.row <= DOTS_BOXES_SIZE && action.column >= 0 && action.column < DOTS_BOXES_SIZE
       : action.orientation === "vertical" && action.row >= 0 && action.row < DOTS_BOXES_SIZE && action.column >= 0 && action.column <= DOTS_BOXES_SIZE;
