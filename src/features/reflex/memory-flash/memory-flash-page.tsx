@@ -80,7 +80,7 @@ function MemoryFlashSession({
     setMode("show");
   };
 
-  const chooseSymbol = (symbol: SymbolId) => {
+  const chooseSymbol = (symbol: MemorySymbolId) => {
     if (mode !== "input" || !snapshot.currentPlayerId || !state) return;
     const next = [...input, symbol];
     setInput(next);
