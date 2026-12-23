@@ -56,14 +56,19 @@ npm test
 npm run build
 ```
 
-Run browser tests after installing the Playwright browser:
+Run browser tests after installing the Playwright browser. The command builds the production app, starts Vite preview and tests the actual production output:
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
+The production build also generates the service-worker precache and fails if JavaScript/CSS bundle budgets are exceeded. Run `npm audit --audit-level=high` to reproduce the CI dependency security gate locally.
+
+## PWA and offline play
+The production build includes an installable web app manifest, app icons, a scoped service worker, and a generated precache for the complete static build. After a successful online load and precache, the app shell and shipped game chunks can be reopened offline. The offline guarantee does not cover first-time visits or assets that were not part of the production build. See [PWA and GitHub Pages release verification](docs/deployment/github-pages.md).
+
 ## Continuous integration
-GitHub Actions runs TypeScript, ESLint, Vitest, production build, and Playwright desktop/mobile smoke tests for pull requests into `main`; push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
+GitHub Actions runs dependency auditing, TypeScript, ESLint, Vitest, production build and bundle budgets, then Playwright against the production preview on desktop, tablet-sized Chromium and mobile Chromium. Push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
 
 ## Hosting
 The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page. The `Deploy GitHub Pages` workflow builds and publishes `dist/` on pushes to `main`; other static hosts can consume the same build artifact. See [GitHub Pages setup](docs/deployment/github-pages.md) for the one-time repository source setting and release verification.
