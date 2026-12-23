@@ -31,6 +31,7 @@ export class GameSession<State, Action> {
   private state: State | null = null;
   private result: GameResult | null = null;
   private revision = 0;
+  private readonly listeners = new Set<() => void>();
 
   constructor(private readonly game: GameModule<State, Action>, players: readonly Player[]) {
     const { minPlayers, maxPlayers } = game.definition;
@@ -47,6 +48,11 @@ export class GameSession<State, Action> {
     this.turns = new TurnManager(this.players.map((player) => player.id));
   }
 
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
   start(): GameSessionSnapshot<State> {
     if (this.status !== "ready") throw new Error("Only a ready session can be started.");
     const initialState = this.game.engine.createInitialState(cloneData(this.players));
@@ -57,6 +63,7 @@ export class GameSession<State, Action> {
     this.result = initialResult ? cloneData(initialResult) : null;
     this.status = this.result ? "finished" : "playing";
     this.revision += 1;
+    this.emit();
     return this.snapshot();
   }
 
@@ -92,6 +99,7 @@ export class GameSession<State, Action> {
     else if (nextPlayerId === undefined) this.turns.advance();
     else this.turns.advanceTo(nextPlayerId);
     this.revision += 1;
+    this.emit();
     return { ok: true, snapshot: this.snapshot() };
   }
 
@@ -99,6 +107,7 @@ export class GameSession<State, Action> {
     if (this.status !== "playing") return false;
     this.status = "paused";
     this.revision += 1;
+    this.emit();
     return true;
   }
 
@@ -115,6 +124,7 @@ export class GameSession<State, Action> {
     this.state = null;
     this.result = null;
     this.revision += 1;
+    this.emit();
     return this.snapshot();
   }
 
@@ -129,6 +139,10 @@ export class GameSession<State, Action> {
       revision: this.revision,
       result: this.result ? cloneData(this.result) : null,
     });
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) listener();
   }
 
   private assertValidState(state: State): void {
