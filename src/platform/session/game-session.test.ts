@@ -70,7 +70,7 @@ describe("GameSession", () => {
   it("isolates engine state and snapshots from caller mutation", () => {
     const session = new GameSession(counterGame, players);
     const initial = session.start();
-    (initial.state as CounterState).count = 99;
+    expect(Reflect.set(initial.state, "count", 99)).toBe(true);
     expect(session.snapshot().state).toEqual({ count: 0, lastPlayerId: null });
     const actions = [...session.getLegalActions("p1")];
     actions.push({ type: "invalid" } as unknown as CounterAction);
