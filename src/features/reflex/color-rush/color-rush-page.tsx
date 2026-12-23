@@ -4,7 +4,7 @@ import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
 import { Button, Card } from "../../../shared/ui";
-import { colorRushModule, type ColorRushAction, type ColorRushState } from "./engine";
+import { colorRushModule, type ColorId, type ColorRushAction, type ColorRushState } from "./engine";
 
 const ROUND_DURATION_MS = 5000;
 const COLORS = [
@@ -15,17 +15,6 @@ const COLORS = [
   { id: "purple", key: "colorPurple", value: "#b69aff" },
   { id: "orange", key: "colorOrange", value: "#ffad67" },
 ] as const;
-
-type ColorId = (typeof COLORS)[number]["id"];
-type ColorChallenge = { readonly target: ColorId; readonly options: readonly ColorId[] };
-
-function createChallenge(): ColorChallenge {
-  const target = COLORS[Math.floor(Math.random() * COLORS.length)]!;
-  const others = COLORS.filter((color) => color.id !== target.id);
-  const distractors = [...others].sort(() => Math.random() - 0.5).slice(0, 3);
-  const options = [target, ...distractors].sort(() => Math.random() - 0.5).map((color) => color.id);
-  return { target: target.id, options };
-}
 
 export function ColorRushPage() {
   const { settings } = useAppSettings();
@@ -55,7 +44,6 @@ function ColorRushSession({
 }) {
   const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
   const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
-  const [challenge, setChallenge] = useState<ColorChallenge>(() => createChallenge());
   const [roundActive, setRoundActive] = useState(false);
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
   const [feedback, setFeedback] = useState<"correctAnswer" | "wrongAnswer" | null>(null);
@@ -73,7 +61,7 @@ function ColorRushSession({
     roundActiveRef.current = false;
     setRoundActive(false);
     const playerId = session.snapshot().currentPlayerId;
-    if (playerId) session.applyAction(playerId, { type: "answer", correct: false, responseMs: ROUND_DURATION_MS });
+    if (playerId) session.applyAction(playerId, { type: "answer", colorId: null, responseMs: ROUND_DURATION_MS });
     setFeedback("wrongAnswer");
   }, [session]);
 
@@ -95,7 +83,6 @@ function ColorRushSession({
 
   const startRound = () => {
     if (!isPlaying || roundActive) return;
-    setChallenge(createChallenge());
     setRemainingMs(ROUND_DURATION_MS);
     setFeedback(null);
     deadlineRef.current = performance.now() + ROUND_DURATION_MS;
@@ -104,16 +91,16 @@ function ColorRushSession({
   };
 
   const answer = (colorId: ColorId, eventTime: number) => {
-    if (!roundActiveRef.current || !snapshot.currentPlayerId) return;
+    if (!roundActiveRef.current || !snapshot.currentPlayerId || !state?.challenge) return;
     const now = eventTime;
     if (now >= deadlineRef.current) {
       finishRound();
       return;
     }
     const responseMs = Math.max(1, Math.round(now - (deadlineRef.current - ROUND_DURATION_MS)));
-    const correct = colorId === challenge.target;
+    const correct = colorId === state.challenge.target;
     roundActiveRef.current = false;
-    const result = session.applyAction(snapshot.currentPlayerId, { type: "answer", correct, responseMs });
+    const result = session.applyAction(snapshot.currentPlayerId, { type: "answer", colorId, responseMs });
     if (!result.ok) {
       roundActiveRef.current = true;
       return;
@@ -133,7 +120,7 @@ function ColorRushSession({
 
   const result = snapshot.result;
   const winner = result?.type === "win" ? players.find((player) => player.id === result.winnerId) : null;
-  const targetColor = COLORS.find((color) => color.id === challenge.target)!;
+  const targetColor = COLORS.find((color) => color.id === state?.challenge.target);
 
   return (
     <div className={`game-page${persian ? " app--rtl" : ""}`} dir={persian ? "rtl" : "ltr"}>
@@ -157,10 +144,10 @@ function ColorRushSession({
           {isPlaying ? <div className="reaction-active">
             <div className="current-turn">{t("currentPlayer")}: <strong>{activePlayer?.name}</strong></div>
             {!roundActive ? <div className="speed-round-ready"><span className="reaction-icon"><Zap size={25} /></span><h2>{feedback ? t(feedback) : t("waitingRound")}</h2><p>{t("targetColor")}</p><Button size="lg" onClick={startRound}>{t("startRound")}</Button></div> : <>
-              <div className="color-target"><span>{t("targetColor")}</span><strong>{t(targetColor.key)}</strong></div>
+              <div className="color-target"><span>{t("targetColor")}</span><strong>{targetColor ? t(targetColor.key) : ""}</strong></div>
               <div className="speed-timer" role="timer" aria-label={t("timeLeft")}>{(remainingMs / 1000).toFixed(1)}s</div>
               <div className="color-options" role="group" aria-label={t("answerNow")}>
-                {challenge.options.map((id) => {
+                {(state?.challenge.options ?? []).map((id) => {
                   const color = COLORS.find((entry) => entry.id === id)!;
                   return <button key={id} type="button" className="color-choice" style={{ backgroundColor: color.value }} onClick={(event) => answer(id, event.timeStamp)} aria-label={t(color.key)} title={t(color.key)} />;
                 })}
