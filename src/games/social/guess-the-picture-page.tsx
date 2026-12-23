@@ -116,7 +116,7 @@ export function GuessThePicturePage() {
     {phase === "playing" && card && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round} / 6</span><span>{names["player-1"]} {scores["player-1"]} – {scores["player-2"]} {names["player-2"]}</span></div>
       <div className="social-player-badge">{copy.guesser}: <strong>{names[active]}</strong></div>
-      <h2>{remaining} {copy.seconds}</h2>
+      <h2 aria-live="off">{remaining} {copy.seconds}</h2>
       <div className="social-picture-riddle" role="img" aria-label={card.alt[locale]} style={{fontSize:"clamp(52px,12vw,92px)",textAlign:"center",padding:"18px"}}>{card.emoji}</div>
       {hintsShown > 0 && <ol>{card.hints[locale].slice(0,hintsShown).map((hint,index)=><li key={index}>{hint}</li>)}</ol>}
       <label className="social-answer-label"><span>{copy.guesser}</span><input autoComplete="off" maxLength={80} value={guess} onChange={(e)=>setGuess(e.target.value)} placeholder={copy.placeholder} onKeyDown={(e)=>{if(e.key==="Enter"&&guess.trim())reveal(isCorrectPictureGuess(card,guess,locale));}}/></label>
