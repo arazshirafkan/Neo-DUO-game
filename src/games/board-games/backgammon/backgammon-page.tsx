@@ -38,17 +38,19 @@ function getCopy(locale: "en" | "fa") {
   return backgammonCopy[locale];
 }
 
+function createMatchTargetConfig(initial: BackgammonMatchTarget) {
+  let target = initial;
+  return {
+    get: () => target,
+    set: (next: BackgammonMatchTarget) => { target = next; },
+  };
+}
+
 export function BackgammonPage() {
   const { settings } = useAppSettings();
   const copy = getCopy(settings.locale);
   const { players, names, updateName } = useBoardGameSetup(copy.playerOne, copy.playerTwo);
-  const matchTargetConfig = useMemo(() => {
-    let target: BackgammonMatchTarget = 5;
-    return {
-      get: () => target,
-      set: (next: BackgammonMatchTarget) => { target = next; },
-    };
-  }, []);
+  const matchTargetConfig = useMemo(() => createMatchTargetConfig(5), []);
   const gameModule = useMemo(
     () => createBackgammonModule(undefined, matchTargetConfig.get),
     [matchTargetConfig],
