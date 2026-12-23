@@ -9,7 +9,7 @@
 - Shared bilingual content contracts and private reveal primitives: merged in PR #34.
 - Shared social session lifecycle, validation and tests: merged in PR #35.
 - Who Knows Who: first complete game implementation in PR #36, including ten reviewed bilingual prompts, alternating predictor/answer-owner roles, private handoff, scoring, skip, stop and rematch. It is not considered shipped until its exact-head CI and browser checks pass.
-- Remaining Party & Couples games: not yet implemented; keep their catalog status planned.
+- Shared gameplay UI and 11 bilingual prompt packs added in the active Phase 9 branch. Each pack currently supports a local two-player private-answer/reveal loop, skip, stop and rematch, with content validation and component coverage. This is an integration baseline, not completion of each game's bespoke rules. Word Battle still needs its timed no-repeat word engine; Guess the Picture needs authored visual assets, aliases and hints; Two Truths and a Lie needs statement authoring/shuffle/lie selection; Truth or Dare needs separate truth/dare selection and deck filtering; Our Memories needs local memory CRUD/export; the other games need their game-specific scoring/choice/challenge acceptance tests. Keep Phase 9 open until these are implemented and verified.
 
 ## 1. Product and UX goals
 
