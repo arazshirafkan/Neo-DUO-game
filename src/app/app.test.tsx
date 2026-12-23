@@ -61,7 +61,9 @@ describe("ARAZ DUO product experience", () => {
     fireEvent.change(sort, { target: { value: "name" } });
     await waitFor(() => expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent("Backgammon"));
 
-    fireEvent.click(screen.getByRole("button", { name: /add to favorites/i }));
+    const firstFavorite = screen.getAllByRole("button", { name: /add to favorites/i }).at(0);
+    expect(firstFavorite).toBeDefined();
+    fireEvent.click(firstFavorite!);
     await waitFor(() => {
       const saved = JSON.parse(localStorage.getItem("araz-duo:settings") ?? "{}") as { data?: { favoriteGameIds?: string[] } };
       expect(saved.data?.favoriteGameIds).toContain("backgammon");
