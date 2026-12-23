@@ -184,13 +184,7 @@ export function createColorRushEngine(
     if (firstScore === secondScore) return { type: "draw", reason: "equal-color-rush-score" };
     return { type: "win", winnerId: firstScore > secondScore ? first : second, reason: "highest-color-rush-score" };
   },
-  validateState(value) {
-    if (!isRecord(value) || value.maxRounds !== 5 || !Number.isSafeInteger(value.challengeIndex) ||
-        (value.challengeIndex as number) < 0 || (value.challengeIndex as number) > 5 ||
-        !isColorRushChallenge(value.challenge) || !hasTwoPlayerMaps(value)) return false;
-    const rounds = value.rounds as Record<string, number>;
-    return value.challengeIndex === Math.min(...Object.values(rounds));
-  },
+  validateState,
   };
 }
 
