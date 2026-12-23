@@ -52,7 +52,8 @@ export function BackgammonPage() {
   const legalMoves = useMemo(() => legalActions.filter((action): action is BackgammonMoveAction => action.type === "move"), [legalActions]);
   const selectedMoves = useMemo(() => selectedFrom === null ? [] : legalMoves.filter((move) => move.from === selectedFrom), [selectedFrom, legalMoves]);
   const targetPoints = useMemo(() => new Set(selectedMoves.flatMap((move) => typeof move.to === "number" ? [move.to] : [])), [selectedMoves]);
-  const currentPlayer = players.find((player) => player.id === currentPlayerId);
+  const displayPlayers = snapshot.status === "ready" ? players : snapshot.players;
+  const currentPlayer = displayPlayers.find((player) => player.id === currentPlayerId);
   const resolvedTheme = theme.resolved;
   const themeStyle = {
     "--board-surface": resolvedTheme.colors.board,
@@ -152,13 +153,13 @@ export function BackgammonPage() {
       {persistenceError ? <div className="backgammon-warning" role="status">{copy.persistenceWarning}</div> : null}
 
       <section className="backgammon-player-strip" aria-label={copy.playersLabel}>
-        {players.map((player, index) => (
+        {displayPlayers.map((player, index) => (
           <Card className={`backgammon-player-card ${currentPlayerId === player.id ? "is-active" : ""}`} key={player.id}>
             <span className={`backgammon-player-chip ${index === 0 ? "is-light" : "is-dark"}`} />
             {snapshot.status === "ready" ? (
               <label>
                 <span>{copy.playerName}</span>
-                <input value={names[index] ?? ""} onChange={(event) => updateName(index as 0 | 1, event.currentTarget.value)} maxLength={24} />
+                <input disabled={isRestoring} value={names[index] ?? ""} onChange={(event) => updateName(index as 0 | 1, event.currentTarget.value)} maxLength={24} />
               </label>
             ) : <strong>{player.name}</strong>}
             <small>{index === 0 ? copy.playerOne : copy.playerTwo}</small>
@@ -347,7 +348,7 @@ export function BackgammonPage() {
         </div>
         <div className="backgammon-theme-footer">
           {theme.storageError ? <small role="status">{copy.storageWarning}</small> : null}
-          <Button size="sm" variant="secondary" onClick={theme.reset}>{copy.resetTheme}</Button>
+          <Button size="sm" variant="secondary" disabled={!theme.isLoaded} onClick={theme.reset}>{copy.resetTheme}</Button>
         </div>
       </details>
     </main>
