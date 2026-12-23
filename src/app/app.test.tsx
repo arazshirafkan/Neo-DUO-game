@@ -9,19 +9,19 @@ function renderApp() {
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = "#/";
   document.documentElement.lang = "en";
   document.documentElement.dir = "ltr";
   delete document.documentElement.dataset["theme"];
 });
 
-describe("ARAZ DUO application shell", () => {
-  it("renders all six packs and three board games", async () => {
+describe("ARAZ DUO product experience", () => {
+  it("renders all six packs and three classic board games", () => {
     renderApp();
     expect(screen.getByRole("heading", { name: /good times/i })).toBeInTheDocument();
     for (const name of ["Reflex & Speed", "Strategy & Mind", "Party", "Co-op", "Chaos & Fun", "Couples", "Backgammon", "Ludo", "Chess"]) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
-    await waitFor(() => expect(document.documentElement.lang).toBe("en"));
   });
 
   it("switches the interface language and document direction to Persian", async () => {
@@ -33,6 +33,27 @@ describe("ARAZ DUO application shell", () => {
       expect(document.documentElement).toHaveAttribute("lang", "fa");
       expect(document.documentElement).toHaveAttribute("dir", "rtl");
     });
+  });
+
+  it("searches and filters the full game catalogue", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "chess" } });
+    expect(screen.getByText("Chess")).toBeInTheDocument();
+    expect(screen.queryByText("Backgammon")).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "no-such-game" } });
+    expect(screen.getByText(/no games match that search/i)).toBeInTheDocument();
+  });
+
+  it("opens pack and game detail routes without advertising unfinished games as playable", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /board games/i }));
+    expect(await screen.findByRole("heading", { name: /classic board games/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /backgammon/i }));
+    expect(await screen.findByRole("heading", { name: "Backgammon" })).toBeInTheDocument();
+    expect(screen.getByText(/not playable yet/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /in development/i })).toBeDisabled();
   });
 
   it("switches themes and persists user settings", async () => {
