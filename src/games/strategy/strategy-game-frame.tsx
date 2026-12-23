@@ -89,7 +89,10 @@ export function StrategyGameFrame<State>({
             <Crown size={28} aria-hidden="true" />
             <span className="eyebrow">{copy.completed}</span>
             <h2>{snapshot.result?.type === "draw" ? copy.draw : copy.winner.replace("{name}", winner?.name ?? copy.playerOne)}</h2>
-            <Button size="lg" onClick={onRematch}><RotateCcw size={16} aria-hidden="true" />{copy.rematch}</Button>
+            <div className="strategy-result-actions">
+              <Button size="lg" onClick={onRematch}><RotateCcw size={16} aria-hidden="true" />{copy.rematch}</Button>
+              {snapshot.canUndo && onUndo && <Button size="lg" variant="secondary" onClick={onUndo}>{copy.undo}</Button>}
+            </div>
           </div>
         )}
         {persistenceError && <p className="strategy-persistence-warning" role="status">{copy.persistenceUnavailable}</p>}
