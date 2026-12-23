@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetState
 import { ArrowLeft, ArrowRight, Brain, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
+import { usePersistentSessionSnapshot } from "../../../platform/session/use-persistent-session-snapshot";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
-import { Button, Card } from "../../../shared/ui";
+import { Button, Card, PersistenceNotice } from "../../../shared/ui";
 import { memoryFlashModule, type MemoryFlashAction, type MemoryFlashState, type MemorySymbolId } from "./engine";
 
 const SYMBOLS = [
@@ -39,19 +40,25 @@ function MemoryFlashSession({
   readonly t: (key: MessageKey) => string;
   readonly persian: boolean;
 }) {
-  const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
-  const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
+  const { snapshot, persistenceStatus, persistenceError } = usePersistentSessionSnapshot(session);
+  const sessionPlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const [mode, setMode] = useState<RoundMode>("idle");
   const [visibleIndex, setVisibleIndex] = useState(0);
   const [input, setInput] = useState<MemorySymbolId[]>([]);
   const [correct, setCorrect] = useState<boolean | null>(null);
-  const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
+  const activePlayer = sessionPlayers.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
   const sequence = state?.sequence ?? [];
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
 
-  useEffect(() => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })), [session]);
+  useEffect(() => {
+    if (persistenceStatus !== "restored" || snapshot.status !== "ready") return;
+    const restoredNames = sessionPlayers.map((player) => player.name);
+    if (restoredNames.some((name, index) => name !== playerNames[index])) setPlayerNames(restoredNames);
+  }, [persistenceStatus, snapshot.status, snapshot.revision, playerNames, setPlayerNames]);
+
+
 
   useEffect(() => {
     if (mode !== "show") return;
@@ -67,7 +74,7 @@ function MemoryFlashSession({
   }, [mode, sequence.length, visibleIndex]);
 
   const startGame = () => {
-    if (session.snapshot().status !== "ready") return;
+    if (persistenceStatus === "loading" || session.snapshot().status !== "ready") return;
     setMode("idle");
     session.start();
   };
@@ -108,7 +115,7 @@ function MemoryFlashSession({
   };
 
   const result = snapshot.result;
-  const winner = result?.type === "win" ? players.find((player) => player.id === result.winnerId) : null;
+  const winner = result?.type === "win" ? sessionPlayers.find((player) => player.id === result.winnerId) : null;
   const shownSymbol = SYMBOLS.find((symbol) => symbol.id === sequence[visibleIndex]);
 
   return (
@@ -119,9 +126,10 @@ function MemoryFlashSession({
         <span className="game-pack-label">REFLEX / 04</span>
       </header>
       <section className="game-layout">
+        <PersistenceNotice status={persistenceStatus} hasActiveSave={snapshot.status !== "ready"} error={persistenceError} t={t} />
         <div className="game-intro"><div className="eyebrow"><Brain size={13} />{t("packReflex")}</div><h1>{t("memoryFlash")}<span>.</span></h1><p>{t("memoryFlashSubtitle")}</p></div>
         <div className="game-players">
-          {players.map((player, index) => <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
+          {sessionPlayers.map((player, index) => <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
             <div className="game-player-heading"><span className={index === 0 ? "player-avatar player-avatar--lime" : "player-avatar player-avatar--pink"}>{index + 1}</span><label htmlFor={`memory-player-name-${index}`}>{t(index === 0 ? "playerOne" : "playerTwo")}</label></div>
             <input id={`memory-player-name-${index}`} value={playerNames[index]} maxLength={24} disabled={snapshot.status !== "ready"} onChange={(event) => setPlayerNames((current) => current.map((name, nameIndex) => nameIndex === index ? event.target.value : name))} />
             <div className="game-player-stats"><span>{t("score")}</span><strong>{state?.scores[player.id] ?? 0}</strong><span>{t("attempts")}</span><strong>{state?.rounds[player.id] ?? 0}/3</strong></div>
