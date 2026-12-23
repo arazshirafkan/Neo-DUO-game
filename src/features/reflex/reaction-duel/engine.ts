@@ -74,7 +74,7 @@ export const reactionDuelEngine: GameEngine<ReactionDuelState, ReactionDuelActio
   },
   getLegalActions(state, playerId) {
     if (!(playerId in state.attempts) || state.attempts[playerId]! >= state.maxAttempts) return [];
-    return [{ type: "record-reaction", milliseconds: 0, falseStart: false }];
+    return [{ type: "record-reaction", milliseconds: 1, falseStart: false }];
   },
   isActionLegal(state, playerId, action) {
     return action.type === "record-reaction" &&
