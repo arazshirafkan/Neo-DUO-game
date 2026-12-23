@@ -23,10 +23,13 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 **Playable in main (Phase 7):**
 - Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
 
-**Planned:**
-- Chess, Party, Couples, Co-op and Chaos games.
+**In progress:**
+- Chess has an implementation branch (`feat/phase-8-chess`) with a rules engine, responsive board UI, FEN/PGN support, bilingual copy and automated tests. It is not yet merged into `main`.
 
-A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon now supports full match-series scoring, configurable match targets and the Crawford rule; Ludo is implemented and awaiting its merge into main.
+**Planned:**
+- Party, Couples, Co-op and Chaos games.
+
+A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon supports full match-series scoring, configurable match targets and the Crawford rule. Ludo is merged into `main`; its CI and GitHub Pages deployment workflows passed. An independent live-browser visual smoke test remains part of the final release audit.
 
 ## Technology
 - React + TypeScript (strict mode)
