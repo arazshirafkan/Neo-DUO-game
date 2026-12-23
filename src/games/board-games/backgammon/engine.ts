@@ -265,7 +265,7 @@ function getMatchState(state: Readonly<BackgammonState>): BackgammonMatchState {
 }
 
 function withMatchState(state: Readonly<BackgammonState>): BackgammonState {
-  return state.match ? state as BackgammonState : { ...state, match: createInitialMatchState(state.playerIds) };
+  return state.match ? state as BackgammonState : { ...state, match: getMatchState(state) };
 }
 
 function canChangeMatchTarget(state: Readonly<BackgammonState>): boolean {
