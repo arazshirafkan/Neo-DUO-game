@@ -53,6 +53,18 @@ test("plays legal moves and restores the current chess position", async ({ page 
   await expect(page.locator(".chess-history-list")).toContainText("e5");
 });
 
+test("supports keyboard-only selection and movement across the board", async ({ page }) => {
+  const board = await openChess(page);
+  const source = board.getByRole("gridcell", { name: /e2, White pawn/ });
+  await source.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(board.getByRole("gridcell", { name: /e4, White pawn/ })).toBeVisible();
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+});
+
 test("recognizes checkmate and reports the winning player", async ({ page }) => {
   const board = await openChess(page);
   await playMove(board, /f2, White pawn/, /f3, Empty square/);
