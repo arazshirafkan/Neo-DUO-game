@@ -1,58 +1,61 @@
 # ARAZ DUO
 
-**A collection of beautifully crafted two-player games.**
+**A premium collection of two-player browser games. Made for two. Built for the rematch.**
 
-ARAZ DUO is a browser-based arcade built for two people sharing a screen. It brings quick challenges, strategy games, party games, and playful head-to-head experiences together in one polished home.
+ARAZ DUO brings six game packs and three classic board games into one carefully crafted, bilingual arcade. The first release is designed for two people sharing one device, with local-first play and no account requirement.
 
-## Vision
-
-- Two players, one screen, instant play.
-- Mobile-first and responsive, with desktop support.
-- A consistent visual identity across the entire collection.
-- Fast loading, accessible controls, and no account required.
-- Static hosting on GitHub Pages with no paid backend.
-
-## Status
-
-Foundation stage. The arcade shell and design system are being established before individual game packs are added.
-
-## Planned game categories
-
-- **Quick Play** — short rounds and instant rematches.
-- **Strategy** — thoughtful, competitive games.
-- **Party & Trivia** — questions, guessing, and social challenges.
-- **Co-op** — two players working toward a shared goal.
-- **Creative & Chaos** — unusual, funny, and unpredictable mini-games.
+## Product scope
+- Reflex & Speed
+- Strategy & Mind
+- Party
+- Co-op
+- Chaos & Fun
+- Couples
+- Board games: Backgammon, Ludo, and Chess
 
 ## Technology
+- React + TypeScript (strict mode)
+- Vite
+- Tailwind CSS and a custom design system
+- Vitest + Testing Library
+- Playwright
+- Static, host-portable production output
 
-Semantic HTML, modern CSS, and vanilla JavaScript. No build step or runtime server is required.
+## Development
+Requirements: Node.js 22.12+ and npm 10.9+.
 
-## Deploy with GitHub Pages
-
-1. Open repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select `main` and `/ (root)`, then save.
-4. Open the published URL shown by GitHub.
-
-## Project structure
-
-```text
-.
-├── index.html
-├── 404.html
-├── styles.css
-├── app.js
-├── .nojekyll
-├── README.md
-└── games/
-    └── README.md
+```bash
+npm install
+npm run dev
 ```
 
-## Design principles
+Quality checks:
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-Premium-feeling visuals, clear hierarchy, thoughtful motion, readable typography, strong contrast, and controls that feel good on touch screens. Each game should be independently understandable and support a clean return to the arcade.
+Run browser tests after installing the Playwright browser:
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Hosting
+The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page.
+
+No backend is required for the initial local two-player experience. Future online services must be added behind provider-independent adapters.
+
+## Project documentation
+- [Full phase plan](./فاز.md)
+- [Architecture overview](./docs/architecture/overview.md)
+- [Frontend platform decision](./docs/architecture/decisions/0001-frontend-platform.md)
+- [Engineering quality gates](./docs/quality/quality-gates.md)
+
+## Product principles
+Quality over quantity. Complete games over placeholder cards. Accessible, responsive, bilingual UX. Independent and testable game engines. No provider lock-in.
 
 ---
-
 Made for two. Built to play.
