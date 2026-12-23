@@ -46,7 +46,7 @@ function TicTacToePage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "بازیکن‌ها به نوبت خانه‌ای خالی را انتخاب می‌کنند. هرکس زودتر سه نشان را در یک ردیف، ستون یا قطر قرار دهد برنده است. اگر صفحه پر شود و کسی برنده نباشد، بازی مساوی است." : "Take turns placing your mark in an empty cell. Connect three marks in a row, column or diagonal to win. A full board without a winner is a draw."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} onUndo={() => session.undoLastAction()} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="tic-tac-toe-board" role="group" aria-label={game.title[settings.locale]}>
           {state.board.map((cell, index) => (
@@ -74,7 +74,7 @@ function ConnectFourPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "مهره را در یکی از هفت ستون بینداز. مهره به پایین‌ترین خانه خالی می‌رود. اولین بازیکنی که چهار مهره را افقی، عمودی یا مورب به هم وصل کند برنده است." : "Drop a disc into one of seven columns. It falls to the lowest open cell. Connect four horizontally, vertically or diagonally to win."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} onUndo={() => session.undoLastAction()} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="connect-four-wrap">
           <div className="connect-four-drop-row">
@@ -111,7 +111,7 @@ function DotsAndBoxesPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "به نوبت یک ضلع را رسم کنید. هرکس با بستن یک مربع، آن خانه را می‌گیرد و یک نوبت اضافه بازی می‌کند. در پایان، بازیکنی که مربع‌های بیشتری داشته باشد برنده است." : "Take turns drawing one edge. Complete a box to claim it and earn another turn. The player with the most boxes when all edges are drawn wins."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} onUndo={() => session.undoLastAction()} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}
       scoreByPlayer={state?.scores}>
       {state && (
         <div className="dots-board-wrap">
@@ -158,7 +158,7 @@ function ReversiPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "مهره را جایی بگذار که حداقل یک مهره حریف بین مهره جدید و یکی از مهره‌های خودت در یک خط قرار بگیرد. مهره‌های محصورشده برمی‌گردند. اگر حریف حرکت قانونی نداشته باشد، نوبتش رد می‌شود." : "Place a disc so at least one straight line of opponent discs is trapped between your new disc and another of yours. Trapped discs flip. If your opponent has no legal move, their turn is skipped."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} scoreByPlayer={counts} scoreLabel={copy.discs} isRestoring={isRestoring} persistenceError={persistenceError}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} onUndo={() => session.undoLastAction()} copy={copy} scoreByPlayer={counts} scoreLabel={copy.discs} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="reversi-board-wrap">
           <div className="reversi-status">{copy.discs}: {discs}</div>
@@ -191,7 +191,7 @@ function NimPage() {
   return (
     <StrategyGameFrame gameId={game.id} title={game.title[settings.locale]} subtitle={game.description[settings.locale]}
       rules={settings.locale === "fa" ? "از یکی از سه دسته، هر تعداد مهره که می‌خواهی بردار؛ اما فقط از یک دسته در هر نوبت. کسی که آخرین مهره را بردارد برنده است." : "Take any positive number of objects from exactly one pile on your turn. The player who takes the last object wins."}
-      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
+      players={players} names={names} updateName={updateName} snapshot={snapshot} onStart={start} onRematch={rematch} onUndo={() => session.undoLastAction()} copy={copy} isRestoring={isRestoring} persistenceError={persistenceError}>
       {state && (
         <div className="nim-piles">
           {state.piles.map((pile, pileIndex) => (
