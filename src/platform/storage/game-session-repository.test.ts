@@ -71,6 +71,25 @@ describe("GameSessionRepository", () => {
     expect(errors).toEqual([]);
   });
 
+  it("does not persist a ready session", async () => {
+    const repository = new GameSessionRepository(new VersionedJsonStore(new MemoryStorage()));
+    const session = new GameSession(counterGame, players);
+    await repository.save(session.snapshot());
+    await expect(repository.load("counter-duel")).resolves.toEqual({ status: "missing" });
+  });
+
+  it("removes an active save when the session is reset", async () => {
+    const repository = new GameSessionRepository(new VersionedJsonStore(new MemoryStorage()));
+    const session = new GameSession(counterGame, players);
+    const handle = repository.attach(session);
+    session.start();
+    session.applyAction("p1", increment);
+    session.reset();
+    await handle.flush();
+    handle.dispose();
+    await expect(repository.load("counter-duel")).resolves.toEqual({ status: "missing" });
+  });
+
   it("saves finished results and removes a stored session", async () => {
     const storage = new MemoryStorage();
     const repository = new GameSessionRepository(new VersionedJsonStore(storage));
