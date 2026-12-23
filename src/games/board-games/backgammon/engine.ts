@@ -351,7 +351,7 @@ function validateMatchState(value: unknown, playerIds: readonly [string, string]
       playerIds.some((playerId) => calculatedScores[playerId] === target - 1);
     if (isCrawfordGame !== shouldBeCrawford) return false;
     if (isCrawfordGame) crawfordRecorded = true;
-    calculatedScores[winnerId] += points as number;
+    calculatedScores[winnerId] = calculatedScores[winnerId]! + (points as number);
     if (!playerIds.every((playerId) =>
       Number.isSafeInteger(scoreAfter[playerId]) &&
       scoreAfter[playerId] === calculatedScores[playerId])) return false;
