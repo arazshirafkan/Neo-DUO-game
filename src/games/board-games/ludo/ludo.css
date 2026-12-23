@@ -22,7 +22,7 @@
 .ludo-player-name input{width:100%;min-width:0;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface-raised);color:var(--text);font:inherit;font-size:12px}
 .ludo-player-stats{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:10px}
 .ludo-player-stats bdi{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
-.ludo-ready-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);align-items:start;gap:14px}
+.ludo-ready-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:start;gap:14px}.ludo-ready-side{display:grid;gap:12px;min-width:0}.ludo-board-shell--preview{align-self:start}
 .ludo-ready-card{display:grid;gap:14px;padding:20px!important;background:var(--surface)}
 .ludo-section-heading{display:flex;align-items:center;gap:10px}
 .ludo-section-heading>span{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--lime) 14%,transparent);color:var(--lime)}
