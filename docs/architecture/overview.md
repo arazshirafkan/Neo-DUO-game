@@ -58,7 +58,7 @@ Vite's base path is controlled through `VITE_BASE_PATH`. The app must not assume
 - Treat local persisted data as untrusted input and validate it on read.
 - External fonts and assets must be reviewed; self-hosting is preferred before production if it improves privacy/reliability.
 
-## Platform core foundation delivered in Phase 2 (completion pending)
+## Platform core foundation delivered in Phase 2 (completed)
 
 The initial shared platform services are implemented under `src/platform/`:
 
@@ -72,9 +72,9 @@ The initial shared platform services are implemented under `src/platform/`:
 - `VersionedJsonStore`: validated JSON envelopes, schema-version checks, migrations, and safe invalid-data results.
 - `AppSettingsRepository`: versioned persistence and default recovery for locale, theme, sound, and motion settings.
 
-The platform is intentionally small. Game-specific rules remain inside each engine; shared services do not assume that every game alternates turns in a simple fixed pattern. Phase 2 is not complete until IndexedDB, game-save/restore integration, game records, and full persistence recovery tests are delivered.
+The platform is intentionally small. Game-specific rules remain inside each engine; shared services do not assume that every game alternates turns in a simple fixed pattern. Phase 2 delivery includes the IndexedDB adapter, versioned GameSessionRepository, restore support, serialized autosave writes, and persistence recovery regression tests. Per-game save/resume integration is verified as each additional game is delivered.
 
-## Design system foundation delivered in Phase 3 (completion pending)
+## Design system and product experience delivered in Phase 3 (completed)
 
 - Central English/Persian message catalog with typed message keys.
 - App settings provider persists locale, theme, sound and motion preferences through the versioned settings repository.
@@ -82,4 +82,4 @@ The platform is intentionally small. Game-specific rules remain inside each engi
 - Theme preference supports explicit dark/light and system-following resolution.
 - CSS tokens cover dark and light palettes; shared primitives include Button, IconButton, Card and SectionHeading.
 - Global focus-visible and reduced-motion rules are included in the design-system layer.
-- The home shell consumes the shared primitives and no longer owns its own locale state. Library sorting/favorites, onboarding, complete offline/error states and accessibility review remain outstanding.
+- The home shell consumes the shared primitives and no longer owns its own locale state. The searchable library, pack/game details, sorting, favorites, onboarding, offline/error feedback, skip navigation and baseline accessibility browser checks were completed in PR #16. Comprehensive manual WCAG review remains a Phase 11 release gate.
