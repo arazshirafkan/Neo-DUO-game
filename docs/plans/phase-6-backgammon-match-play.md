@@ -22,7 +22,7 @@ Reference rules: World Backgammon Association General Rules §4.4; U.S. Backgamm
 - Keep match score, match target, Crawford state and completed-game history in the engine state so the existing versioned GameSession persistence stores them atomically with the board.
 - Add an intermediate `game-finished` engine phase for a completed game inside an unfinished match. The overall GameSession remains active until the match target is reached.
 - Keep the existing `finished` phase for a completed match.
-- Add explicit `set-match-target` and `start-next-game` actions. The match target can only change before the opening roll of game one.
+- Inject the selected match target into the Backgammon module before `GameSession.start()` so configuration creates the initial state directly and does not pollute turn history or undo. Keep an explicit `start-next-game` action for between-game transitions.
 - Preserve legacy v1 Backgammon snapshots. Existing in-progress saves migrate to a one-game compatibility session so the current game and cube behavior remain unchanged; after it ends, the user can start a new match using the normal default target. Old finished single-game saves must still restore with the same result.
 - Add no backend or provider-specific service.
 
