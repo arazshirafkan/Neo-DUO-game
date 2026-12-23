@@ -41,6 +41,8 @@ export interface StrategyCopy {
   readonly invalidMove: string;
   readonly completed: string;
   readonly playerMark: string;
+  readonly restoring: string;
+  readonly persistenceUnavailable: string;
 }
 
 const english: StrategyCopy = {
@@ -84,6 +86,8 @@ const english: StrategyCopy = {
   invalidMove: "That move is not allowed.",
   completed: "Complete",
   playerMark: "Player marker",
+  restoring: "Restoring your last game…",
+  persistenceUnavailable: "Game progress could not be saved in this browser. You can keep playing, but this session may not survive a reload.",
 };
 
 const persian: StrategyCopy = {
@@ -127,6 +131,8 @@ const persian: StrategyCopy = {
   invalidMove: "این حرکت مجاز نیست.",
   completed: "تکمیل شد",
   playerMark: "نشان بازیکن",
+  restoring: "در حال بازیابی آخرین بازی…",
+  persistenceUnavailable: "ذخیره بازی در این مرورگر در دسترس نیست. می‌توانی ادامه بدهی، اما ممکن است با بارگذاری دوباره پیشرفتت از دست برود.",
 };
 
 export const strategyCopy: Record<AppLocale, StrategyCopy> = { en: english, fa: persian };
