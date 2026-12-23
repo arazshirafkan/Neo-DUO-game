@@ -19,7 +19,8 @@ beforeEach(() => {
   window.location.hash = "#/";
   document.documentElement.lang = "en";
   document.documentElement.dir = "ltr";
-  delete document.documentElement.dataset["theme"];\n  Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+  delete document.documentElement.dataset["theme"];
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
 });
 
 describe("ARAZ DUO product experience", () => {
