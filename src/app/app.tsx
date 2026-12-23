@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Globe2, Sparkles, Swords } from "lucide-react";
 
 type Locale = "en" | "fa";
@@ -32,6 +32,10 @@ export function App() {
   const [locale,setLocale]=useState<Locale>("en");
   const t=copy[locale];
   const isPersian=locale==="fa";
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = isPersian ? "rtl" : "ltr";
+  }, [isPersian, locale]);
   return (
     <main className={isPersian?"app app--rtl":"app"} dir={isPersian?"rtl":"ltr"}>
       <header className="topbar">
