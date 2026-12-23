@@ -9,36 +9,36 @@ import { LocalStorageAdapter } from "../../../platform/storage/storage-adapter";
 import { VersionedJsonStore } from "../../../platform/storage/versioned-json-store";
 
 export function useBoardGameTheme(gameId: string) {
+  const repository = useMemo(() => {
+    try {
+      return new BoardGameThemeRepository(new VersionedJsonStore(new LocalStorageAdapter()));
+    } catch {
+      return null;
+    }
+  }, []);
   const [selection, setSelection] = useState<BoardGameThemeSelection>(DEFAULT_BOARD_GAME_THEME);
-  const [repository, setRepository] = useState<BoardGameThemeRepository | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [storageError, setStorageError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [storageError, setStorageError] = useState(repository === null);
+  const isLoaded = repository === null || loaded;
   const resolved = useMemo(() => resolveBoardGameTheme(selection), [selection]);
 
   useEffect(() => {
+    if (!repository) return;
     let active = true;
-    try {
-      const store = new VersionedJsonStore(new LocalStorageAdapter());
-      const nextRepository = new BoardGameThemeRepository(store);
-      setRepository(nextRepository);
-      void nextRepository.load(gameId).then(async (result) => {
-        if (!active) return;
-        if (result.status === "found") setSelection(result.value);
-        if (result.status === "invalid") {
-          await nextRepository.reset(gameId);
-          setStorageError(true);
-        }
-      }).catch(() => {
+    void repository.load(gameId).then(async (result) => {
+      if (!active) return;
+      if (result.status === "found") setSelection(result.value);
+      if (result.status === "invalid") {
+        await repository.reset(gameId);
         if (active) setStorageError(true);
-      }).finally(() => {
-        if (active) setIsLoaded(true);
-      });
-    } catch {
-      setStorageError(true);
-      setIsLoaded(true);
-    }
+      }
+    }).catch(() => {
+      if (active) setStorageError(true);
+    }).finally(() => {
+      if (active) setLoaded(true);
+    });
     return () => { active = false; };
-  }, [gameId]);
+  }, [gameId, repository]);
 
   useEffect(() => {
     if (!isLoaded || !repository) return;
