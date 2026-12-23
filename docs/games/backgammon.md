@@ -36,7 +36,7 @@ The engine now supports match series with these standard targets: 1 (single game
 - Game points accumulate in the match score. The match ends as soon as a player reaches or exceeds the target.
 - Singles score 1 × cube, gammons 2 × cube and backgammons 3 × cube. A dropped double awards the current cube value to the offerer.
 - The Crawford rule is applied once: the first game after either player reaches one-away has no doubling cube. The cube becomes available again in the following game if the match continues.
-- Dead-cube restriction: a player cannot offer a double if doubling would take the cube above the number of points that player still needs to win the match.
+- Dead-cube restriction applies to matches longer than one point: a player cannot offer a double if doubling would take the cube above the number of points that player still needs to win. The single-game target (1) retains normal doubling-cube play.
 - Jacoby, automatic doubles, beavers and raccoons are not enabled in match play.
 - The match scoreboard, game number, Crawford indicator, per-game history and between-game transition are part of the persisted match state.
 - A match target can only be changed before the opening roll of the first game.
