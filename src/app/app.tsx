@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Grid2X2, Home, Settings, Globe2 } from "lucide-react";
 import { getMessages } from "../localization/messages";
-import { AppSettingsProvider, useAppSettings } from "./settings-context";
+import { AppSettingsProvider } from "./settings-context";
+import { useAppSettings } from "./use-app-settings";
 import { Brand } from "./components/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
 
