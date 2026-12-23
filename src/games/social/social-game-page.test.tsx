@@ -145,6 +145,8 @@ describe("Party and Couples content packs", () => {
     fireEvent.click(secondOptions[0]!);
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
     expect(screen.getByText(/you both chose the same option/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /open discussion prompt/i }));
+    expect(screen.getByText(/what made you choose that option/i)).toBeInTheDocument();
   });
 
   it("allows a player to stop and start a clean session without retaining answers", () => {
