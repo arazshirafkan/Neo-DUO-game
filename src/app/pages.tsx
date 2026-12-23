@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Globe2, Search,
-  Settings2, Volume2, VolumeX,
+  Settings2, Sparkles, Volume2, VolumeX,
 } from "lucide-react";
 import { GAME_CATALOG, GAME_PACK_CATALOG, getGame, getGamesByPack, getPack } from "../catalog/game-catalog";
 import { getMessages } from "../localization/messages";
