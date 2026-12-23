@@ -72,17 +72,29 @@ async function readIndexedDbSnapshot(page: import("@playwright/test").Page): Pro
   return envelope.data?.snapshot ?? null;
 }
 
-async function writeFallbackSnapshot(
+async function writeIndexedDbSnapshot(
   page: import("@playwright/test").Page,
   snapshot: PersistedBackgammonSnapshot,
 ) {
   await page.goto("/#/");
-  await page.evaluate((savedSnapshot) => {
-    localStorage.setItem("araz-duo:session:backgammon", JSON.stringify({
-      schemaVersion: 1,
-      data: { snapshot: savedSnapshot, savedAt: Date.now() },
-    }));
-    sessionStorage.setItem("__force_indexeddb_failure", "1");
+  await page.waitForTimeout(100);
+  await page.evaluate(async (savedSnapshot) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("araz-duo", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction("key-value", "readwrite");
+      transaction.objectStore("key-value").put(JSON.stringify({
+        schemaVersion: 1,
+        data: { snapshot: savedSnapshot, savedAt: Date.now() },
+      }), "araz-duo:session:backgammon");
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    database.close();
   }, snapshot);
   await page.goto("/#/play/backgammon");
 }
@@ -187,7 +199,7 @@ test("enforces Crawford and dead-cube restrictions after restoring a match", asy
     history: beforeCrawfordHistory,
     currentPlayerIndex: 0,
   });
-  await writeFallbackSnapshot(page, snapshot);
+  await writeIndexedDbSnapshot(page, snapshot);
   await expect(page.locator(".backgammon-crawford-banner")).toBeVisible();
   await expect(page.getByRole("button", { name: "Offer double" })).toHaveCount(0);
   await expect(page.locator(".backgammon-match-banner")).toContainText("4 : 0 / 5");
@@ -204,12 +216,12 @@ test("enforces Crawford and dead-cube restrictions after restoring a match", asy
     history: postCrawfordHistory,
     currentPlayerIndex: 0,
   });
-  await writeFallbackSnapshot(page, snapshot);
+  await writeIndexedDbSnapshot(page, snapshot);
   await expect(page.locator(".backgammon-crawford-banner")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Offer double" })).toHaveCount(0);
 
   snapshot.currentPlayerId = playerIds[1];
-  await writeFallbackSnapshot(page, snapshot);
+  await writeIndexedDbSnapshot(page, snapshot);
   await expect(page.getByRole("button", { name: "Offer double" })).toBeVisible();
 });
 
