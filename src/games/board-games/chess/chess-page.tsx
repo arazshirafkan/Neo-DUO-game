@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowLeft, ChevronDown, Copy, FlipHorizontal2, RotateCcw, Sparkles } from "lucide-react";
 import { Button, Card } from "../../../shared/ui";
+import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { usePersistentGameSession } from "../../../platform/session/use-persistent-game-session";
 import {
   BOARD_ENVIRONMENT_THEMES,
@@ -44,11 +45,9 @@ function drawReason(reason: string | undefined, copy: (typeof chessCopy)["en"]):
 }
 
 export function ChessPage() {
-  const { settings, players, names, updateName } = useBoardGameSetup(
-    chessCopy.en.playerOne,
-    chessCopy.en.playerTwo,
-  );
+  const { settings } = useAppSettings();
   const copy = chessCopy[settings.locale];
+  const { players, names, updateName } = useBoardGameSetup(copy.playerOne, copy.playerTwo);
   const { session, snapshot, isRestoring, persistenceError } = usePersistentGameSession(chessModule, players);
   const theme = useBoardGameTheme("chess");
   const [orientation, setOrientation] = useState<"w" | "b">("w");
@@ -257,23 +256,23 @@ export function ChessPage() {
               {positionStatus.turn === "w" ? "♔" : "♚"}
             </div>
             {snapshot.status === "ready" ? (
-              <Button block onClick={startGame} disabled={isRestoring}>{copy.startGame}</Button>
+              <Button className="chess-block-button" onClick={startGame} disabled={isRestoring}>{copy.startGame}</Button>
             ) : snapshot.status === "finished" ? (
               <div className="chess-result">
                 <small>{result?.type === "win" ? copy.winner : copy.draw}</small>
                 <strong>{result?.type === "win" ? winner?.name : drawReason(result?.reason, copy)}</strong>
-                <Button block onClick={resetAndStart}>{copy.rematch}</Button>
+                <Button className="chess-block-button" onClick={resetAndStart}>{copy.rematch}</Button>
               </div>
             ) : (
               <>
-                <Button block variant="secondary" onClick={handleNewGame} disabled={isRestoring}>{copy.newGame}</Button>
+                <Button className="chess-block-button" variant="secondary" onClick={handleNewGame} disabled={isRestoring}>{copy.newGame}</Button>
                 <div className="chess-control-actions">
                   <Button variant="ghost" size="sm" onClick={undo} disabled={!snapshot.canUndo || isRestoring}><RotateCcw size={14} />{copy.undo}</Button>
                 </div>
               </>
             )}
             {drawClaims.map((action) => (
-              <Button key={action.reason} block variant="ghost" size="sm" onClick={() => runAction(action)}>
+              <Button key={action.reason} className="chess-block-button" variant="ghost" size="sm" onClick={() => runAction(action)}>
                 {action.reason === "threefold-repetition" ? copy.claimThreefold : copy.claimFiftyMove}
               </Button>
             ))}
