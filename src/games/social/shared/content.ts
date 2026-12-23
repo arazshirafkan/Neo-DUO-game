@@ -99,6 +99,10 @@ export function validateSocialContentPack(
     if (!["light", "medium", "deep"].includes(String(intensity))) issues.push({ path: `${path}.intensity`, message: "Unsupported intensity." });
     if (choices !== undefined && (!Array.isArray(choices) || !choices.every((choice) => isRecord(choice) && isNonEmptyString(choice.id) && isLocalizedCopy(choice.label)))) {
       issues.push({ path: `${path}.choices`, message: "Choices must have stable IDs and bilingual labels." });
+    } else if (type === "choice" && (!Array.isArray(choices) || choices.length < 2)) {
+      issues.push({ path: `${path}.choices`, message: "Choice prompts require at least two options." });
+    } else if (Array.isArray(choices) && new Set(choices.filter(isRecord).map((choice) => choice.id)).size !== choices.length) {
+      issues.push({ path: `${path}.choices`, message: "Choice IDs must be unique." });
     }
     if (answerId !== undefined && (!isNonEmptyString(answerId) || !Array.isArray(choices) || !choices.some((choice) => isRecord(choice) && choice.id === answerId))) {
       issues.push({ path: `${path}.answerId`, message: "Answer ID must reference an existing choice." });
@@ -136,10 +140,11 @@ export function selectNextCard<T extends { id: string }>(
   usedIds: readonly string[],
   random: () => number = Math.random,
 ): CardSelection<T> | null {
-  if (cards.length === 0) return null;
-  const available = cards.filter((card) => !usedIds.includes(card.id));
+  const approvedCards = cards.filter((card) => !("reviewStatus" in card) || card.reviewStatus === "reviewed");
+  if (approvedCards.length === 0) return null;
+  const available = approvedCards.filter((card) => !usedIds.includes(card.id));
   const deckReset = available.length === 0;
-  const pool = deckReset ? [...cards] : available;
+  const pool = deckReset ? [...approvedCards] : available;
   const rawIndex = random();
   const safeRandom = Number.isFinite(rawIndex) ? Math.min(Math.max(rawIndex, 0), 0.999999999) : 0;
   const card = pool[Math.floor(safeRandom * pool.length)];

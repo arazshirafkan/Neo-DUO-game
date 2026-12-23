@@ -37,6 +37,11 @@ describe("social content validation", () => {
     const result = validateSocialContentPack([{ ...card("a"), answerId: "missing" }]);
     expect(result.valid).toBe(false);
   });
+
+  it("requires at least two unique options for choice prompts", () => {
+    const result = validateSocialContentPack([{ ...card("a"), choices: [card("a").choices![0]!] }]);
+    expect(result.valid).toBe(false);
+  });
 });
 
 describe("social card selection", () => {
@@ -56,8 +61,9 @@ describe("social card selection", () => {
     expect(result?.usedIds).toEqual(["b"]);
   });
 
-  it("handles empty decks and invalid random values deterministically", () => {
+  it("never serves draft content and handles invalid random values deterministically", () => {
     expect(selectNextCard([], [])).toBeNull();
+    expect(selectNextCard([{ ...card("draft"), reviewStatus: "draft" }], [])).toBeNull();
     expect(selectNextCard([card("a")], [], () => Number.NaN)?.card.id).toBe("a");
   });
 });
