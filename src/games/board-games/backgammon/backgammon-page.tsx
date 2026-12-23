@@ -251,6 +251,12 @@ export function BackgammonPage() {
 
         {snapshot.status === "playing" && state ? (
           <>
+            {state.phase === "opening-roll" ? (
+              <div className="backgammon-action-row">
+                {state.lastRoll?.[0] === state.lastRoll?.[1] ? <p>{copy.openingTie}</p> : null}
+                <Button size="lg" onClick={() => runAction({ type: "opening-roll" })}>{copy.openingRoll}</Button>
+              </div>
+            ) : null}
             {state.phase === "awaiting-roll" ? (
               <div className="backgammon-action-row">
                 <Button size="lg" onClick={() => runAction({ type: "roll" })}>{copy.roll}</Button>
