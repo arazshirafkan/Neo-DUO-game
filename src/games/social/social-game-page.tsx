@@ -22,6 +22,8 @@ export function SocialGamePage({ gameId }: Props) {
   const [deepCategory, setDeepCategory] = useState<"all" | "growth" | "support" | "future" | "daily">("all");
   const [choiceCategory, setChoiceCategory] = useState<ChoiceCategory>("all");
   const [choiceIntensity, setChoiceIntensity] = useState<"all" | "light" | "medium" | "deep">("all");
+  const [showDiscussion, setShowDiscussion] = useState(false);
+  const [choiceStats, setChoiceStats] = useState({ matches: 0, differences: 0 });
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
     start: fa ? "شروع بازی" : "Start game", round: fa ? "دور" : "Round",
@@ -39,6 +41,10 @@ export function SocialGamePage({ gameId }: Props) {
     matched: fa ? "هر دو یک گزینه را انتخاب کردید." : "You both chose the same option.", different: fa ? "انتخاب‌ها متفاوت بود؛ هر دو پاسخ معتبرند." : "You chose differently. Both answers are valid.",
     intensity: fa ? "عمق پرسش" : "Question depth", all: fa ? "همه" : "All", light: fa ? "سبک" : "Light", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
     noPrompts: fa ? "برای این ترکیب فیلتر، کارتی وجود ندارد. فیلترها را تغییر دهید." : "No prompts match this filter combination. Change a filter to continue.",
+    category: fa ? "دسته‌بندی" : "Category",
+    discussionButton: fa ? "پرسش برای گفت‌وگو" : "Open discussion prompt",
+    discussion: fa ? "چه چیزی باعث شد این گزینه را انتخاب کنید؟ آیا انتخاب طرف مقابل غافلگیرتان کرد؟" : "What made you choose that option? Did your partner’s choice surprise you?",
+    summary: fa ? "خلاصه انتخاب‌ها" : "Choice summary", matches: fa ? "انتخاب یکسان" : "Same choices", differences: fa ? "انتخاب متفاوت" : "Different choices",
     category: fa ? "دسته‌بندی" : "Category", travel: fa ? "سفر" : "Travel", lifestyle: fa ? "سبک زندگی" : "Lifestyle", time: fa ? "زمان" : "Time", learning: fa ? "یادگیری" : "Learning", food: fa ? "خوراکی" : "Food", entertainment: fa ? "سرگرمی" : "Entertainment", habits: fa ? "عادت‌ها" : "Habits", growth: fa ? "رشد فردی" : "Personal growth", support: fa ? "حمایت" : "Support", daily: fa ? "زندگی روزمره" : "Daily life", hobbies: fa ? "سرگرمی‌ها" : "Hobbies", future: fa ? "برنامه‌های آینده" : "Future plans",
   };
   if (!game || !cards.length) return null;
@@ -49,11 +55,15 @@ export function SocialGamePage({ gameId }: Props) {
   const submit = (value: string) => {
     if (!value.trim()) return;
     const first = session.answers["player-1"] === undefined && session.answers["player-2"] === undefined;
+    if (choiceGame && session.answers[session.activePlayer === "player-1" ? "player-2" : "player-1"] !== undefined) {
+      const previous = session.answers[session.activePlayer === "player-1" ? "player-2" : "player-1"];
+      setChoiceStats((stats) => previous === value ? { ...stats, matches: stats.matches + 1 } : { ...stats, differences: stats.differences + 1 });
+    }
     dispatch({ type: "submit", player: session.activePlayer, answer: value });
     setAnswer("");
     if (first) setHandoff(true);
   };
-  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); };
+  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); setShowDiscussion(false); setChoiceStats({ matches: 0, differences: 0 }); };
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
     <header className="social-game-header"><span className="eyebrow">{fa ? "بازی اجتماعی · دونفره" : "SOCIAL GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p></header>
@@ -88,6 +98,6 @@ export function SocialGamePage({ gameId }: Props) {
       {(gameId === "would-you-rather" || gameId === "this-or-that") && <p role="status">{session.answers["player-1"] === session.answers["player-2"] ? copy.matched : copy.different}</p>}
       <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards:sessionCards});setAnswer("")}}>{copy.next}</button>
     </div>}
-    {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.done}</span><h2>{game.title[settings.locale]}</h2><p>{fa ? "ممنون که با هم بازی کردید." : "Thanks for playing together."}</p><button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.again}</button></div>}
+    {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.done}</span><h2>{game.title[settings.locale]}</h2><p>{fa ? "ممنون که با هم بازی کردید." : "Thanks for playing together."}</p>{choiceGame && <div className="social-final-score"><strong>{copy.matches}: {choiceStats.matches}</strong><strong>{copy.differences}: {choiceStats.differences}</strong></div>}<button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.again}</button></div>}
   </section>;
 }
