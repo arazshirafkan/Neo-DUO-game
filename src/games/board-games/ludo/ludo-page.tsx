@@ -85,22 +85,22 @@ export function LudoPage() {
       <summary><Sparkles size={16} />{copy.theme}</summary>
       <div className="ludo-theme-grid">
         <label>{copy.board}
-          <select value={theme.selection.boardId} onChange={(event) => theme.selectBoard(event.currentTarget.value as typeof theme.selection.boardId)}>
-            {BOARD_SURFACE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          <select value={theme.selection.boardId} onChange={(event) => theme.updateSelection({ boardId: event.currentTarget.value })}>
+            {BOARD_SURFACE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name[settings.locale]}</option>)}
           </select>
         </label>
         <label>{copy.field}
-          <select value={theme.selection.fieldId} onChange={(event) => theme.selectField(event.currentTarget.value as typeof theme.selection.fieldId)}>
+          <select value={theme.selection.fieldId} onChange={(event) => theme.updateSelection({ fieldId: event.currentTarget.value })}>
             {BOARD_FIELD_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label>{copy.pieces}
-          <select value={theme.selection.pieceId} onChange={(event) => theme.selectPieces(event.currentTarget.value as typeof theme.selection.pieceId)}>
+          <select value={theme.selection.piecesId} onChange={(event) => theme.selectPieces(event.currentTarget.value as typeof theme.selection.pieceId)}>
             {BOARD_PIECE_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label>{copy.environment}
-          <select value={theme.selection.environmentId} onChange={(event) => theme.selectEnvironment(event.currentTarget.value as typeof theme.selection.environmentId)}>
+          <select value={theme.selection.environmentId} onChange={(event) => theme.updateSelection({ environmentId: event.currentTarget.value })}>
             {BOARD_ENVIRONMENT_THEMES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
@@ -127,7 +127,7 @@ export function LudoPage() {
       <section className="ludo-heading">
         <div>
           <p className="ludo-kicker">{copy.eyebrow}</p>
-          <h1>Ludo</h1>
+          <h1>{settings.locale === "fa" ? "منچ" : "Ludo"}</h1>
           <p>{copy.rulesText}</p>
         </div>
         <Card className="ludo-dice-summary">
@@ -146,7 +146,7 @@ export function LudoPage() {
               {snapshot.status === "ready" ? (
                 <label className="ludo-player-name">
                   <span>{copy.playerName}</span>
-                  <input value={names[player.id] ?? player.name} maxLength={24} onChange={(event) => updateName(player.id, event.currentTarget.value)} />
+                  <input value={names[index] ?? player.name} maxLength={24} onChange={(event) => updateName(index as 0 | 1, event.currentTarget.value)} />
                 </label>
               ) : (
                 <strong className="ludo-player-title">{player.name}</strong>
