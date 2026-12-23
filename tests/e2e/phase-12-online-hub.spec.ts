@@ -17,7 +17,7 @@ test("online hub demonstrates all six long-term capabilities without a backend",
 
   await page.getByLabel("Display name").fill("Test Player");
   await page.getByRole("button", { name: "Create profile" }).click();
-  await expect(page.getByText("Test Player")).toBeVisible();
+  await expect(page.getByText("Test Player", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Create chess room" }).click();
   await expect(page.locator(".online-room strong")).toHaveText(/[A-Z0-9]{6}/);
