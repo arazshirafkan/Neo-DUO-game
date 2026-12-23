@@ -54,7 +54,7 @@ export function GameCard({ game }: { readonly game: CatalogGame }) {
       </div>
       <div className="game-card-body">
         <div className="game-card-meta">
-          <span>{game.estimatedMinutes} MIN</span>
+          <span>{game.estimatedMinutes} {t.minuteShort}</span>
           <span className="status-pill">{t.comingSoon}</span>
         </div>
         <strong>{game.title[settings.locale]}</strong>
