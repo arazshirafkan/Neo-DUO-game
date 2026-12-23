@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { GameSession } from "../session/game-session";
+import type { GameModule } from "../games/game-types";
+import { GameSessionRepository } from "./game-session-repository";
+import { VersionedJsonStore } from "./versioned-json-store";
+import type { KeyValueStorage } from "./storage-adapter";
+
+class MemoryStorage implements KeyValueStorage {
+  readonly values = new Map<string, string>();
+  async getItem(key: string) { return this.values.get(key) ?? null; }
+  async setItem(key: string, value: string) { this.values.set(key, value); }
+  async removeItem(key: string) { this.values.delete(key); }
+  async clear() { this.values.clear(); }
+}
+
+interface CounterState { readonly count: number }
+type CounterAction = { readonly type: "increment" };
+const increment: CounterAction = { type: "increment" };
+const players = [{ id: "p1", name: "One" }, { id: "p2", name: "Two" }];
+const counterGame: GameModule<CounterState, CounterAction> = {
+  definition: { id: "counter-duel", pack: "strategy", nameKey: "counter.name", descriptionKey: "counter.description", minPlayers: 2, maxPlayers: 2 },
+  engine: {
+    createInitialState: () => ({ count: 0 }),
+    getLegalActions: (state) => state.count < 2 ? [increment] : [],
+    isActionLegal: (state, _playerId, action) => state.count < 2 && action.type === "increment",
+    applyAction: (state) => ({ count: state.count + 1 }),
+    getResult: (state) => state.count === 2 ? { type: "draw", reason: "test-complete" } : null,
+    validateState: (state): state is CounterState => typeof state === "object" && state !== null && Number.isSafeInteger((state as CounterState).count),
+  },
+};
+
+describe("GameSessionRepository", () => {
+  it("persists session transitions and restores the active player", async () => {
+    const storage = new MemoryStorage();
+    const repository = new GameSessionRepository(new VersionedJsonStore(storage));
+    const original = new GameSession(counterGame, players);
+    const errors: unknown[] = [];
+    const handle = repository.attach(original, (error) => errors.push(error));
+    original.start();
+    original.applyAction("p1", increment);
+    await handle.flush();
+    handle.dispose();
+
+    const restored = new GameSession(counterGame, players);
+    const result = await repository.restore(restored, "counter-duel");
+    expect(result.status).toBe("found");
+    expect(restored.snapshot()).toMatchObject({
+      status: "playing", currentPlayerId: "p2", turnNumber: 2, state: { count: 1 },
+    });
+    expect(errors).toEqual([]);
+  });
+
+  it("saves finished results and removes a stored session", async () => {
+    const storage = new MemoryStorage();
+    const repository = new GameSessionRepository(new VersionedJsonStore(storage));
+    const session = new GameSession(counterGame, players);
+    session.start();
+    session.applyAction("p1", increment);
+    session.applyAction("p2", increment);
+    await repository.save(session.snapshot());
+    const loaded = await repository.load<CounterState>("counter-duel");
+    expect(loaded.status).toBe("found");
+    if (loaded.status === "found") expect(loaded.value.snapshot.result).toEqual({ type: "draw", reason: "test-complete" });
+    await repository.remove("counter-duel");
+    await expect(repository.load("counter-duel")).resolves.toEqual({ status: "missing" });
+  });
+
+  it("reports invalid stored snapshots without restoring them", async () => {
+    const storage = new MemoryStorage();
+    storage.values.set("araz-duo:session:counter-duel", JSON.stringify({
+      schemaVersion: 1,
+      data: { snapshot: { gameId: "counter-duel" }, savedAt: Date.now() },
+    }));
+    const repository = new GameSessionRepository(new VersionedJsonStore(storage));
+    await expect(repository.load("counter-duel")).resolves.toMatchObject({
+      status: "invalid", reason: "invalid-data",
+    });
+  });
+
+  it("rejects unsafe game ids", async () => {
+    const repository = new GameSessionRepository(new VersionedJsonStore(new MemoryStorage()));
+    await expect(repository.load("../settings")).rejects.toThrow(TypeError);
+  });
+});
