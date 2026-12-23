@@ -47,7 +47,12 @@ export interface ChessCopy {
   readonly exportPgn: string;
   readonly importPgn: string;
   readonly pgnInputPlaceholder: string;
-  readonly pgnStandardOnly: string;
+  readonly pgnImportHint: string;
+  readonly importFen: string;
+  readonly fenInputPlaceholder: string;
+  readonly fenImportHint: string;
+  readonly invalidFen: string;
+  readonly fenLoaded: string;
   readonly invalidPgn: string;
   readonly pgnLoaded: string;
   readonly importReplaces: string;
@@ -126,7 +131,12 @@ export const chessCopy: Readonly<Record<"en" | "fa", ChessCopy>> = {
     exportPgn: "Game notation",
     importPgn: "Load PGN",
     pgnInputPlaceholder: "Paste a PGN game here…",
-    pgnStandardOnly: "PGN import currently requires the standard starting position.",
+    pgnImportHint: "PGN imports preserve move history and custom starting positions.",
+    importFen: "Load FEN",
+    fenInputPlaceholder: "Paste a FEN position here…",
+    fenImportHint: "FEN loads a single position; move history starts from that position.",
+    invalidFen: "This FEN position is invalid.",
+    fenLoaded: "FEN position loaded",
     invalidPgn: "This PGN is invalid or contains an illegal move.",
     pgnLoaded: "PGN loaded",
     importReplaces: "Importing a PGN replaces the current game.",
@@ -203,7 +213,12 @@ export const chessCopy: Readonly<Record<"en" | "fa", ChessCopy>> = {
     exportPgn: "ثبت حرکات",
     importPgn: "بارگذاری PGN",
     pgnInputPlaceholder: "متن PGN بازی را اینجا قرار بده…",
-    pgnStandardOnly: "فعلاً فقط PGNهایی با وضعیت شروع استاندارد قابل بارگذاری هستند.",
+    pgnImportHint: "PGN تاریخچه حرکات و وضعیت شروع سفارشی را حفظ می‌کند.",
+    importFen: "بارگذاری FEN",
+    fenInputPlaceholder: "وضعیت FEN را اینجا قرار بده…",
+    fenImportHint: "FEN فقط یک وضعیت صفحه را بارگذاری می‌کند و تاریخچه از همان‌جا آغاز می‌شود.",
+    invalidFen: "وضعیت FEN نامعتبر است.",
+    fenLoaded: "وضعیت FEN بارگذاری شد",
     invalidPgn: "این PGN نامعتبر است یا شامل حرکت غیرقانونی است.",
     pgnLoaded: "PGN بارگذاری شد",
     importReplaces: "بارگذاری PGN بازی فعلی را جایگزین می‌کند.",
