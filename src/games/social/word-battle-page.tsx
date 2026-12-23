@@ -140,7 +140,7 @@ export function WordBattlePage() {
     {running && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round}</span><span>{names["player-1"]} {scores["player-1"]} – {scores["player-2"]} {names["player-2"]}</span></div>
       <div className="social-player-badge">{copy.turn}: <strong>{names[active]}</strong></div>
-      <h2>{remaining} {copy.seconds}</h2>
+      <h2 aria-live="off">{remaining} {copy.seconds}</h2>
       <label className="social-answer-label"><span>{copy.category}: {categoryLabel[category]}</span><input autoComplete="off" maxLength={32} value={entry} onChange={(e)=>setEntry(e.target.value)} placeholder={copy.placeholder} onKeyDown={(e)=>{if(e.key==="Enter")submit();}}/></label>
       <button className="button button-primary" type="button" disabled={!entry.trim()} onClick={submit}>{copy.submit}</button>
       <div><strong>{copy.words}</strong><p>{used.join(" · ") || "—"}</p></div>
