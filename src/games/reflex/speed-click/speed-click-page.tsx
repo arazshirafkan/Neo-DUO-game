@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { ArrowLeft, ArrowRight, MousePointerClick, Timer, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
+import { usePersistentSessionSnapshot } from "../../../platform/session/use-persistent-session-snapshot";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
-import { Button, Card } from "../../../shared/ui";
+import { Button, Card, PersistenceNotice } from "../../../shared/ui";
 import { speedClickModule, type SpeedClickAction, type SpeedClickState } from "./engine";
 
 const ROUND_DURATION_MS = 10_000;
@@ -41,8 +42,8 @@ function SpeedClickSession({
   readonly t: (key: MessageKey) => string;
   readonly persian: boolean;
 }) {
-  const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
-  const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
+  const { snapshot, persistenceStatus, persistenceError } = usePersistentSessionSnapshot(session);
+  const sessionPlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const [roundActive, setRoundActive] = useState(false);
   const [clicks, setClicks] = useState(0);
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
@@ -50,15 +51,18 @@ function SpeedClickSession({
   const clicksRef = useRef(0);
   const deadlineRef = useRef(0);
   const roundActiveRef = useRef(false);
-  const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
+  const activePlayer = sessionPlayers.find((player) => player.id === snapshot.currentPlayerId);
   const gameState = snapshot.state;
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
 
-  useEffect(
-    () => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })),
-    [session],
-  );
+  useEffect(() => {
+    if (persistenceStatus !== "restored" || snapshot.status !== "ready") return;
+    const restoredNames = sessionPlayers.map((player) => player.name);
+    if (restoredNames.some((name, index) => name !== playerNames[index])) setPlayerNames(restoredNames);
+  }, [persistenceStatus, snapshot.status, snapshot.revision, playerNames, setPlayerNames]);
+
+
 
   const finishRound = useCallback(() => {
     if (!roundActiveRef.current) return;
@@ -80,7 +84,7 @@ function SpeedClickSession({
   }, [roundActive, finishRound]);
 
   const startGame = () => {
-    if (session.snapshot().status !== "ready") return;
+    if (persistenceStatus === "loading" || session.snapshot().status !== "ready") return;
     setRoundRecorded(false);
     session.start();
   };
@@ -120,7 +124,7 @@ function SpeedClickSession({
 
   const result = snapshot.result;
   const winner = result?.type === "win"
-    ? players.find((player) => player.id === result.winnerId)
+    ? sessionPlayers.find((player) => player.id === result.winnerId)
     : null;
 
   return (
@@ -132,6 +136,7 @@ function SpeedClickSession({
       </header>
 
       <section className="game-layout">
+        <PersistenceNotice status={persistenceStatus} hasActiveSave={snapshot.status !== "ready"} error={persistenceError} t={t} />
         <div className="game-intro">
           <div className="eyebrow"><MousePointerClick size={13} aria-hidden="true" />{t("packReflex")}</div>
           <h1>{t("speedClick")}<span>.</span></h1>
@@ -139,7 +144,7 @@ function SpeedClickSession({
         </div>
 
         <div className="game-players">
-          {players.map((player, index) => (
+          {sessionPlayers.map((player, index) => (
             <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
               <div className="game-player-heading">
                 <span className={index === 0 ? "player-avatar player-avatar--lime" : "player-avatar player-avatar--pink"}>{index + 1}</span>
