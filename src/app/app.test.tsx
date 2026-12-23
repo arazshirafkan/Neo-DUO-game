@@ -109,12 +109,16 @@ describe("ARAZ DUO product experience", () => {
     fireEvent.click(await screen.findByRole("link", { name: /chess/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Chess" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    const startButton = await screen.findByRole("button", { name: /start game/i });
+    await waitFor(() => expect(startButton).toBeEnabled());
+    fireEvent.click(startButton);
     const board = await screen.findByRole("grid", { name: /chess board/i });
     fireEvent.click(within(board).getByRole("gridcell", { name: /e2, white pawn/i }));
     fireEvent.click(within(board).getByRole("gridcell", { name: /e4, empty square/i }));
-    expect(within(board).getByRole("gridcell", { name: /e4, white pawn/i })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/player two · black/i);
+    await waitFor(() => {
+      expect(within(board).getByRole("gridcell", { name: /e4, white pawn/i })).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(/player two · black/i);
+    });
   });
 
   it("launches the first fully playable Reflex game", async () => {
