@@ -26,6 +26,25 @@ describe("Tic Tac Toe engine", () => {
     expect(ticTacToeEngine.validateState?.(state)).toBe(true);
   });
 
+  it("rejects impossible turn counts and simultaneous winners while allowing a double-line final move", () => {
+    const initial = ticTacToeEngine.createInitialState(players);
+    expect(ticTacToeEngine.validateState?.({
+      ...initial,
+      board: ["p2", null, null, null, null, null, null, null, null],
+      moveCount: 1,
+    })).toBe(false);
+    expect(ticTacToeEngine.validateState?.({
+      ...initial,
+      board: ["p1", "p1", "p1", "p2", "p2", "p2", null, null, null],
+      moveCount: 6,
+    })).toBe(false);
+    expect(ticTacToeEngine.validateState?.({
+      ...initial,
+      board: ["p1", "p1", "p1", "p1", "p2", "p2", "p1", "p2", "p2"],
+      moveCount: 9,
+    })).toBe(true);
+  });
+
   it("rejects a player id outside the session", () => {
     const state = ticTacToeEngine.createInitialState(players);
     expect(ticTacToeEngine.isActionLegal(state, "intruder", { type: "place", index: 0 })).toBe(false);
@@ -45,6 +64,16 @@ describe("Connect Four engine", () => {
     expect(state.board[2]?.[0]).toBe("p1");
     expect(connectFourEngine.getResult(state)).toEqual({ type: "win", winnerId: "p1", reason: "four-connected" });
     expect(connectFourEngine.validateState?.(state)).toBe(true);
+  });
+
+  it("rejects floating pieces and impossible turn counts in restored boards", () => {
+    const initial = connectFourEngine.createInitialState(players);
+    const floating = initial.board.map((row) => [...row]);
+    floating[0]![0] = "p1";
+    expect(connectFourEngine.validateState?.({ ...initial, board: floating, moveCount: 1 })).toBe(false);
+    const wrongTurn = initial.board.map((row) => [...row]);
+    wrongTurn[5]![0] = "p2";
+    expect(connectFourEngine.validateState?.({ ...initial, board: wrongTurn, moveCount: 1 })).toBe(false);
   });
 
   it("rejects full columns and unknown players", () => {
@@ -76,6 +105,11 @@ describe("Dots & Boxes engine", () => {
     expect(snapshot.currentPlayerId).toBe("p1");
     expect(snapshot.state?.scores).toEqual({ p1: 1, p2: 0 });
     expect(dotsAndBoxesEngine.validateState?.(snapshot.state)).toBe(true);
+  });
+
+  it("does not offer moves to a player outside the match", () => {
+    const state = dotsAndBoxesEngine.createInitialState(players);
+    expect(dotsAndBoxesEngine.getLegalActions(state, "intruder")).toHaveLength(0);
   });
 
   it("rejects drawing the same edge twice", () => {
@@ -113,6 +147,12 @@ describe("Nim engine", () => {
     expect(state.piles).toEqual([0, 0, 0]);
     expect(nimEngine.getResult(state)).toEqual({ type: "win", winnerId: "p1", reason: "last-object-wins" });
     expect(nimEngine.validateState?.(state)).toBe(true);
+  });
+
+  it("rejects inconsistent move history and pile growth in restored states", () => {
+    const initial = nimEngine.createInitialState(players);
+    expect(nimEngine.validateState?.({ ...initial, piles: [4, 4, 5], objectsTaken: -1, lastPlayerId: "p1" })).toBe(false);
+    expect(nimEngine.validateState?.({ ...initial, piles: [2, 4, 5], objectsTaken: 1, lastPlayerId: null })).toBe(false);
   });
 
   it("rejects taking more objects than remain", () => {
@@ -154,13 +194,32 @@ describe("Battleship engine", () => {
     expect(battleshipEngine.getResult(state)).toEqual({ type: "win", winnerId: "p1", reason: "fleet-destroyed" });
   });
 
-  it("rejects overlapping ship placements and repeated shots", () => {
+  it("rejects overlapping ship placements", () => {
     let state = battleshipEngine.createInitialState(players);
     state = battleshipEngine.applyAction(state, "p1", {
       type: "place-ship", shipId: "carrier", row: 0, column: 0, orientation: "horizontal",
     });
     expect(battleshipEngine.isActionLegal(state, "p1", {
       type: "place-ship", shipId: "battleship", row: 0, column: 4, orientation: "horizontal",
+    })).toBe(false);
+  });
+
+  it("rejects repeated shots and malformed shot collections without throwing", () => {
+    let state = battleshipEngine.createInitialState(players);
+    for (const playerId of ["p1", "p2"]) {
+      for (let index = 0; index < BATTLESHIP_FLEET.length; index += 1) {
+        const ship = BATTLESHIP_FLEET[index]!;
+        state = battleshipEngine.applyAction(state, playerId, {
+          type: "place-ship", shipId: ship.id, row: index, column: 0, orientation: "horizontal",
+        });
+      }
+    }
+    const shot = { type: "fire", row: 9, column: 9 } as const;
+    state = battleshipEngine.applyAction(state, "p1", shot);
+    expect(battleshipEngine.isActionLegal(state, "p1", shot)).toBe(false);
+    expect(battleshipEngine.validateState?.({
+      ...state,
+      shots: { ...state.shots, p1: null },
     })).toBe(false);
   });
 });
