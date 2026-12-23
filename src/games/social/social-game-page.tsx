@@ -45,7 +45,7 @@ export function SocialGamePage({ gameId }: Props) {
     discussionButton: fa ? "پرسش برای گفت‌وگو" : "Open discussion prompt",
     discussion: fa ? "چه چیزی باعث شد این گزینه را انتخاب کنید؟ آیا انتخاب طرف مقابل غافلگیرتان کرد؟" : "What made you choose that option? Did your partner’s choice surprise you?",
     summary: fa ? "خلاصه انتخاب‌ها" : "Choice summary", matches: fa ? "انتخاب یکسان" : "Same choices", differences: fa ? "انتخاب متفاوت" : "Different choices",
-    category: fa ? "دسته‌بندی" : "Category", travel: fa ? "سفر" : "Travel", lifestyle: fa ? "سبک زندگی" : "Lifestyle", time: fa ? "زمان" : "Time", learning: fa ? "یادگیری" : "Learning", food: fa ? "خوراکی" : "Food", entertainment: fa ? "سرگرمی" : "Entertainment", habits: fa ? "عادت‌ها" : "Habits", growth: fa ? "رشد فردی" : "Personal growth", support: fa ? "حمایت" : "Support", daily: fa ? "زندگی روزمره" : "Daily life", hobbies: fa ? "سرگرمی‌ها" : "Hobbies", future: fa ? "برنامه‌های آینده" : "Future plans",
+    travel: fa ? "سفر" : "Travel", lifestyle: fa ? "سبک زندگی" : "Lifestyle", time: fa ? "زمان" : "Time", learning: fa ? "یادگیری" : "Learning", food: fa ? "خوراکی" : "Food", entertainment: fa ? "سرگرمی" : "Entertainment", habits: fa ? "عادت‌ها" : "Habits", growth: fa ? "رشد فردی" : "Personal growth", support: fa ? "حمایت" : "Support", daily: fa ? "زندگی روزمره" : "Daily life", hobbies: fa ? "سرگرمی‌ها" : "Hobbies", future: fa ? "برنامه‌های آینده" : "Future plans",
   };
   if (!game || !cards.length) return null;
   const choiceGame = gameId === "would-you-rather" || gameId === "this-or-that";
