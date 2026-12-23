@@ -104,6 +104,6 @@ Backgammon is registered in the game catalog and runs locally for two players. I
 
 ## Ludo module (Phase 7 implementation)
 
-Ludo is implemented on `feat/phase-7-ludo-final` and is awaiting merge into `main`. Its pure rules engine validates two-player setup, legal path movement, blockade traversal, safe-square captures, six-to-enter, exact home-lane finish, bonus rolls and third-consecutive-six forfeiture. A shared canonical 52-cell geometry drives both engine-to-board mapping and the accessible SVG board.
+Ludo is implemented on `feat/phase-7-ludo-clean` and is awaiting merge into `main`. Its pure rules engine validates two-player setup, legal path movement, blockade traversal, safe-square captures, six-to-enter, exact home-lane finish, bonus rolls and third-consecutive-six forfeiture. A shared canonical 52-cell geometry drives both engine-to-board mapping and the accessible SVG board.
 
 The React experience includes two-player setup, legal-token highlighting, current-player and dice feedback, undo/rematch, local session restore, Persian RTL and English copy. Board surface, playing field, pieces and environment themes are selected independently, with custom color overrides. Verification on feature branch CI run `51330108166` passed TypeScript, ESLint, 194 unit tests, production build and 38 Playwright desktop/mobile tests. The live Pages URL must be smoke-tested after the merge deployment.
