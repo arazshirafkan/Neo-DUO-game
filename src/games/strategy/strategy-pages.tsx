@@ -16,11 +16,11 @@ type StrategyGameId = "tic-tac-toe-pro" | "connect-four" | "dots-and-boxes" | "r
 
 function useStrategyGame<State, Action>(gameId: StrategyGameId, module: GameModule<State, Action>) {
   const setup = useStrategySetup();
-  const { session, snapshot } = useStrategySession(module, setup.players);
+  const { session, snapshot, isRestoring, persistenceError } = useStrategySession(module, setup.players);
   const game = getGame(gameId);
   const start = () => session.start();
   const rematch = () => { session.reset(); session.start(); };
-  return { ...setup, session, snapshot, game, start, rematch };
+  return { ...setup, session, snapshot, isRestoring, persistenceError, game, start, rematch };
 }
 
 export function StrategyGamePage({ gameId }: { readonly gameId: string }) {
