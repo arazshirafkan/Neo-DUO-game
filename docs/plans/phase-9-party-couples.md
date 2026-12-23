@@ -1,8 +1,15 @@
 # Phase 9 — Party & Couples
 
-**Status:** Foundation in progress; game-specific implementation has not started  
+**Status:** In progress; shared foundation merged and Who Knows Who gameplay implemented in PR #36 (awaiting CI/merge). The remaining 11 games are not yet implemented.  
 **Target:** Six Party games + six Couples games, all local-first and bilingual.  
 **Delivery rule:** No game is marked playable until its full round loop, content, persistence policy, accessibility and tests pass.
+
+## Progress record
+
+- Shared bilingual content contracts and private reveal primitives: merged in PR #34.
+- Shared social session lifecycle, validation and tests: merged in PR #35.
+- Who Knows Who: first complete game implementation in PR #36, including ten reviewed bilingual prompts, alternating predictor/answer-owner roles, private handoff, scoring, skip, stop and rematch. It is not considered shipped until its exact-head CI and browser checks pass.
+- Remaining Party & Couples games: not yet implemented; keep their catalog status planned.
 
 ## 1. Product and UX goals
 

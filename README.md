@@ -25,7 +25,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
 
 **In progress:**
-- Party & Couples Phase 9 foundation: bilingual content validation, no-repeat deck selection and private-answer/reveal primitives are being added; the 12 game loops are not yet shipped.
+- Party & Couples Phase 9: shared bilingual content/session infrastructure is merged. Who Knows Who has a playable local two-player loop in PR #36 (pending CI/merge); the other 11 social games remain planned and are not represented as playable.
 
 **Planned:**
 - Party, Couples, Co-op and Chaos games.

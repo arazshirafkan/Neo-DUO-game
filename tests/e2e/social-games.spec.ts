@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("araz-duo:settings", JSON.stringify({
+      schemaVersion: 2,
+      data: {
+        locale: "en",
+        theme: "system",
+        soundEnabled: true,
+        motion: "system",
+        favoriteGameIds: [],
+        onboardingCompleted: true,
+      },
+    }));
+  });
+});
+
+test("Who Knows Who keeps answers private until both players submit", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /explore the collection/i }).click();
+  await page.getByRole("textbox", { name: /search the collection/i }).fill("Who Knows Who");
+  await page.locator('a[href="#/games/who-knows-who"]').click();
+  await page.getByRole("link", { name: /play now/i }).click();
+  await page.getByRole("button", { name: /start five rounds/i }).click();
+
+  await expect(page.getByText(/what is their favorite drink/i)).toBeVisible();
+  await page.getByRole("textbox").fill("Tea");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByRole("heading", { name: /pass the device/i })).toBeVisible();
+  await expect(page.getByText("Tea")).toHaveCount(0);
+
+  await page.getByRole("button", { name: /continue/i }).click();
+  await page.getByRole("textbox").fill("tea");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByRole("heading", { name: /round reveal/i })).toBeVisible();
+  await expect(page.getByText("Tea")).toBeVisible();
+  await expect(page.getByText("tea")).toBeVisible();
+  await expect(page.getByText(/correct prediction/i)).toBeVisible();
+});
