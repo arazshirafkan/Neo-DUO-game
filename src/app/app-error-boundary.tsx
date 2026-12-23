@@ -27,7 +27,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
         <span className="eyebrow">ARAZ DUO</span>
         <h1>{isPersian ? "یک خطای غیرمنتظره رخ داد." : "Something went off the board."}</h1>
         <p>{isPersian ? "این صفحه نتوانست ادامه دهد. می‌توانی دوباره بارگذاری کنی." : "This screen could not continue. Reload the app to try again."}</p>
-        <button type="button" className="button button-primary" onClick={() => window.location.reload()}>
+        <button type="button" className="ui-button ui-button--primary ui-button--md" onClick={() => window.location.reload()}>
           {isPersian ? "بارگذاری دوباره" : "Reload app"}
         </button>
       </section>
