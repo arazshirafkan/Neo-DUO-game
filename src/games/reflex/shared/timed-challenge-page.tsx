@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { ArrowLeft, ArrowRight, Calculator, Shapes, Zap } from "lucide-react";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
 import { GameSession } from "../../../platform/session/game-session";
+import { usePersistentSessionSnapshot } from "../../../platform/session/use-persistent-session-snapshot";
 import { translate, type MessageKey } from "../../../platform/localization/messages";
-import { Button, Card } from "../../../shared/ui";
+import { Button, Card, PersistenceNotice } from "../../../shared/ui";
 import { patternRaceModule, quickMathDuelModule, type TimedChallengeAction, type TimedChallengeState } from "./timed-challenge-engine";
 
 const ROUND_DURATION_MS = 5000;
@@ -39,23 +40,29 @@ function TimedChallengeSession({
   readonly persian: boolean;
   readonly kind: ChallengeKind;
 }) {
-  const [snapshotState, setSnapshotState] = useState(() => ({ session, value: session.snapshot() }));
-  const snapshot = snapshotState.session === session ? snapshotState.value : session.snapshot();
+  const { snapshot, persistenceStatus, persistenceError } = usePersistentSessionSnapshot(session);
+  const sessionPlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const [roundActive, setRoundActive] = useState(false);
   const [remainingMs, setRemainingMs] = useState(ROUND_DURATION_MS);
   const [feedback, setFeedback] = useState<"correctAnswer" | "wrongAnswer" | null>(null);
   const deadlineRef = useRef(0);
   const roundActiveRef = useRef(false);
-  const activePlayer = players.find((player) => player.id === snapshot.currentPlayerId);
+  const activePlayer = sessionPlayers.find((player) => player.id === snapshot.currentPlayerId);
   const state = snapshot.state;
   const isPlaying = snapshot.status === "playing";
   const isFinished = snapshot.status === "finished";
+
+  useEffect(() => {
+    if (persistenceStatus !== "restored" || snapshot.status !== "ready") return;
+    const restoredNames = sessionPlayers.map((player) => player.name);
+    if (restoredNames.some((name, index) => name !== playerNames[index])) setPlayerNames(restoredNames);
+  }, [persistenceStatus, snapshot.status, snapshot.revision, playerNames, setPlayerNames]);
   const isMath = kind === "math";
   const gameTitle = t(isMath ? "quickMathDuel" : "patternRace");
   const rules = t(isMath ? "mathRules" : "patternRules");
   const icon = isMath ? <Calculator size={13} /> : <Shapes size={13} />;
 
-  useEffect(() => session.subscribe(() => setSnapshotState({ session, value: session.snapshot() })), [session]);
+
 
   const finishRound = useCallback(() => {
     if (!roundActiveRef.current) return;
@@ -77,7 +84,7 @@ function TimedChallengeSession({
   }, [roundActive, finishRound]);
 
   const startGame = () => {
-    if (session.snapshot().status !== "ready") return;
+    if (persistenceStatus === "loading" || session.snapshot().status !== "ready") return;
     setFeedback(null);
     session.start();
   };
@@ -120,7 +127,7 @@ function TimedChallengeSession({
   };
 
   const result = snapshot.result;
-  const winner = result?.type === "win" ? players.find((player) => player.id === result.winnerId) : null;
+  const winner = result?.type === "win" ? sessionPlayers.find((player) => player.id === result.winnerId) : null;
 
   return (
     <div className={`game-page${persian ? " app--rtl" : ""}`} dir={persian ? "rtl" : "ltr"}>
@@ -130,9 +137,10 @@ function TimedChallengeSession({
         <span className="game-pack-label">REFLEX / {isMath ? "05" : "06"}</span>
       </header>
       <section className="game-layout">
+        <PersistenceNotice status={persistenceStatus} hasActiveSave={snapshot.status !== "ready"} error={persistenceError} t={t} />
         <div className="game-intro"><div className="eyebrow">{icon}{t("packReflex")}</div><h1>{gameTitle}<span>.</span></h1><p>{t(isMath ? "quickMathDuelSubtitle" : "patternRaceSubtitle")}</p></div>
         <div className="game-players">
-          {players.map((player, index) => <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
+          {sessionPlayers.map((player, index) => <Card className={`game-player-card${snapshot.currentPlayerId === player.id ? " is-active" : ""}`} key={player.id}>
             <div className="game-player-heading"><span className={index === 0 ? "player-avatar player-avatar--lime" : "player-avatar player-avatar--pink"}>{index + 1}</span><label htmlFor={`timed-player-name-${index}`}>{t(index === 0 ? "playerOne" : "playerTwo")}</label></div>
             <input id={`timed-player-name-${index}`} value={playerNames[index]} maxLength={24} disabled={snapshot.status !== "ready"} onChange={(event) => setPlayerNames((current) => current.map((name, nameIndex) => nameIndex === index ? event.target.value : name))} />
             <div className="game-player-stats"><span>{t("score")}</span><strong>{state?.scores[player.id] ?? 0}</strong><span>{t("attempts")}</span><strong>{state?.rounds[player.id] ?? 0}/5</strong></div>
