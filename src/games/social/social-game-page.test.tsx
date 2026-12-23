@@ -23,17 +23,32 @@ describe("Party and Couples content packs", () => {
     render(<AppSettingsProvider><SocialGamePage gameId={gameId} /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     expect(screen.queryByRole("heading", { name: /ready to play/i })).not.toBeInTheDocument();
-    const firstInput = screen.getByRole("textbox");
-    fireEvent.change(firstInput, { target: { value: "answer one" } });
+    const firstInput = screen.getByRole("textbox") as HTMLInputElement;
+    const firstChoice = screen.getAllByRole("button").find((button) => !/submit private answer|skip|end game/i.test(button.textContent ?? ""));
+    let firstAnswer = "answer one";
+    if (firstChoice) {
+      fireEvent.click(firstChoice);
+      firstAnswer = firstInput.value;
+    } else {
+      fireEvent.change(firstInput, { target: { value: firstAnswer } });
+    }
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
     expect(screen.getByRole("heading", { name: /pass the device/i })).toBeInTheDocument();
-    expect(screen.queryByText("answer one")).not.toBeInTheDocument();
+    expect(screen.queryByText(firstAnswer)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /continue/i }));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "answer two" } });
+    const secondInput = screen.getByRole("textbox") as HTMLInputElement;
+    const secondChoice = screen.getAllByRole("button").find((button) => !/submit private answer|skip|end game/i.test(button.textContent ?? ""));
+    let secondAnswer = "answer two";
+    if (secondChoice) {
+      fireEvent.click(secondChoice);
+      secondAnswer = secondInput.value;
+    } else {
+      fireEvent.change(secondInput, { target: { value: secondAnswer } });
+    }
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
     expect(screen.getByRole("heading", { name: /answers revealed/i })).toBeInTheDocument();
-    expect(screen.getByText("answer one")).toBeInTheDocument();
-    expect(screen.getByText("answer two")).toBeInTheDocument();
+    expect(screen.getByText(firstAnswer)).toBeInTheDocument();
+    expect(screen.getByText(secondAnswer)).toBeInTheDocument();
   });
 
   it("allows a player to stop and start a clean session without retaining answers", () => {
