@@ -62,6 +62,16 @@ describe("Party and Couples content packs", () => {
   });
 
 
+
+  it("filters Deep Questions by the visible intensity setting", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/what would you like to change about your everyday life/i)).toBeInTheDocument();
+    expect(screen.getByText("DEEP")).toBeInTheDocument();
+    expect(screen.queryByText(/what does success mean most to you/i)).not.toBeInTheDocument();
+  });
+
   it("compares private Would You Rather choices without judging differences", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="would-you-rather" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
