@@ -10,6 +10,7 @@ import { ReactionDuelPage } from "../features/reflex/reaction-duel/reaction-duel
 import { SpeedClickPage } from "../features/reflex/speed-click/speed-click-page";
 import { ColorRushPage } from "../features/reflex/color-rush/color-rush-page";
 import { MemoryFlashPage } from "../features/reflex/memory-flash/memory-flash-page";
+import { TimedChallengePage } from "../features/reflex/shared/timed-challenge-page";
 
 type Route =
   | { readonly name: "home" }
@@ -101,7 +102,7 @@ export function App() {
         {route.name === "settings" && <SettingsPage />}
         {route.name === "pack" && <PackPage packId={route.id} />}
         {route.name === "game" && <GameDetailPage gameId={route.id} />}
-        {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : <NotFoundPage />)}
+        {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : <NotFoundPage />)}
         {route.name === "not-found" && <NotFoundPage />}
       </main>
 
