@@ -50,7 +50,11 @@ function createMathChallenge(): Challenge {
 }
 
 function createPatternChallenge(): Challenge {
-  const [first, second, third, fourth] = shuffled(PATTERN_SYMBOLS);
+  const symbols = shuffled(PATTERN_SYMBOLS);
+  const first = symbols[0]!;
+  const second = symbols[1]!;
+  const third = symbols[2]!;
+  const fourth = symbols[3]!;
   const patterns = [
     { sequence: [first, second, first, second, first], answer: second },
     { sequence: [first, first, second, second, first], answer: first },
