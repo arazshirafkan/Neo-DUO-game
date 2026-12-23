@@ -6,36 +6,57 @@ import { VersionedJsonStore } from "../storage/versioned-json-store";
 import type { GameModule, Player } from "../games/game-types";
 
 type RestoreAttempt = "missing" | "ready" | "restored" | "invalid";
+const restoreOperations = new WeakMap<object, Map<string, Promise<RestoreAttempt>>>();
 
 async function restoreFromRepository<State, Action>(
   repository: GameSessionRepository,
   session: GameSession<State, Action>,
   gameId: string,
+  source: "indexeddb" | "localstorage",
 ): Promise<RestoreAttempt> {
-  // React StrictMode can re-run mount effects while preserving this session instance.
-  // If an earlier effect already restored it, never restore the same snapshot twice:
-  // GameSession.restore intentionally accepts only a ready session.
-  if (session.snapshot().status !== "ready") return "restored";
-
-  const saved = await repository.load<State>(gameId);
-  if (saved.status === "missing") return "missing";
-  if (saved.status === "invalid") {
-    console.warn("[ARAZ DUO] Stored session envelope is invalid.", { gameId, reason: saved.reason });
-    await repository.remove(gameId).catch(() => undefined);
-    return "invalid";
+  const sessionKey = session as object;
+  let operations = restoreOperations.get(sessionKey);
+  if (!operations) {
+    operations = new Map<string, Promise<RestoreAttempt>>();
+    restoreOperations.set(sessionKey, operations);
   }
-  if (saved.value.snapshot.status === "ready") return "ready";
 
+  const inFlight = operations.get(source);
+  if (inFlight) return inFlight;
+
+  const operation = (async (): Promise<RestoreAttempt> => {
+    // StrictMode can run mount effects concurrently while preserving this session instance.
+    if (session.snapshot().status !== "ready") return "restored";
+
+    const saved = await repository.load<State>(gameId);
+    if (saved.status === "missing") return "missing";
+    if (saved.status === "invalid") {
+      console.warn("[ARAZ DUO] Stored session envelope is invalid.", { gameId, reason: saved.reason });
+      await repository.remove(gameId).catch(() => undefined);
+      return "invalid";
+    }
+    if (saved.value.snapshot.status === "ready") return "ready";
+
+    try {
+      // Another repository/effect may have restored this session while load() was pending.
+      if (session.snapshot().status !== "ready") return "restored";
+      session.restore(saved.value.snapshot);
+      return "restored";
+    } catch (error) {
+      console.warn("[ARAZ DUO] Saved session could not be restored; removing invalid snapshot.", error);
+      await repository.remove(gameId).catch(() => undefined);
+      return "invalid";
+    }
+  })();
+
+  operations.set(source, operation);
   try {
-    session.restore(saved.value.snapshot);
-    return "restored";
-  } catch (error) {
-    console.warn("[ARAZ DUO] Saved session could not be restored; removing invalid snapshot.", error);
-    await repository.remove(gameId).catch(() => undefined);
-    return "invalid";
+    return await operation;
+  } finally {
+    if (operations.get(source) === operation) operations.delete(source);
+    if (operations.size === 0) restoreOperations.delete(sessionKey);
   }
 }
-
 export function usePersistentGameSession<State, Action>(
   game: GameModule<State, Action>,
   players: readonly Player[],
@@ -79,14 +100,13 @@ export function usePersistentGameSession<State, Action>(
 
       if (indexedRepository) {
         try {
-          const result = await restoreFromRepository(indexedRepository, session, gameId);
+          const result = await restoreFromRepository(indexedRepository, session, gameId, "indexeddb");
           if (!active) return;
           indexedDbUsable = true;
           selectedRepository = indexedRepository;
           fallbackRequired = result === "missing" || result === "invalid";
           unrecoveredCorruption = result === "invalid";
-        } catch (error) {
-          console.warn("[ARAZ DUO] IndexedDB session restore failed; trying LocalStorage fallback.", error);
+        } catch {
           indexedDbUsable = false;
           fallbackRequired = true;
         }
@@ -94,7 +114,7 @@ export function usePersistentGameSession<State, Action>(
 
       if (fallbackRequired && localRepository) {
         try {
-          const fallbackResult = await restoreFromRepository(localRepository, session, gameId);
+          const fallbackResult = await restoreFromRepository(localRepository, session, gameId, "localstorage");
           if (!active) return;
 
           if (fallbackResult === "restored") {
@@ -115,8 +135,7 @@ export function usePersistentGameSession<State, Action>(
             selectedRepository = indexedDbUsable ? indexedRepository : localRepository;
             if (fallbackResult === "invalid") unrecoveredCorruption = true;
           }
-        } catch (error) {
-          console.warn("[ARAZ DUO] LocalStorage session fallback failed.", error);
+        } catch {
           selectedRepository = indexedDbUsable ? indexedRepository : null;
           unrecoveredCorruption = true;
         }
@@ -129,7 +148,6 @@ export function usePersistentGameSession<State, Action>(
 
       if (selectedRepository) {
         handle = selectedRepository.attach(session, (error) => {
-          console.warn("[ARAZ DUO] Could not persist game session.", error);
           if (active) setPersistenceError(true);
         });
       } else {
@@ -139,8 +157,7 @@ export function usePersistentGameSession<State, Action>(
       setReadySession(session);
     };
 
-    void restoreAndAttach().catch((error) => {
-      console.warn("[ARAZ DUO] Session initialization failed.", error);
+    void restoreAndAttach().catch(() => {
       if (!active) return;
       setPersistenceError(true);
       setReadySession(session);
