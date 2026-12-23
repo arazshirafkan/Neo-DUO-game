@@ -23,6 +23,7 @@ export function SocialGamePage({ gameId }: Props) {
   const [choiceCategory, setChoiceCategory] = useState<ChoiceCategory>("all");
   const [choiceIntensity, setChoiceIntensity] = useState<"all" | "light" | "medium" | "deep">("all");
   const [choiceStats, setChoiceStats] = useState({ matches: 0, differences: 0 });
+  const [showDiscussion, setShowDiscussion] = useState(false);
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const copy = {
     start: fa ? "شروع بازی" : "Start game", round: fa ? "دور" : "Round",
@@ -62,7 +63,7 @@ export function SocialGamePage({ gameId }: Props) {
     setAnswer("");
     if (first) setHandoff(true);
   };
-  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); setChoiceStats({ matches: 0, differences: 0 }); };
+  const reset = () => { dispatch({ type: "reset" }); setAnswer(""); setHandoff(false); setChoiceStats({ matches: 0, differences: 0 }); setShowDiscussion(false); };
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
     <header className="social-game-header"><span className="eyebrow">{fa ? "بازی اجتماعی · دونفره" : "SOCIAL GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p></header>
@@ -95,7 +96,8 @@ export function SocialGamePage({ gameId }: Props) {
     {session.phase === "revealed" && <div className="social-game-panel"><h2>{copy.reveal}</h2>
       <div className="social-answer-reveal"><div><small>{names["player-1"]}</small><strong>{session.answers["player-1"]}</strong></div><div><small>{names["player-2"]}</small><strong>{session.answers["player-2"]}</strong></div></div>
       {(gameId === "would-you-rather" || gameId === "this-or-that") && <p role="status">{session.answers["player-1"] === session.answers["player-2"] ? copy.matched : copy.different}</p>}
-      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards:sessionCards});setAnswer("");}}>{copy.next}</button>
+      {choiceGame && <div className="social-game-actions"><button className="button button-secondary" type="button" onClick={()=>setShowDiscussion((visible)=>!visible)}>{copy.discussionButton}</button>{showDiscussion && <p role="status">{copy.discussion}</p>}</div>}
+      <button className="button button-primary" type="button" onClick={()=>{dispatch({type:"next",cards:sessionCards});setAnswer("");setShowDiscussion(false);}}>{copy.next}</button>
     </div>}
     {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.done}</span><h2>{game.title[settings.locale]}</h2><p>{fa ? "ممنون که با هم بازی کردید." : "Thanks for playing together."}</p>{choiceGame && <div className="social-final-score"><strong>{copy.matches}: {choiceStats.matches}</strong><strong>{copy.differences}: {choiceStats.differences}</strong></div>}<button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.again}</button></div>}
   </section>;
