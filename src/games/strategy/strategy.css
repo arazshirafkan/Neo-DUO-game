@@ -88,3 +88,5 @@
 @media(max-width:680px){.strategy-player-strip{gap:8px}.strategy-player-card{padding:12px}.strategy-board-card{padding:16px}.battleship-battle{grid-template-columns:1fr}.battleship-board-section .battleship-grid{max-width:390px}.nim-piles{gap:7px}.nim-pile{padding:12px 5px}.nim-take-actions .ui-button{padding-inline:8px;font-size:10px}}
 @media(max-width:420px){.strategy-game-heading h1{letter-spacing:-1.5px}.connect-four-board{gap:4px;padding:7px}.connect-four-drop-row{gap:4px}.battleship-grid{gap:2px;padding:5px}.strategy-turn-banner{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.tic-tac-toe-cell,.dots-edge{transition:none}}
+
+.strategy-restoring{display:grid;place-items:center;min-height:240px;color:var(--muted);font-size:12px;font-weight:750;text-align:center}.strategy-persistence-warning{margin:14px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--pink) 35%,var(--line));border-radius:9px;color:var(--muted);font-size:10px;line-height:1.7}
