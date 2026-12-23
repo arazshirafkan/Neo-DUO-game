@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Eye, Lightbulb, RefreshCw, SkipForward, X } from "lucide-react";
+import { ArrowLeft, Lightbulb, RefreshCw, SkipForward, X } from "lucide-react";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import { isCorrectPictureGuess, selectPictureRiddle, type PictureRiddle } from "./guess-the-picture";
 import "./social-game.css";
