@@ -226,7 +226,7 @@ describe("Backgammon engine", () => {
   });
 
   it("awards the current cube stake to the offerer when a double is rejected", () => {
-    const module = createBackgammonModule();
+    const module = createBackgammonModule(undefined, 1);
     const initial = module.engine.createInitialState(players);
     const offered = module.engine.applyAction({ ...initial, phase: "awaiting-roll" }, "p1", { type: "offer-double" });
     const rejected = module.engine.applyAction(offered, "p2", { type: "reject-double" });
