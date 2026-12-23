@@ -74,6 +74,25 @@ describe("GameSession", () => {
     expect(session.undoLastAction()).toBe(false);
   });
 
+  it("restores undo history so a move can still be undone after reload", () => {
+    const original = new GameSession(counterGame, players);
+    original.start();
+    original.applyAction("p1", increment);
+    const saved = original.snapshot();
+
+    const restored = new GameSession(counterGame, players);
+    restored.restore(saved);
+    expect(restored.snapshot().canUndo).toBe(true);
+    expect(restored.undoLastAction()).toBe(true);
+    expect(restored.snapshot()).toMatchObject({
+      status: "playing",
+      state: { count: 0, lastPlayerId: null },
+      currentPlayerId: "p1",
+      turnNumber: 1,
+      canUndo: false,
+    });
+  });
+
   it("can undo the winning move from a finished game", () => {
     const session = new GameSession(counterGame, players);
     session.start();
