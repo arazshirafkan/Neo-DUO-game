@@ -45,6 +45,11 @@ export interface ChessCopy {
   readonly bishop: string;
   readonly knight: string;
   readonly exportPgn: string;
+  readonly importPgn: string;
+  readonly pgnInputPlaceholder: string;
+  readonly pgnStandardOnly: string;
+  readonly invalidPgn: string;
+  readonly pgnLoaded: string;
   readonly pgn: string;
   readonly fen: string;
   readonly copy: string;
@@ -118,6 +123,11 @@ export const chessCopy: Readonly<Record<"en" | "fa", ChessCopy>> = {
     bishop: "Bishop",
     knight: "Knight",
     exportPgn: "Game notation",
+    importPgn: "Load PGN",
+    pgnInputPlaceholder: "Paste a PGN game here…",
+    pgnStandardOnly: "PGN import currently requires the standard starting position.",
+    invalidPgn: "This PGN is invalid or contains an illegal move.",
+    pgnLoaded: "PGN loaded",
     pgn: "PGN",
     fen: "FEN position",
     copy: "Copy",
@@ -189,6 +199,11 @@ export const chessCopy: Readonly<Record<"en" | "fa", ChessCopy>> = {
     bishop: "فیل",
     knight: "اسب",
     exportPgn: "ثبت حرکات",
+    importPgn: "بارگذاری PGN",
+    pgnInputPlaceholder: "متن PGN بازی را اینجا قرار بده…",
+    pgnStandardOnly: "فعلاً فقط PGNهایی با وضعیت شروع استاندارد قابل بارگذاری هستند.",
+    invalidPgn: "این PGN نامعتبر است یا شامل حرکت غیرقانونی است.",
+    pgnLoaded: "PGN بارگذاری شد",
     pgn: "PGN",
     fen: "وضعیت FEN",
     copy: "کپی",
