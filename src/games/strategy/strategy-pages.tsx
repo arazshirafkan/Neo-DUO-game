@@ -242,7 +242,6 @@ function BattleshipPage() {
     rematch();
   };
   const startWithHandoff = () => {
-    previousPlayer.current = null;
     setHandoffRequired(false);
     setMessage("");
     start();
