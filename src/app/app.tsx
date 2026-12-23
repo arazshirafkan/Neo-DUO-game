@@ -38,7 +38,7 @@ function parseRoute(hash: string): Route {
 }
 
 export function App() {
-  const { settings, updateSettings, storageAvailable } = useAppSettings();
+  const { settings, updateSettings, storageAvailable, isLoaded } = useAppSettings();
   const t = (key: MessageKey) => translate(settings.locale, key);
   const copy = gameLibraryCopy[settings.locale];
   const isPersian = settings.locale === "fa";
