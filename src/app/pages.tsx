@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Globe2, Search,
+  ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Globe2, Heart, Search,
   Settings2, Volume2, VolumeX, Users, Timer,
 } from "lucide-react";
 import { GAME_CATALOG, GAME_PACK_CATALOG, getGame, getGamesByPack, getPack } from "../catalog/game-catalog";
@@ -38,27 +38,44 @@ export function PackCard({ pack }: { readonly pack: (typeof GAME_PACK_CATALOG)[n
 }
 
 export function GameCard({ game }: { readonly game: (typeof GAME_CATALOG)[number] }) {
-  const { settings } = useAppSettings();
+  const { settings, updateSettings } = useAppSettings();
   const t = gameLibraryCopy[settings.locale];
+  const isFavorite = settings.favoriteGameIds.includes(game.id);
+  const toggleFavorite = () => updateSettings({
+    favoriteGameIds: isFavorite
+      ? settings.favoriteGameIds.filter((id) => id !== game.id)
+      : [...settings.favoriteGameIds, game.id],
+  });
   return (
-    <a className="game-card-link" href={`#/games/${game.id}`}>
-      <Card className="game-card" interactive>
-        <div className={`game-art game-art--${game.pack}`}>
-          <span className="game-art-glow" />
-          <GameGlyph name={game.id} size={38} />
-          <span className="game-art-index">{game.id.slice(0, 2).toUpperCase()}</span>
-        </div>
-        <div className="game-card-body">
-          <div className="game-card-meta">
-            <span>{game.estimatedMinutes} {t.minuteShort}</span>
-            <span className="status-pill">{game.status === "playable" ? t.playable : t.comingSoon}</span>
+    <div className="game-card-shell">
+      <a className="game-card-link" href={`#/games/${game.id}`}>
+        <Card className="game-card" interactive>
+          <div className={`game-art game-art--${game.pack}`}>
+            <span className="game-art-glow" />
+            <GameGlyph name={game.id} size={38} />
+            <span className="game-art-index">{game.id.slice(0, 2).toUpperCase()}</span>
           </div>
-          <h3>{game.title[settings.locale]}</h3>
-          <p>{game.description[settings.locale]}</p>
-          <span className="game-card-action">{game.status === "playable" ? t.playNow : t.viewDetails}<ArrowUpRight size={15} /></span>
-        </div>
-      </Card>
-    </a>
+          <div className="game-card-body">
+            <div className="game-card-meta">
+              <span>{game.estimatedMinutes} {t.minuteShort}</span>
+              <span className="status-pill">{game.status === "playable" ? t.playable : t.comingSoon}</span>
+            </div>
+            <h3>{game.title[settings.locale]}</h3>
+            <p>{game.description[settings.locale]}</p>
+            <span className="game-card-action">{game.status === "playable" ? t.playNow : t.viewDetails}<ArrowUpRight size={15} /></span>
+          </div>
+        </Card>
+      </a>
+      <button
+        type="button"
+        className={`favorite-toggle ${isFavorite ? "is-favorite" : ""}`}
+        aria-label={isFavorite ? t.removeFavorite : t.addFavorite}
+        aria-pressed={isFavorite}
+        onClick={toggleFavorite}
+      >
+        <Heart size={17} fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
@@ -120,26 +137,42 @@ export function LibraryPage() {
   const t = gameLibraryCopy[settings.locale];
   const [query, setQuery] = useState("");
   const [packFilter, setPackFilter] = useState("all");
-  const filtered = useMemo(() => GAME_CATALOG.filter((game) => {
-    const pack = GAME_PACK_CATALOG.find((candidate) => candidate.id === game.pack);
-    const searchable = [
-      game.title.en, game.title.fa,
-      game.description.en, game.description.fa,
-      game.id, ...(game.tags ?? []),
-      pack?.title.en, pack?.title.fa,
-    ].filter(Boolean).join(" ").toLocaleLowerCase();
-    return (packFilter === "all" || game.pack === packFilter) &&
-      searchable.includes(query.trim().toLocaleLowerCase());
-  }), [packFilter, query]);
+  const [sortBy, setSortBy] = useState("recommended");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const filtered = useMemo(() => {
+    const matches = GAME_CATALOG.filter((game) => {
+      const pack = GAME_PACK_CATALOG.find((candidate) => candidate.id === game.pack);
+      const searchable = [
+        game.title.en, game.title.fa,
+        game.description.en, game.description.fa,
+        game.id, ...(game.tags ?? []),
+        pack?.title.en, pack?.title.fa,
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+      return (packFilter === "all" || game.pack === packFilter) &&
+        (!favoritesOnly || settings.favoriteGameIds.includes(game.id)) &&
+        searchable.includes(query.trim().toLocaleLowerCase());
+    });
+    if (sortBy === "name") matches.sort((a, b) => a.title[settings.locale].localeCompare(b.title[settings.locale], settings.locale));
+    if (sortBy === "duration") matches.sort((a, b) => (a.estimatedMinutes ?? Number.POSITIVE_INFINITY) - (b.estimatedMinutes ?? Number.POSITIVE_INFINITY) || a.title.en.localeCompare(b.title.en));
+    return matches;
+  }, [packFilter, query, favoritesOnly, settings.favoriteGameIds, settings.locale, sortBy]);
+  const clearFilters = () => {
+    setQuery("");
+    setPackFilter("all");
+    setSortBy("recommended");
+    setFavoritesOnly(false);
+  };
   return (
     <div className="page-stack">
       <section className="page-intro"><span className="eyebrow">{settings.locale === "fa" ? "مجموعه بازی‌ها" : "THE COLLECTION"}</span><h1>{t.allGames}<span>.</span></h1><p>{settings.locale === "fa" ? "تمام بازی‌ها، در یک کتابخانه قابل جست‌وجو." : "Every game and pack, together in one searchable library."}</p></section>
       <section className="library-toolbar" aria-label={t.searchLabel}>
         <label className="search-field"><Search size={18} aria-hidden="true" /><span className="sr-only">{t.searchLabel}</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchPlaceholder} />{query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label={t.clearSearch}>×</button>}</label>
-        <label className="filter-field"><span className="sr-only">{t.allPacks}</span><select value={packFilter} onChange={(event) => setPackFilter(event.target.value)}><option value="all">{t.allPacks}</option>{GAME_PACK_CATALOG.map((pack) => <option value={pack.id} key={pack.id}>{pack.title[settings.locale]}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></label>
+        <label className="filter-field"><span className="sr-only">{t.allPacks}</span><select aria-label={t.allPacks} value={packFilter} onChange={(event) => setPackFilter(event.target.value)}><option value="all">{t.allPacks}</option>{GAME_PACK_CATALOG.map((pack) => <option value={pack.id} key={pack.id}>{pack.title[settings.locale]}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></label>
+        <label className="filter-field"><span className="sr-only">{t.sortBy}</span><select aria-label={t.sortBy} value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="recommended">{t.sortRecommended}</option><option value="name">{t.sortName}</option><option value="duration">{t.sortDuration}</option></select><ChevronDown size={16} aria-hidden="true" /></label>
+        <button type="button" className={`favorite-filter ${favoritesOnly ? "is-active" : ""}`} aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((value) => !value)}><Heart size={15} fill={favoritesOnly ? "currentColor" : "none"} aria-hidden="true" />{t.favoritesOnly}</button>
         <span className="result-count">{filtered.length} {t.gamesCount}</span>
       </section>
-      {filtered.length ? <div className="game-grid">{filtered.map((game) => <GameCard key={game.id} game={game} />)}</div> : <div className="empty-state"><Search size={27} /><strong>{t.noResults}</strong></div>}
+      {filtered.length ? <div className="game-grid">{filtered.map((game) => <GameCard key={game.id} game={game} />)}</div> : <div className="empty-state"><Search size={27} /><strong>{favoritesOnly && settings.favoriteGameIds.length === 0 ? t.favoriteEmpty : t.noResults}</strong>{(query || packFilter !== "all" || favoritesOnly) && <Button variant="secondary" onClick={clearFilters}>{t.clearFilters}</Button>}</div>}
     </div>
   );
 }
