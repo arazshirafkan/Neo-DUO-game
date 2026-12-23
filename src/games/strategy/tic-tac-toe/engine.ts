@@ -3,6 +3,7 @@ import { assertTwoPlayers, isRecord, otherPlayerId } from "../shared";
 
 export interface TicTacToeState {
   readonly board: readonly (string | null)[];
+  readonly playerIds: readonly [string, string];
   readonly moveCount: number;
 }
 
@@ -26,10 +27,12 @@ function winnerId(state: TicTacToeState): string | null {
 }
 
 function validateState(value: unknown): value is TicTacToeState {
-  if (!isRecord(value) || !Array.isArray(value["board"]) || value["board"].length !== 9) return false;
+  if (!isRecord(value) || !Array.isArray(value["board"]) || value["board"].length !== 9 || !Array.isArray(value["playerIds"]) || value["playerIds"].length !== 2) return false;
   const board = value["board"];
+  const ids = value["playerIds"];
+  if (typeof ids[0] !== "string" || typeof ids[1] !== "string" || ids[0] === ids[1]) return false;
   const occupied = board.filter((cell) => cell !== null);
-  return board.every((cell) => cell === null || (typeof cell === "string" && cell.length > 0)) &&
+  return board.every((cell) => cell === null || cell === ids[0] || cell === ids[1]) &&
     Number.isSafeInteger(value["moveCount"]) &&
     value["moveCount"] === occupied.length &&
     occupied.length <= 9 &&
@@ -40,14 +43,14 @@ function validateState(value: unknown): value is TicTacToeState {
 export const ticTacToeEngine: GameEngine<TicTacToeState, TicTacToeAction> = {
   createInitialState(players: readonly Player[]) {
     assertTwoPlayers(players, "Tic Tac Toe");
-    return { board: Array.from({ length: 9 }, () => null), moveCount: 0 };
+    return { board: Array.from({ length: 9 }, () => null), playerIds: [players[0]!.id, players[1]!.id], moveCount: 0 };
   },
   getLegalActions(state, playerId) {
     if (winnerId(state) || state.moveCount >= 9) return [];
     return state.board.flatMap((cell, index) => cell === null ? [{ type: "place" as const, index }] : []);
   },
   isActionLegal(state, playerId, action) {
-    return action.type === "place" &&
+    return action.type === "place" && state.playerIds.includes(playerId) &&
       Number.isSafeInteger(action.index) && action.index >= 0 && action.index < 9 &&
       state.board[action.index] === null &&
       !winnerId(state) && state.moveCount < 9 &&
