@@ -32,3 +32,128 @@ button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inh
 @media(max-width:760px){.topbar{height:68px;padding-inline:20px}.top-nav{display:none}.hero{grid-template-columns:1fr;gap:10px;padding:68px 24px 45px}.hero h1{font-size:clamp(54px,13vw,68px);letter-spacing:-4px}.hero-visual{min-height:315px}.visual-orbit--one{width:310px}.visual-orbit--two{height:290px}.player-tile{width:128px;height:175px}.content-section,.board-section{padding:42px 22px 55px}.section-heading{align-items:start;flex-direction:column;gap:12px}.pack-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pack-card{min-height:130px;flex-wrap:wrap;padding:14px}.pack-card h3{font-size:14px}.board-grid{gap:9px}.board-card{min-height:94px;flex-wrap:wrap;gap:8px;padding:12px}.board-card strong{font-size:13px}.preview-banner{margin:15px 20px 65px;padding:22px;align-items:start}.footer{flex-wrap:wrap;padding-inline:20px}}
 @media(max-width:420px){.pack-grid,.board-grid{grid-template-columns:1fr}.footer small:nth-child(2){display:none}.language-toggle{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Phase 3: searchable product library, pack details, game details, and settings */
+.app-content{position:relative;z-index:1;max-width:1240px;min-height:55vh;margin:0 auto;padding:34px 42px 95px}
+.top-nav a{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid transparent;border-radius:8px;transition:background .16s,border-color .16s,color .16s}
+.top-nav a:hover,.top-nav a.is-active{color:var(--text);border-color:var(--line);background:var(--surface)}
+.top-nav a.is-active svg{color:var(--lime)}
+.pack-card-link,.game-card-link{text-decoration:none;min-width:0}
+.pack-card-link .pack-card{height:100%;position:relative;min-height:155px;align-items:flex-start}
+.pack-card--lime{--pack-accent:var(--lime)}.pack-card--violet{--pack-accent:var(--violet)}.pack-card--pink{--pack-accent:var(--pink)}.pack-card--blue{--pack-accent:#81d8f5}.pack-card--orange{--pack-accent:#ffc078}.pack-card--rose{--pack-accent:#f2a4d5}.pack-card--gold{--pack-accent:#e8c879}
+.pack-card .pack-symbol{background:var(--pack-accent)}
+.pack-card .pack-copy{min-width:0}
+.pack-card .pack-copy h3{margin:5px 0;font:600 16px "Space Grotesk",sans-serif}
+.pack-card .pack-copy p{margin:3px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+.pack-card .pack-arrow{position:absolute;inset-inline-end:15px;bottom:15px}
+.page-stack{display:flex;flex-direction:column;gap:44px}
+.page-intro{padding:24px 0 0}
+.page-intro h1{margin:12px 0 8px;font:700 clamp(38px,5vw,58px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-3px}
+.page-intro h1 span{color:var(--lime)}
+.page-intro p{max-width:620px;margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+.library-toolbar{display:flex;align-items:center;gap:12px}
+.search-field,.filter-field{display:flex;min-height:47px;align-items:center;gap:10px;padding:0 13px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--surface)}
+.search-field{flex:1;max-width:570px}
+.search-field input{width:100%;border:0;outline:0;color:var(--text);background:transparent;font:inherit;font-size:12px}
+.search-field input::placeholder{color:var(--muted)}
+.search-field:focus-within,.filter-field:focus-within{border-color:var(--lime)}
+.clear-search{border:0;color:var(--muted);background:transparent;font-size:20px;cursor:pointer}
+.filter-field{position:relative;min-width:190px}
+.filter-field select{width:100%;appearance:none;border:0;outline:0;color:var(--text);background:transparent;font-size:11px;cursor:pointer}
+.filter-field option,.settings-select option{color:var(--text);background:var(--surface)}
+.filter-field svg{pointer-events:none}
+.result-count{margin-inline-start:auto;color:var(--muted);font-size:10px;white-space:nowrap}
+.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.game-card{height:100%;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.game-card:hover{transform:translateY(-3px);border-color:var(--lime);box-shadow:var(--shadow-card)}
+.game-art{position:relative;display:grid;min-height:145px;place-items:center;overflow:hidden;background:linear-gradient(135deg,#303d20,#182019)}
+.game-art--reflex{background:linear-gradient(135deg,#303d20,#182019)}.game-art--strategy{background:linear-gradient(135deg,#302a4e,#1a1b29)}.game-art--party{background:linear-gradient(135deg,#49273a,#211a27)}.game-art--coop{background:linear-gradient(135deg,#1e3c4a,#182129)}.game-art--chaos{background:linear-gradient(135deg,#4a3520,#241d19)}.game-art--couples{background:linear-gradient(135deg,#482b43,#241b29)}.game-art--board-games{background:linear-gradient(135deg,#4a3b23,#241f1a)}
+.game-art-glow{position:absolute;width:130px;height:130px;border-radius:50%;background:var(--lime);opacity:.14;filter:blur(40px)}
+.game-glyph{position:relative;z-index:1;display:grid;min-width:48px;min-height:48px;place-items:center;color:var(--lime);font-weight:800}
+.game-art--strategy .game-glyph{color:var(--violet)}.game-art--party .game-glyph{color:var(--pink)}.game-art--coop .game-glyph{color:#81d8f5}.game-art--chaos .game-glyph{color:#ffc078}.game-art--couples .game-glyph{color:#f2a4d5}.game-art--board-games .game-glyph{color:#e8c879}
+.game-art-index{position:absolute;inset-inline-end:15px;bottom:12px;color:rgb(255 255 255 / 35%);font-size:9px;font-weight:800;letter-spacing:1px}
+.game-card-body{display:flex;min-height:185px;flex-direction:column;padding:15px}
+.game-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:9px;font-weight:700}
+.status-pill{display:inline-flex;padding:5px 8px;border:1px solid rgb(215 255 99 / 24%);border-radius:99px;color:var(--lime);background:rgb(215 255 99 / 7%);font-size:8px;font-weight:800;white-space:nowrap}
+.game-card-body h3{margin:13px 0 6px;font:600 15px "Space Grotesk",sans-serif}
+.game-card-body p{min-height:42px;margin:0 0 15px;color:var(--muted);font-size:10px;line-height:1.7}
+.game-card-action{display:inline-flex;align-items:center;gap:7px;margin-top:auto;color:var(--lime);font-size:10px;font-weight:800}
+.empty-state{display:flex;min-height:210px;align-items:center;justify-content:center;flex-direction:column;gap:13px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.empty-state svg{color:var(--lime)}.empty-state strong{max-width:350px;font-size:12px;line-height:1.7}
+.back-link{display:inline-flex;width:fit-content;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none}
+.back-link:hover{color:var(--lime)}
+.pack-hero{position:relative;display:flex;min-height:255px;align-items:flex-start;flex-direction:column;justify-content:center;gap:12px;padding:35px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,var(--surface-raised),var(--surface));overflow:hidden}
+.pack-hero:after{position:absolute;inset-inline-end:-70px;bottom:-150px;width:350px;height:350px;border-radius:50%;background:var(--pack-accent);opacity:.12;filter:blur(85px);content:""}
+.pack-hero--lime{--pack-accent:var(--lime)}.pack-hero--violet{--pack-accent:var(--violet)}.pack-hero--pink{--pack-accent:var(--pink)}.pack-hero--blue{--pack-accent:#81d8f5}.pack-hero--orange{--pack-accent:#ffc078}.pack-hero--rose{--pack-accent:#f2a4d5}.pack-hero--gold{--pack-accent:#e8c879}
+.pack-hero-symbol{position:absolute;inset-inline-end:65px;top:50%;color:var(--pack-accent);font-size:145px;font-weight:900;opacity:.16;transform:translateY(-50%)}
+.pack-hero h1{position:relative;z-index:1;margin:0;font:700 clamp(36px,5vw,56px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-2px}
+.pack-hero p{position:relative;z-index:1;max-width:540px;margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.pack-hero-count{position:relative;z-index:1;color:var(--pack-accent);font-size:10px;font-weight:800;letter-spacing:1.2px}
+.game-detail-hero{display:grid;grid-template-columns:220px 1fr;align-items:center;gap:32px;padding:30px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.game-detail-art{display:grid;min-height:190px;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised)}
+.game-detail-art .game-glyph{font-size:56px!important}
+.game-detail-copy h1{margin:12px 0 8px;font:700 clamp(34px,4.5vw,52px)/1.08 "Space Grotesk",sans-serif;letter-spacing:-2px}
+.game-detail-copy>p{max-width:650px;color:var(--muted);font-size:12px;line-height:1.8}
+.detail-stats{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:18px}
+.stat-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:10px}.stat-chip svg{color:var(--lime)}
+.detail-content{display:grid;grid-template-columns:1fr 270px;gap:36px;align-items:start}
+.detail-content h2{margin:12px 0;font:600 25px "Space Grotesk",sans-serif}
+.detail-content p{max-width:650px;color:var(--muted);font-size:12px;line-height:1.9}
+.launch-card{display:flex;align-items:flex-start;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.launch-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:10px;color:var(--lime);background:rgb(215 255 99 / 9%)}
+.launch-card strong{font-size:13px}.launch-card>span:not(.launch-icon){color:var(--muted);font-size:10px}.launch-card .ui-button{width:100%;margin-top:5px}
+.page-intro+.settings-layout{margin-top:0}
+.settings-layout{display:grid;grid-template-columns:1.15fr .85fr;align-items:start;gap:15px}
+.settings-card{padding:23px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.settings-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.settings-icon{display:grid;width:40px;height:40px;place-items:center;border-radius:10px;color:var(--lime);background:rgb(215 255 99 / 9%)}
+.settings-card-heading h2{margin:0;font:600 15px "Space Grotesk",sans-serif}.settings-card-heading p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.option-card{position:relative;display:flex;min-height:90px;align-items:flex-start;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--surface-raised);text-align:start;cursor:pointer}
+.option-card.is-selected{border-color:var(--lime);color:var(--text);background:rgb(215 255 99 / 5%)}
+.option-card>svg:last-child{position:absolute;inset-inline-end:10px;bottom:10px;color:var(--lime)}
+.option-symbol{color:var(--lime)}.option-symbol svg{width:18px;height:18px}.option-card strong{font-size:10px}
+.settings-divider{height:1px;margin:20px 0;background:var(--line)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px}.setting-row strong{font-size:11px}.setting-row p{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.switch{display:inline-flex;min-width:70px;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:var(--surface-raised);cursor:pointer}
+.switch>span{width:19px;height:19px;border-radius:50%;background:var(--muted);transition:transform .16s,background .16s}
+.switch.is-on{border-color:rgb(215 255 99 / 35%);color:var(--lime)}.switch.is-on>span{background:var(--lime);transform:translateX(23px)}
+:root[dir="rtl"] .switch.is-on>span{transform:translateX(-23px)}
+.settings-select{max-width:175px;min-height:38px;padding:0 9px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--surface-raised);font-size:10px}
+.language-options{display:flex;flex-direction:column;gap:8px}
+.language-option{display:flex;min-height:56px;align-items:center;gap:11px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--surface-raised);text-align:start;cursor:pointer}
+.language-option.is-selected{border-color:var(--lime);background:rgb(215 255 99 / 5%)}
+.language-option>svg{margin-inline-start:auto;color:var(--lime)}.language-option strong{font-size:11px}
+.language-flag{display:grid;width:30px;height:30px;place-items:center;border-radius:8px;color:var(--lime);background:var(--surface);font-size:10px;font-weight:800}
+.not-found{display:flex;min-height:50vh;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.not-found-mark{color:var(--lime);font-size:12px;font-weight:900;letter-spacing:4px}
+.not-found h1{max-width:550px;margin:16px 0 8px;font:700 clamp(30px,5vw,46px) "Space Grotesk",sans-serif}
+.not-found p{max-width:400px;color:var(--muted);font-size:12px;line-height:1.8}.not-found .ui-button{margin-top:15px}
+.footer-privacy{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.privacy-dot{width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.mobile-nav{display:none}
+@media(max-width:980px){.app-content{padding-inline:28px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-layout{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .topbar{height:70px;padding-inline:18px}.top-nav{display:none}
+ .app-content{min-height:60vh;padding:24px 18px 110px}
+ .page-stack{gap:38px}.page-intro{padding-top:10px}.page-intro h1{font-size:40px}
+ .pack-grid,.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pack-card-link .pack-card{min-height:135px;flex-direction:column;gap:10px;padding:13px}
+ .pack-card .pack-copy h3{font-size:13px}.pack-card .pack-copy p{font-size:9px}
+ .game-art{min-height:112px}.game-card-body{min-height:180px;padding:11px}
+ .game-card-body h3{font-size:12px}.game-card-body p{font-size:9px;min-height:48px}
+ .game-card-meta{align-items:flex-start;flex-direction:column}
+ .library-toolbar{align-items:stretch;flex-wrap:wrap}.search-field{flex-basis:100%;max-width:none}.filter-field{flex:1;min-width:0}.result-count{align-self:center}
+ .pack-hero{min-height:220px;padding:24px}.pack-hero-symbol{inset-inline-end:20px;font-size:105px}
+ .game-detail-hero{grid-template-columns:1fr;gap:18px;padding:20px}.game-detail-art{min-height:140px}
+ .game-detail-copy h1{font-size:36px}.detail-content{grid-template-columns:1fr;gap:18px}
+ .board-feature{grid-template-columns:1fr;padding:22px}.board-feature-cards{gap:7px}.board-mini{min-height:120px;padding:11px}
+ .site-footer,.footer{align-items:flex-start;flex-wrap:wrap;gap:12px;padding:18px 20px 84px}
+ .mobile-nav{position:fixed;z-index:20;inset-inline:12px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:var(--shadow-card);backdrop-filter:blur(18px)}
+ .mobile-nav a{display:flex;min-height:46px;align-items:center;justify-content:center;flex-direction:column;gap:4px;border-radius:9px;color:var(--muted);font-size:9px;font-weight:700;text-decoration:none}
+ .mobile-nav a.is-active{color:var(--lime);background:rgb(215 255 99 / 8%)}
+ .option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.settings-card{padding:18px}
+}
+@media(max-width:390px){.pack-grid,.game-grid{grid-template-columns:1fr}.pack-card-link .pack-card{min-height:110px;flex-direction:row;align-items:flex-start}.game-card-link .game-card{display:grid;grid-template-columns:105px 1fr}.game-art{min-height:100%}.game-card-body p{min-height:0}.option-grid{grid-template-columns:1fr}.option-card{min-height:58px;flex-direction:row;align-items:center}}
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *:before, :root[data-motion="reduced"] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *:before, :root:not([data-motion="full"]) *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
