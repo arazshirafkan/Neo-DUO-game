@@ -75,7 +75,9 @@ export function LudoPage() {
     };
   };
 
-  const eventMessage = state ? formatLudoEvent(state.lastEvent, copy) : "";
+  const eventMessage = state
+    ? state.lastEvent === "move" && !state.turnEnded ? copy.eventMoveBonus : formatLudoEvent(state.lastEvent, copy)
+    : "";
   const canRoll = snapshot.status === "playing" && state?.phase === "awaiting-roll" && !isRestoring;
   const themePanel = (
     <details className="ludo-theme-panel">
@@ -151,7 +153,7 @@ export function LudoPage() {
               <div className="ludo-player-stats">
                 <span>{copy.base}: <bdi>{stats.base}</bdi></span>
                 <span>{copy.tokenHome}: <bdi>{stats.home}/4</bdi></span>
-                <span>{copy.currentTurn}: <bdi>{isActive ? "●" : "—"}</bdi></span>
+                <span>{copy.tokensOnTrack}: <bdi>{stats.moving}</bdi></span>
               </div>
             </Card>
           );
@@ -198,7 +200,7 @@ export function LudoPage() {
                 <Dice5 size={17} />{copy.rollDice}
               </Button>
               {state.phase === "moving" ? <p>{copy.chooseToken}</p> : null}
-              {state.lastEvent === "no-move" ? <p role="status">{copy.noLegalMove}</p> : null}
+              {state.lastEvent === "no-move" ? <p role="status">{state.turnEnded ? copy.noLegalMove : copy.noMoveBonus}</p> : null}
               {state.lastEvent === "three-sixes" ? <p className="ludo-three-sixes-note" role="status">{copy.eventThreeSixes}</p> : null}
               {state.phase === "awaiting-roll" && !state.turnEnded && state.lastDice !== null && state.lastEvent !== "three-sixes" ? (
                 <span className="ludo-bonus-pill">{copy.bonusRoll}</span>
