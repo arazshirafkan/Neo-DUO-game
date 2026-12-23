@@ -70,7 +70,7 @@ function isColorRushChallenge(value: unknown): value is ColorRushChallenge {
   if (typeof target !== "string" || !COLOR_IDS.includes(target as ColorId) ||
       !Array.isArray(options) || options.length !== 4) return false;
   return options.every((id): id is ColorId => typeof id === "string" && COLOR_IDS.includes(id as ColorId)) &&
-    new Set(options).size === 4 && options.includes(target);
+    new Set(options).size === 4 && options.includes(target as ColorId);
 }
 
 function hasTwoPlayerMaps(state: Record<string, unknown>): boolean {
