@@ -30,6 +30,10 @@ test("Tic Tac Toe restores a saved move after reload", async ({ page }) => {
   const firstCell = page.getByRole("button", { name: "Cell 1" });
   await firstCell.click();
   await expect(firstCell).toContainText("×");
+  await page.getByRole("button", { name: "Undo move" }).click();
+  await expect(firstCell).toHaveText("");
+  await firstCell.click();
+  await expect(firstCell).toContainText("×");
 
   await expect.poll(async () => page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
