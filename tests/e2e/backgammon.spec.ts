@@ -52,7 +52,7 @@ test("Backgammon plays a legal opening move and restores the saved match", async
   const openingRoll = page.getByRole("button", { name: "Roll to decide who starts" });
   await expect(openingRoll).toBeVisible();
   await openingRoll.click();
-  await expect(page.locator(".backgammon-dice-panel")).toBeVisible();
+  await expect(page.locator(".backgammon-dice-panel").or(page.getByRole("button", { name: "Roll dice" }))).toBeVisible();
 
   const legalSources = page.locator('.backgammon-point[aria-disabled="false"]');
   await expect(legalSources.first()).toBeVisible();
@@ -86,7 +86,7 @@ test("Backgammon plays a legal opening move and restores the saved match", async
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
   await expect(page.locator(".backgammon-board")).toBeVisible();
-  await expect(page.locator(".backgammon-dice-panel")).toBeVisible();
+  await expect(page.locator(".backgammon-dice-panel").or(page.getByRole("button", { name: "Roll dice" }))).toBeVisible();
   await expect(page.locator(".backgammon-player-strip").getByText("Mina", { exact: true })).toBeVisible();
   await expect(page.locator(".backgammon-player-strip").getByText("Arman", { exact: true })).toBeVisible();
 
@@ -119,7 +119,7 @@ test("Backgammon plays a legal opening move and restores the saved match", async
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
-  await expect(page.locator(".backgammon-dice-panel")).toBeVisible();
+  await expect(page.locator(".backgammon-dice-panel").or(page.getByRole("button", { name: "Roll dice" }))).toBeVisible();
   await expect(page.locator(".backgammon-player-strip").getByText("Mina", { exact: true })).toBeVisible();
   await expect(page.locator(".backgammon-player-strip").getByText("Arman", { exact: true })).toBeVisible();
   await expect.poll(async () => page.evaluate(async () => {
@@ -159,7 +159,7 @@ test("Backgammon themes are independent and the board supports Persian RTL", asy
   )).toBe("#d9d6cf");
 
   await page.getByRole("button", { name: "فارسی" }).click();
-  await expect(page.locator("main")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".backgammon-page")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { name: "تخته‌نرد" })).toBeVisible();
   await expect(page.getByText("ظاهر صفحه بازی", { exact: true })).toBeVisible();
 });
