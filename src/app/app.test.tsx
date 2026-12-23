@@ -66,6 +66,15 @@ describe("ARAZ DUO product experience", () => {
     expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
   });
 
+  it("launches Speed Click and exposes the round controls", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /speed click/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
+  });
+
   it("switches themes and persists user settings", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
