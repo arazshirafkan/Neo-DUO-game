@@ -16,6 +16,7 @@ import { TwoTruthsOneLiePage } from "../games/social/two-truths-one-lie-page";
 import { OurMemoriesPage } from "../games/social/our-memories-page";
 import { TruthOrDarePage } from "../games/social/truth-or-dare-page";
 import { HowWellDoYouKnowMePage } from "../games/social/how-well-do-you-know-me-page";
+import { RelationshipChallengesPage } from "../games/social/relationship-challenges-page";
 import { AppErrorBoundary } from "./app-error-boundary";
 import { ReactionDuelPage } from "../games/reflex/reaction-duel/reaction-duel-page";
 import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
