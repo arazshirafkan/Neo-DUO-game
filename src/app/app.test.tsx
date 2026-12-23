@@ -63,7 +63,8 @@ describe("ARAZ DUO product experience", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Reaction Duel" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
     expect(await screen.findByRole("heading", { name: "Reaction Duel" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(await screen.findByRole("button", { name: /wait for green/i })).toBeInTheDocument();
   });
 
   it("launches Speed Click and exposes the round controls", async () => {
@@ -72,7 +73,10 @@ describe("ARAZ DUO product experience", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: /play now/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    const startRound = await screen.findByRole("button", { name: /start round/i });
+    fireEvent.click(startRound);
+    expect(await screen.findByRole("button", { name: /click fast/i })).toBeInTheDocument();
   });
 
   it("switches themes and persists user settings", async () => {
