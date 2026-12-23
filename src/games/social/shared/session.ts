@@ -107,7 +107,7 @@ export function isValidSocialSessionSnapshot(value: unknown): value is SocialSes
   if (!Array.isArray(state["usedCardIds"]) || !state["usedCardIds"].every((id) => typeof id === "string")) return false;
   if (typeof state["answers"] !== "object" || state["answers"] === null || Array.isArray(state["answers"])) return false;
   const answers = state["answers"] as Record<string, unknown>;
-  if (Object.keys(answers).some((key) => !players.includes(key) || typeof answers[key] !== "string" || answers[key].length > 500)) return false;
+  if (Object.keys(answers).length > 0) return false;
   if (typeof state["scores"] !== "object" || state["scores"] === null || Array.isArray(state["scores"])) return false;
   const scores = state["scores"] as Record<string, unknown>;
   if (!players.every((player) => Number.isSafeInteger(scores[player]) && Number(scores[player]) >= 0)) return false;
