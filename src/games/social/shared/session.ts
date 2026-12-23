@@ -73,8 +73,6 @@ export function reduceSocialSession(
       return drawNext(state, action.cards, action.random);
     case "finish":
       return { ...state, phase: "finished", currentCard: null, answers: {} };
-    case "reset":
-      return createSocialSession(state.gameId, state.rounds);
   }
 }
 
