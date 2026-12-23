@@ -375,28 +375,28 @@ describe("Backgammon engine", () => {
 
   it("does not allow doubles during the Crawford game and restores the cube after it", () => {
     const module = createBackgammonModule();
-    const crawfordHistory = [
+    const beforeCrawfordHistory = [
       matchRecord(1, "p1", 2, { p1: 2, p2: 0 }),
       matchRecord(2, "p2", 1, { p1: 2, p2: 1 }),
       matchRecord(3, "p1", 2, { p1: 4, p2: 1 }),
-      matchRecord(4, "p2", 1, { p1: 4, p2: 2 }, true),
     ];
     const crawford = withMatch(
       { ...backgammonEngine.createInitialState(players), phase: "awaiting-roll" } as BackgammonState,
-      matchForTests(5, { p1: 4, p2: 2 }, 5, true, true, crawfordHistory),
+      matchForTests(5, { p1: 4, p2: 1 }, 4, true, true, beforeCrawfordHistory),
     );
     expect(module.engine.getLegalActions(crawford, "p2")).not.toContainEqual({ type: "offer-double" });
 
-    const afterCrawfordHistory = [
-      ...crawfordHistory,
-      matchRecord(5, "p2", 1, { p1: 4, p2: 3 }, true),
+    const completedCrawfordHistory = [
+      ...beforeCrawfordHistory,
+      matchRecord(4, "p2", 1, { p1: 4, p2: 2 }, true),
     ];
     const completedCrawford = withMatch(
       { ...crawford, phase: "game-finished", turnEnded: true } as unknown as BackgammonState,
-      matchForTests(5, { p1: 4, p2: 3 }, 5, true, true, afterCrawfordHistory),
+      matchForTests(5, { p1: 4, p2: 2 }, 4, true, true, completedCrawfordHistory),
     );
     const postCrawford = module.engine.applyAction(completedCrawford, "p1", { type: "start-next-game" } as never);
     const match = (postCrawford as unknown as { match: MatchStateForTests }).match;
+    expect(match.gameNumber).toBe(5);
     expect(match.crawfordPlayed).toBe(true);
     expect(match.crawfordActive).toBe(false);
     const awaitingRoll = { ...postCrawford, phase: "awaiting-roll" } as BackgammonState;
