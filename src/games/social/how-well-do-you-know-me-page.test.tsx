@@ -46,6 +46,14 @@ describe("How Well Do You Know Me gameplay", () => {
     expect(screen.queryByText(/player 1: 1/i)).not.toBeInTheDocument();
   });
 
+
+  it("includes a shared-experiences category in Couple Quiz", () => {
+    render(<AppSettingsProvider><HowWellDoYouKnowMePage gameId="couple-quiz" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /shared experiences/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start quiz/i }));
+    expect(screen.getByText(/which shared experience would i most like us to repeat/i)).toBeInTheDocument();
+  });
+
   it("supports a no-score Couple Quiz conversation mode", () => {
     render(<AppSettingsProvider><HowWellDoYouKnowMePage gameId="couple-quiz" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /no-score conversation/i }));
