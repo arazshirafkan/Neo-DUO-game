@@ -1,7 +1,8 @@
 # Phase 8 — Chess
 
-**Status:** In progress  
+**Status:** In progress; implementation and automated CI are green, final review and release verification remain.  
 **Branch:** `feat/phase-8-chess`  
+**Pull request:** [#32](https://github.com/arazshirafkan/Neo-DUO-game/pull/32)  
 **Scope:** Complete local two-player chess with official movement rules, accessible premium UI, layered themes, persistent sessions and notation export.
 
 ## 1. Product scope
@@ -114,3 +115,17 @@ Use `chess.js@1.4.0` behind a project-owned adapter. It provides TypeScript decl
 ## 8. Completion criteria
 
 Phase 8 is complete only when all rules matrix items, UI/UX acceptance items, unit/integration/browser tests and production build pass. A board that merely moves pieces is not a completed chess game.
+
+## 9. Audit and validation record
+
+**Audit snapshot — 2026-12-23**
+
+- PR #32 is open against `main`; head commit: `75033118358bc0ccae2adc1c0e7fd4bd8c135314`.
+- GitHub Actions CI run `51344680353` completed successfully on that exact head.
+- Both CI jobs passed: TypeScript, ESLint, unit tests, production build, and Playwright desktop/mobile smoke tests.
+- The PR review-thread and submitted-review lists were empty at the time of this audit.
+- The PR API reported `mergeable: false` at the time of inspection. This is a merge blocker until GitHub recalculates a mergeable state or the underlying conflict is resolved; do not merge on the basis of green CI alone.
+- Automated checks do not prove the live GitHub Pages deployment works. Production URL smoke testing, accessibility review beyond the existing automated coverage, and final manual acceptance remain release gates.
+- The acceptance checklists above are intentionally not marked complete merely because CI is green. Each item must be traced to implementation and evidence before phase closure.
+
+**Next gate:** inspect and resolve the PR mergeability state, repeat CI on the final head, complete a rules/UI acceptance audit, merge only when safe, then verify the deployed site.
