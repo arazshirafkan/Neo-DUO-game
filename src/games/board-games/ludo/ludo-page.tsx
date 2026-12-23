@@ -47,8 +47,7 @@ export function LudoPage() {
     "--piece-dark-edge": resolvedTheme.pieces.darkEdge,
     "--safe-surface": resolvedTheme.field.lightPoint,
     "--safe-edge": resolvedTheme.field.darkPoint,
-    "--safe-mark": resolvedTheme.colors.lightPiece,
-    "--inactive-yard": resolvedTheme.colors.field,
+    "--safe-mark": resolvedTheme.field.darkPoint,
   } as CSSProperties;
 
   const runAction = (action: LudoAction) => {
