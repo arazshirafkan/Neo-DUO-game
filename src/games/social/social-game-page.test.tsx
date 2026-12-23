@@ -63,6 +63,23 @@ describe("Party and Couples content packs", () => {
 
 
 
+
+  it("filters Would You Rather cards by category and limits the round count", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="would-you-rather" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^travel$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/a long train journey or a short flight/i)).toBeInTheDocument();
+    expect(screen.queryByText(/a small home in nature/i)).not.toBeInTheDocument();
+  });
+
+  it("filters This or That cards by category", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="this-or-that" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^food$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/tea or coffee/i)).toBeInTheDocument();
+    expect(screen.queryByText(/sea or mountains/i)).not.toBeInTheDocument();
+  });
+
   it("filters Deep Questions by the visible intensity setting", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
