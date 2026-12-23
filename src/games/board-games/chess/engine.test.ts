@@ -50,6 +50,16 @@ describe("Chess rules engine", () => {
     expect(chessEngine.validateState(state)).toBe(true);
   });
 
+  it("selects the correct starting player when an imported FEN has Black to move", () => {
+    const state = createChessStateFromFen(
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
+      players,
+    );
+    expect(chessEngine.getStartingPlayerId(state, players)).toBe("black");
+    expect(chessEngine.getLegalActions(state, "black").length).toBeGreaterThan(0);
+    expect(chessEngine.getLegalActions(state, "white")).toHaveLength(0);
+  });
+
   it("supports kingside and queenside castling", () => {
     const position = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
     let state = createChessStateFromFen(position, players);
