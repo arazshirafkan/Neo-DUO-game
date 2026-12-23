@@ -31,6 +31,19 @@ describe("Two Truths and a Lie gameplay", () => {
     expect(screen.getByText(/player 2: 1/i)).toBeInTheDocument();
   });
 
+
+  it("asks before clearing authored statements when the player ends the game", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.change(screen.getAllByRole("textbox")[0]!, { target: { value: "Private statement one" } });
+    vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    fireEvent.click(screen.getByRole("button", { name: /end game/i }));
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /end game/i }));
+    expect(screen.getByText(/final results/i)).toBeInTheDocument();
+    expect(screen.queryByText("Private statement one")).not.toBeInTheDocument();
+  });
+
   it("requires three unique statements before author submission", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
