@@ -10,7 +10,7 @@ Close the Phase 6 acceptance gap by turning the shipped single-game Backgammon i
 - Match points per game: single = 1, gammon = 2, backgammon = 3, multiplied by the final doubling-cube value.
 - Match ends immediately when either player reaches or exceeds the target. No extra points are carried into another match.
 - Crawford rule: the first game that starts after either player reaches exactly target − 1 is the one Crawford game. The doubling cube is unavailable to both players for that entire game. The cube becomes available again in the following post-Crawford game if the match is not over.
-- Dead cube: a player may not offer a double when the current cube value is already enough for that player to win the match with a win in the current game. The cube must not be redoubled beyond the points that player still needs.
+- Dead cube applies only to match targets greater than one: a player may not offer a double if the doubled cube value would exceed the points that player still needs to win the match. Target 1 is explicitly single-game mode and retains normal doubling-cube play.
 - Match play does not use Jacoby, automatic doubles, beavers or raccoons.
 - Dropping a valid double awards the current cube stake to the offerer and immediately ends the match if that score reaches the target.
 
