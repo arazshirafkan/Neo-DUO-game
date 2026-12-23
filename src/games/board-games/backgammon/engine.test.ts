@@ -5,7 +5,6 @@ import {
   BACKGAMMON_POINT_COUNT,
   backgammonEngine,
   createBackgammonModule,
-  type BackgammonAction,
   type BackgammonState,
 } from "./engine";
 
@@ -124,8 +123,8 @@ describe("Backgammon engine", () => {
     const state = makeState({ 5: 14 }, { 0: 14, 23: 1 }, { bar: { p1: 1 } });
     const rolled = roll(state, [1, 2]);
     const hit = backgammonEngine.applyAction(rolled, "p1", { type: "move", from: "bar", to: 23, die: 1 });
-    expect(hit.bar.p1).toBe(0);
-    expect(hit.bar.p2).toBe(1);
+    expect(hit.bar["p1"]).toBe(0);
+    expect(hit.bar["p2"]).toBe(1);
     expect(hit.points[23]).toEqual({ ownerId: "p1", count: 1 });
     expect(checkerTotals(hit)).toEqual({ p1: 15, p2: 15 });
   });
@@ -164,7 +163,7 @@ describe("Backgammon engine", () => {
     expect(secondMoves).toContainEqual({ type: "move", from: 5, to: "off", die: 6 });
     const finished = backgammonEngine.applyAction(firstMove, "p1", { type: "move", from: 5, to: "off", die: 6 });
     expect(finished.phase).toBe("finished");
-    expect(finished.borneOff.p1).toBe(BACKGAMMON_CHECKERS_PER_PLAYER);
+    expect(finished.borneOff["p1"]).toBe(BACKGAMMON_CHECKERS_PER_PLAYER);
     expect(backgammonEngine.getResult(finished)).toEqual({ type: "win", winnerId: "p1", reason: "bear-off:2:2x" });
   });
 
