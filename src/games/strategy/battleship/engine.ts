@@ -89,7 +89,7 @@ function validateState(value: unknown): value is BattleshipState {
   return ids.every((id) => {
     const playerShots = shots[id];
     return Array.isArray(playerShots) &&
-      playerShots.every((key) => typeof key === "string" && /^\\d,\\d$/.test(key) &&
+      playerShots.every((key) => typeof key === "string" && /^\d,\d$/.test(key) &&
         (() => { const [r, c] = key.split(",").map(Number); return r !== undefined && c !== undefined && isCoordinate(r, BATTLESHIP_SIZE) && isCoordinate(c, BATTLESHIP_SIZE); })()) &&
       new Set(playerShots).size === playerShots.length;
   });
