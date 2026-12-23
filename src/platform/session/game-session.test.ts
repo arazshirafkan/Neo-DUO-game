@@ -92,6 +92,21 @@ describe("GameSession", () => {
     });
   });
 
+  it("notifies subscribers after committed session transitions and supports unsubscribe", () => {
+    const session = new GameSession(counterGame, players);
+    let notifications = 0;
+    const unsubscribe = session.subscribe(() => { notifications += 1; });
+    session.start();
+    session.applyAction("p1", increment);
+    session.pause();
+    session.resume();
+    session.reset();
+    expect(notifications).toBe(5);
+    unsubscribe();
+    session.start();
+    expect(notifications).toBe(5);
+  });
+
   it("supports pause, resume and reset", () => {
     const session = new GameSession(counterGame, players);
     session.start();
