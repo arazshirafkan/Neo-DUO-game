@@ -86,7 +86,8 @@ function MemoryFlashSession({
     setInput(next);
     const index = next.length - 1;
     if (sequence[index] !== symbol) {
-      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", sequence: next });
+      const completedAttempt = [...next, ...sequence.slice(next.length)];
+      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", sequence: completedAttempt });
       setCorrect(false);
       setMode("result");
       return;
