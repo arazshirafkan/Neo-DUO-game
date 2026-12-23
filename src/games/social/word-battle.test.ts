@@ -28,6 +28,13 @@ describe("Word Battle rules", () => {
     }
   });
 
+
+  it("supports an optional harder word bank without network lookup", () => {
+    expect(getWordBank("en", "animals", "hard").length).toBeLessThan(getWordBank("en", "animals", "easy").length);
+    expect(validateWordEntry("cat", "en", "animals", [], "hard")).toEqual({ valid: false, reason: "unknown" });
+    expect(validateWordEntry("horse", "en", "animals", [], "hard").valid).toBe(true);
+  });
+
   it("awards a failed turn to the other player", () => {
     expect(getWordBattleWinner("player-1")).toBe("player-2");
     expect(getWordBattleWinner("player-2")).toBe("player-1");
