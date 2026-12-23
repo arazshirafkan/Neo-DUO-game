@@ -133,7 +133,7 @@ export function HomePage() {
 }
 
 export function LibraryPage() {
-  const { settings, updateSettings } = useAppSettings();
+  const { settings } = useAppSettings();
   const t = gameLibraryCopy[settings.locale];
   const [query, setQuery] = useState("");
   const [packFilter, setPackFilter] = useState("all");
@@ -153,7 +153,7 @@ export function LibraryPage() {
         searchable.includes(query.trim().toLocaleLowerCase());
     });
     if (sortBy === "name") matches.sort((a, b) => a.title[settings.locale].localeCompare(b.title[settings.locale], settings.locale));
-    if (sortBy === "duration") matches.sort((a, b) => a.estimatedMinutes - b.estimatedMinutes || a.title.en.localeCompare(b.title.en));
+    if (sortBy === "duration") matches.sort((a, b) => (a.estimatedMinutes ?? Number.POSITIVE_INFINITY) - (b.estimatedMinutes ?? Number.POSITIVE_INFINITY) || a.title.en.localeCompare(b.title.en));
     return matches;
   }, [packFilter, query, favoritesOnly, settings.favoriteGameIds, settings.locale, sortBy]);
   const clearFilters = () => {
