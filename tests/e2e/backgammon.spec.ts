@@ -37,6 +37,173 @@ async function installBackgammonContext(page: import("@playwright/test").Page) {
   });
 }
 
+
+type PersistedBackgammonSnapshot = {
+  readonly gameId: string;
+  status: string;
+  state: Record<string, unknown>;
+  readonly players: readonly { readonly id: string; readonly name: string }[];
+  currentPlayerId: string | null;
+  turnNumber: number;
+  revision: number;
+  result: unknown;
+  canUndo: boolean;
+  undoHistory: unknown[];
+};
+
+async function readIndexedDbSnapshot(page: import("@playwright/test").Page): Promise<PersistedBackgammonSnapshot | null> {
+  const raw = await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("araz-duo", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const value = await new Promise<string | null>((resolve, reject) => {
+      const transaction = database.transaction("key-value", "readonly");
+      const request = transaction.objectStore("key-value").get("araz-duo:session:backgammon");
+      request.onsuccess = () => resolve(typeof request.result === "string" ? request.result : null);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return value;
+  });
+  if (!raw) return null;
+  const envelope = JSON.parse(raw) as { readonly data?: { readonly snapshot?: PersistedBackgammonSnapshot } };
+  return envelope.data?.snapshot ?? null;
+}
+
+async function writeFallbackSnapshot(
+  page: import("@playwright/test").Page,
+  snapshot: PersistedBackgammonSnapshot,
+) {
+  await page.goto("/#/");
+  await page.evaluate((savedSnapshot) => {
+    localStorage.setItem("araz-duo:session:backgammon", JSON.stringify({
+      schemaVersion: 1,
+      data: { snapshot: savedSnapshot, savedAt: Date.now() },
+    }));
+    sessionStorage.setItem("__force_indexeddb_failure", "1");
+  }, snapshot);
+  await page.goto("/#/play/backgammon");
+}
+
+function makeMatchRecord(
+  gameNumber: number,
+  winnerId: string,
+  points: number,
+  scoreAfter: Readonly<Record<string, number>>,
+  crawfordGame = false,
+) {
+  return {
+    gameNumber,
+    winnerId,
+    points,
+    reason: "bear-off:" + points + ":2x",
+    crawfordGame,
+    scoreAfter,
+  };
+}
+
+function configurePersistedMatch(
+  snapshot: PersistedBackgammonSnapshot,
+  options: { readonly scores: readonly [number, number]; readonly gameNumber: number; readonly crawfordPlayed: boolean; readonly crawfordActive: boolean; readonly history: readonly ReturnType<typeof makeMatchRecord>[]; readonly currentPlayerIndex: 0 | 1 },
+): PersistedBackgammonSnapshot {
+  const playerIds = snapshot.state["playerIds"] as readonly [string, string];
+  snapshot.state["phase"] = "awaiting-roll";
+  snapshot.state["lastRoll"] = null;
+  snapshot.state["remainingDice"] = [];
+  snapshot.state["turnEnded"] = false;
+  snapshot.state["openingPlayerId"] = null;
+  snapshot.state["doubleOfferById"] = null;
+  snapshot.state["resignationWinnerId"] = null;
+  snapshot.state["cubeValue"] = 1;
+  snapshot.state["cubeOwnerId"] = null;
+  snapshot.state["match"] = {
+    target: 5,
+    scores: { [playerIds[0]]: options.scores[0], [playerIds[1]]: options.scores[1] },
+    gameNumber: options.gameNumber,
+    crawfordPlayed: options.crawfordPlayed,
+    crawfordActive: options.crawfordActive,
+    legacyCompatibility: false,
+    history: options.history,
+  };
+  snapshot.status = "playing";
+  snapshot.result = null;
+  snapshot.currentPlayerId = playerIds[options.currentPlayerIndex];
+  snapshot.canUndo = false;
+  snapshot.undoHistory = [];
+  return snapshot;
+}
+
+test("selects and restores a configurable match target", async ({ page }) => {
+  await installBackgammonContext(page);
+  await page.goto("/#/play/backgammon");
+  const names = page.getByRole("textbox", { name: "Player name" });
+  await names.nth(0).fill("Mina");
+  await names.nth(1).fill("Arman");
+  await page.getByLabel("Play to").selectOption("7");
+  await page.getByRole("button", { name: "Start match" }).click();
+
+  await expect(page.locator(".backgammon-match-banner")).toContainText("Game 1");
+  await expect(page.locator(".backgammon-match-banner")).toContainText("0 : 0 / 7");
+  await expect.poll(async () => {
+    const saved = await readIndexedDbSnapshot(page);
+    const match = saved?.state["match"] as Record<string, unknown> | undefined;
+    return match?.["target"] ?? null;
+  }).toBe(7);
+
+  await page.reload();
+  await expect(page.locator(".backgammon-match-banner")).toContainText("0 : 0 / 7");
+});
+
+test("enforces Crawford and dead-cube restrictions after restoring a match", async ({ page }) => {
+  await installBackgammonContext(page);
+  await page.goto("/#/play/backgammon");
+  await page.getByRole("button", { name: "Start match" }).click();
+  await expect(page.locator(".backgammon-match-banner")).toBeVisible();
+
+  const saved = await readIndexedDbSnapshot(page);
+  expect(saved).not.toBeNull();
+  const snapshot = saved!;
+  const playerIds = snapshot.state["playerIds"] as readonly [string, string];
+  const beforeCrawfordHistory = [
+    makeMatchRecord(1, playerIds[0], 2, { [playerIds[0]]: 2, [playerIds[1]]: 0 }),
+    makeMatchRecord(2, playerIds[0], 2, { [playerIds[0]]: 4, [playerIds[1]]: 0 }),
+  ];
+  configurePersistedMatch(snapshot, {
+    scores: [4, 0],
+    gameNumber: 3,
+    crawfordPlayed: true,
+    crawfordActive: true,
+    history: beforeCrawfordHistory,
+    currentPlayerIndex: 0,
+  });
+  await writeFallbackSnapshot(page, snapshot);
+  await expect(page.locator(".backgammon-crawford-banner")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Offer double" })).toHaveCount(0);
+  await expect(page.locator(".backgammon-match-banner")).toContainText("4 : 0 / 5");
+
+  const postCrawfordHistory = [
+    ...beforeCrawfordHistory,
+    makeMatchRecord(3, playerIds[1], 1, { [playerIds[0]]: 4, [playerIds[1]]: 1 }, true),
+  ];
+  configurePersistedMatch(snapshot, {
+    scores: [4, 1],
+    gameNumber: 4,
+    crawfordPlayed: true,
+    crawfordActive: false,
+    history: postCrawfordHistory,
+    currentPlayerIndex: 0,
+  });
+  await writeFallbackSnapshot(page, snapshot);
+  await expect(page.locator(".backgammon-crawford-banner")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Offer double" })).toHaveCount(0);
+
+  snapshot.currentPlayerId = playerIds[1];
+  await writeFallbackSnapshot(page, snapshot);
+  await expect(page.getByRole("button", { name: "Offer double" })).toBeVisible();
+});
+
 test("Backgammon plays a legal move, restores IndexedDB state, and falls back to LocalStorage", async ({ page }) => {
   await installBackgammonContext(page);
   page.on("console", (message) => {
