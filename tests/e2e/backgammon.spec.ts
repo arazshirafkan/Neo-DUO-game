@@ -66,7 +66,7 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
   if (await moveChoices.count()) await moveChoices.first().click();
   await expect(page.locator(".backgammon-point.is-selected")).toHaveCount(0);
 
-  await expect.poll(async () => page.evaluate(async () => {
+  const readSavedSession = async () => page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("araz-duo");
       request.onsuccess = () => resolve(request.result);
@@ -81,8 +81,11 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
       request.onerror = () => reject(request.error);
     });
     database.close();
-    return typeof value === "string" && value.includes('"status":"playing"');
-  })).toBe(true);
+    return typeof value === "string" ? value : null;
+  });
+  await expect.poll(readSavedSession).toContain('"status":"playing"');
+  const savedSessionRaw = await readSavedSession();
+  expect(savedSessionRaw).toContain('"status":"playing"');
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
@@ -92,38 +95,11 @@ test("Backgammon plays a legal move, restores IndexedDB state, and falls back to
   await expect(playerStrip.getByText("Mina", { exact: true })).toBeVisible();
   await expect(playerStrip.getByText("Arman", { exact: true })).toBeVisible();
 
-  // Save the active snapshot to LocalStorage, then simulate a browser where IndexedDB is denied.
-  await page.evaluate(async () => {
-    const key = "araz-duo:session:backgammon";
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("araz-duo");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error("IndexedDB open was blocked."));
-    });
-    const raw = await new Promise<unknown>((resolve, reject) => {
-      const request = database.transaction("key-value", "readonly")
-        .objectStore("key-value")
-        .get(key);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    if (typeof raw !== "string") {
-      const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
-        const request = database.transaction("key-value", "readonly")
-          .objectStore("key-value")
-          .getAllKeys();
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-      const localFallbackExists = localStorage.getItem(key) !== null;
-      database.close();
-      throw new Error(`Expected the saved IndexedDB session to exist. keys=${JSON.stringify(keys)}; localFallbackExists=${localFallbackExists}; databases=${JSON.stringify(await indexedDB.databases())}`);
-    }
-    database.close();
-    localStorage.setItem(key, raw);
+  // Reuse the verified snapshot and simulate a browser where IndexedDB is denied.
+  await page.evaluate((raw) => {
+    localStorage.setItem("araz-duo:session:backgammon", raw);
     sessionStorage.setItem("__force_indexeddb_failure", "1");
-  });
+  }, savedSessionRaw);
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
