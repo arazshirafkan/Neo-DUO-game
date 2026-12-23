@@ -72,6 +72,15 @@ describe("Party and Couples content packs", () => {
     expect(screen.queryByText(/a small home in nature/i)).not.toBeInTheDocument();
   });
 
+
+  it("filters Would You Rather cards by intensity as well as category", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="would-you-rather" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    expect(screen.getByText(/learn a new language or a new musical instrument/i)).toBeInTheDocument();
+    expect(screen.queryByText(/a long train journey or a short flight/i)).not.toBeInTheDocument();
+  });
+
   it("filters This or That cards by category", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="this-or-that" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /^food$/i }));
