@@ -1,18 +1,25 @@
 import { useReducer, useState } from "react";
 import { ArrowLeft, RefreshCw, SkipForward, X } from "lucide-react";
 import { useAppSettings } from "../../app/providers/use-app-settings";
+import { getGame } from "../../catalog/game-catalog";
 import { createSocialSession, reduceSocialSession } from "./shared/session";
 import { SOCIAL_GAME_CONTENT } from "./social-game-content";
 import "./social-game.css";
 
 type Player = "player-1" | "player-2";
+type QuizGameId = "how-well-do-you-know-me" | "couple-quiz";
+type QuizCategory = "all" | "preferences" | "travel" | "habits" | "planning";
+interface Props { gameId?: QuizGameId }
 const normalize = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
 
-export function HowWellDoYouKnowMePage() {
+export function HowWellDoYouKnowMePage({ gameId = "how-well-do-you-know-me" }: Props) {
   const { settings } = useAppSettings();
   const fa = settings.locale === "fa";
-  const cards = SOCIAL_GAME_CONTENT["how-well-do-you-know-me"];
-  const [session, dispatch] = useReducer(reduceSocialSession, "how-well-do-you-know-me", (id) => createSocialSession(id, 5));
+  const game = getGame(gameId);
+  const cards = SOCIAL_GAME_CONTENT[gameId];
+  const [category, setCategory] = useState<QuizCategory>("all");
+  const sessionCards = gameId === "couple-quiz" && category !== "all" ? cards.filter((card) => card.category === category) : cards;
+  const [session, dispatch] = useReducer(reduceSocialSession, gameId, (id) => createSocialSession(id, 5));
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const [answer, setAnswer] = useState("");
   const [handoff, setHandoff] = useState(false);
@@ -21,7 +28,7 @@ export function HowWellDoYouKnowMePage() {
   const guesser: Player = author === "player-1" ? "player-2" : "player-1";
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
-    intro: fa ? "صاحب پاسخ ابتدا جواب واقعی خودش را خصوصی می‌نویسد؛ نفر دوم حدس می‌زند. بعد از آشکارسازی، نقش‌ها عوض می‌شوند." : "The answer owner privately enters their real answer first. The other player predicts it. Roles switch after each reveal.",
+    intro: gameId === "couple-quiz" ? (fa ? "از دسته‌های مختلف سؤال انتخاب کنید. یک نفر پاسخ واقعی را خصوصی می‌نویسد و دیگری حدس می‌زند؛ سپس نقش‌ها عوض می‌شوند." : "Choose from themed question categories. One player privately answers, the other predicts, and roles then switch.") : (fa ? "صاحب پاسخ ابتدا جواب واقعی خودش را خصوصی می‌نویسد؛ نفر دوم حدس می‌زند. بعد از آشکارسازی، نقش‌ها عوض می‌شوند." : "The answer owner privately enters their real answer first. The other player predicts it. Roles switch after each reveal."),
     start: fa ? "شروع پنج دور" : "Start five rounds",
     author: fa ? "صاحب پاسخ" : "Answer owner",
     guesser: fa ? "حدس‌زننده" : "Predictor",
@@ -39,6 +46,7 @@ export function HowWellDoYouKnowMePage() {
     stop: fa ? "پایان بازی" : "End game",
     result: fa ? "نتیجه نهایی" : "Final results",
     rematch: fa ? "بازی دوباره" : "Play again",
+    category: fa ? "دسته سؤال‌ها" : "Question category", all: fa ? "همه" : "All", preferences: fa ? "سلیقه‌ها" : "Preferences", travel: fa ? "سفر" : "Travel", habits: fa ? "عادت‌ها" : "Habits", planning: fa ? "برنامه‌ریزی" : "Planning",
   };
   const submit = () => {
     if (!answer.trim() || !session.currentCard) return;
@@ -62,14 +70,15 @@ export function HowWellDoYouKnowMePage() {
 
   return <section className="social-game page-stack" aria-labelledby="social-game-title">
     <a className="back-link" href="#/games"><ArrowLeft size={16}/>{copy.back}</a>
-    <header className="social-game-header"><span className="eyebrow">{fa ? "بازی زوج‌ها · دونفره" : "COUPLES GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{fa ? "چقدر منو می‌شناسی؟" : "How Well Do You Know Me?"}</h1><p>{copy.intro}</p></header>
+    <header className="social-game-header"><span className="eyebrow">{fa ? "بازی زوج‌ها · دونفره" : "COUPLES GAME · TWO PLAYERS"}</span><h1 id="social-game-title">{game?.title[settings.locale]}</h1><p>{copy.intro}</p></header>
     {session.phase === "ready" && <div className="social-game-panel">
       <div className="social-player-fields">
         <label>{fa ? "بازیکن اول" : "Player 1"}<input maxLength={24} value={names["player-1"]} onChange={(e)=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
+      {gameId === "couple-quiz" && <fieldset className="social-game-actions"><legend>{copy.category}</legend>{(["all","preferences","travel","habits","planning"] as const).map((value)=><button key={value} type="button" className={category===value?"button button-primary":"button button-secondary"} onClick={()=>setCategory(value)}>{copy[value]}</button>)}</fieldset>}
       <p>{fa ? "پاسخ‌ها فقط در همین دستگاه پردازش می‌شوند و پس از پایان بازی پاک می‌شوند." : "Answers stay on this device and are cleared when the game ends."}</p>
-      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards})}>{copy.start}</button>
+      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"start",cards:sessionCards})}>{copy.start}</button>
     </div>}
     {session.phase === "answering" && session.currentCard && <div className="social-game-panel">
       <div className="social-game-topline"><span>{fa ? "دور" : "Round"} {session.round} / {session.rounds}</span><span>{names[session.activePlayer]}</span></div>
@@ -78,7 +87,7 @@ export function HowWellDoYouKnowMePage() {
         <label className="social-answer-label"><span>{names[session.activePlayer]}</span><input autoComplete="off" maxLength={300} value={answer} onChange={(e)=>setAnswer(e.target.value)} placeholder={copy.placeholder} onKeyDown={(e)=>{if(e.key==="Enter")submit();}}/></label>
         <div className="social-game-actions">
           <button className="button button-primary" type="button" disabled={!answer.trim()} onClick={submit}>{copy.submit}</button>
-          <button className="button button-secondary" type="button" onClick={()=>{dispatch({type:"skip",cards});setAnswer("");setHandoff(false)}}><SkipForward size={16}/>{copy.skip}</button>
+          <button className="button button-secondary" type="button" onClick={()=>{dispatch({type:"skip",cards:sessionCards});setAnswer("");setHandoff(false)}}><SkipForward size={16}/>{copy.skip}</button>
           <button className="button button-ghost" type="button" onClick={()=>{dispatch({type:"finish"});setAnswer("");setHandoff(false)}}><X size={16}/>{copy.stop}</button>
         </div>
       </>}
@@ -86,7 +95,7 @@ export function HowWellDoYouKnowMePage() {
     {session.phase === "revealed" && <div className="social-game-panel">
       <span className="eyebrow">{copy.reveal}</span><div className="social-answer-reveal"><div><small>{copy.author} · {names[author]}</small><strong>{session.answers[author]}</strong></div><div><small>{copy.guesser} · {names[guesser]}</small><strong>{session.answers[guesser]}</strong></div></div>
       <p role="status">{isMatch?copy.match:copy.miss}</p><div className="social-game-topline"><span>{names["player-1"]}: {scores["player-1"]}</span><span>{names["player-2"]}: {scores["player-2"]}</span></div>
-      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"next",cards})}>{copy.next}</button>
+      <button className="button button-primary" type="button" onClick={()=>dispatch({type:"next",cards:sessionCards})}>{copy.next}</button>
     </div>}
     {session.phase === "finished" && <div className="social-game-panel social-game-results"><span className="eyebrow">{copy.result}</span><div className="social-final-score"><strong>{names["player-1"]}: {scores["player-1"]}</strong><strong>{names["player-2"]}: {scores["player-2"]}</strong></div><button className="button button-primary" type="button" onClick={reset}><RefreshCw size={16}/>{copy.rematch}</button></div>}
   </section>;
