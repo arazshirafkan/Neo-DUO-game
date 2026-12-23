@@ -22,6 +22,15 @@ describe("How Well Do You Know Me gameplay", () => {
     expect(screen.getByText(/player 2: 1/i)).toBeInTheDocument();
   });
 
+
+  it("filters Couple Quiz questions by their visible category", () => {
+    render(<AppSettingsProvider><HowWellDoYouKnowMePage gameId="couple-quiz" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^travel$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    expect(screen.getByText(/for a holiday, would i prefer nature or a city/i)).toBeInTheDocument();
+    expect(screen.queryByText(/what drink would i choose/i)).not.toBeInTheDocument();
+  });
+
   it("clears answers and scores on rematch", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
