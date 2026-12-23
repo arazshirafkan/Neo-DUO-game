@@ -24,7 +24,7 @@ export type SocialSessionAction =
 
 export function createSocialSession(gameId: SocialGameId, rounds = 8): SocialSessionState {
   return {
-    gameId, phase: "ready", round: 0, rounds: Math.max(1, Math.min(30, Math.floor(rounds))),
+    gameId, phase: "ready", round: 0, rounds: Number.isFinite(rounds) ? Math.max(1, Math.min(30, Math.floor(rounds))) : 8,
     activePlayer: "player-1", currentCard: null, usedCardIds: [], answers: {},
     scores: { "player-1": 0, "player-2": 0 }, skipped: 0,
   };
@@ -101,4 +101,13 @@ export function isValidSocialSessionSnapshot(value: unknown): value is SocialSes
   const card = state["currentCard"];
   if (card !== null && (typeof card !== "object" || (card as Record<string, unknown>)["gameId"] !== state["gameId"])) return false;
   return true;
+}
+
+export function getVisibleSessionAnswers(
+  state: SocialSessionState,
+  viewer: SocialPlayerId,
+): Partial<Record<SocialPlayerId, string>> {
+  if (state.phase === "revealed" || state.phase === "finished") return { ...state.answers };
+  const ownAnswer = state.answers[viewer];
+  return ownAnswer === undefined ? {} : { [viewer]: ownAnswer };
 }

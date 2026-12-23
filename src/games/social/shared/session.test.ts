@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSocialSession, isValidSocialSessionSnapshot, reduceSocialSession } from "./session";
+import { createSocialSession, getVisibleSessionAnswers, isValidSocialSessionSnapshot, reduceSocialSession } from "./session";
 import type { SocialContentCard } from "./content";
 
 const cards: SocialContentCard[] = [
@@ -21,9 +21,12 @@ describe("social session lifecycle", () => {
     expect(first.activePlayer).toBe("player-2");
     expect(first.phase).toBe("answering");
     expect(first.answers["player-2"]).toBeUndefined();
+    expect(getVisibleSessionAnswers(first, "player-2")).toEqual({});
+    expect(getVisibleSessionAnswers(first, "player-1")).toEqual({ "player-1": "Tea" });
     const second = reduceSocialSession(first, { type: "submit", player: "player-2", answer: "Coffee" });
     expect(second.phase).toBe("revealed");
     expect(second.answers).toEqual({ "player-1": "Tea", "player-2": "Coffee" });
+    expect(getVisibleSessionAnswers(second, "player-1")).toEqual({ "player-1": "Tea", "player-2": "Coffee" });
   });
 
   it("rejects out-of-turn, blank and oversized answers without mutating state", () => {
@@ -48,6 +51,8 @@ describe("social session lifecycle", () => {
 
   it("validates snapshots and rejects malformed persisted data", () => {
     const state = createSocialSession("who-knows-who");
+    expect(createSocialSession("who-knows-who", Number.NaN).rounds).toBe(8);
+    expect(createSocialSession("who-knows-who", 100).rounds).toBe(30);
     expect(isValidSocialSessionSnapshot(state)).toBe(true);
     expect(isValidSocialSessionSnapshot({ ...state, round: -1 })).toBe(false);
     expect(isValidSocialSessionSnapshot({ ...state, answers: { "player-3": "leak" } })).toBe(false);
