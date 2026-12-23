@@ -14,9 +14,9 @@ import { useBoardGameTheme } from "../shared/use-board-game-theme";
 import { ChessBoard } from "./chess-board";
 import { chessCopy } from "./copy";
 import {
-  CHESS_INITIAL_FEN,
   chessEngine,
   chessModule,
+  createChessStateFromFen,
   createChessStateFromPgn,
   getChessBoardView,
   getChessPositionStatus,
@@ -32,6 +32,11 @@ interface PromotionRequest {
   readonly from: ChessSquare;
   readonly to: ChessSquare;
   readonly choices: readonly MoveAction[];
+}
+
+interface PendingImport {
+  readonly kind: "pgn" | "fen";
+  readonly state: ChessState;
 }
 
 function drawReason(reason: string | undefined, copy: (typeof chessCopy)["en"]): string {
@@ -59,8 +64,9 @@ export function ChessPage() {
   const [confirmNewGame, setConfirmNewGame] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
   const [pgnInput, setPgnInput] = useState("");
+  const [fenInput, setFenInput] = useState("");
   const [importError, setImportError] = useState("");
-  const [pendingPgn, setPendingPgn] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
 
   const previewState = useMemo(() => chessEngine.createInitialState(players), [players]);
   const state = snapshot.state as ChessState | null;
@@ -122,9 +128,10 @@ export function ChessPage() {
     setSelectedSquare(null);
     setPromotionRequest(null);
     setConfirmNewGame(false);
-    setPendingPgn(null);
+    setPendingImport(null);
   };
   const handleNewGame = () => {
+    setPendingImport(null);
     if (snapshot.status === "playing" || snapshot.status === "paused") setConfirmNewGame(true);
     else resetAndStart();
   };
@@ -162,33 +169,20 @@ export function ChessPage() {
     if (action) runAction(action);
   };
 
-  const applyPgnImport = (pgn: string) => {
+  const applyImportedState = (imported: ChessState, kind: "pgn" | "fen") => {
     try {
-      const imported = createChessStateFromPgn(pgn, players);
-      if (imported.initialFen !== CHESS_INITIAL_FEN) {
-        setImportError(copy.pgnStandardOnly);
-        return;
-      }
       session.reset();
-      session.start();
-      for (const move of imported.moveHistory) {
-        const playerId = move.color === "w" ? players[0]!.id : players[1]!.id;
-        session.applyAction(playerId, {
-          type: "move",
-          from: move.from,
-          to: move.to,
-          ...(move.promotion ? { promotion: move.promotion } : {}),
-        });
-      }
+      session.start(imported);
       setSelectedSquare(null);
       setPromotionRequest(null);
       setPgnInput("");
+      setFenInput("");
       setImportError("");
-      setPendingPgn(null);
+      setPendingImport(null);
       setConfirmNewGame(false);
-      setCopyMessage(copy.pgnLoaded);
+      setCopyMessage(kind === "pgn" ? copy.pgnLoaded : copy.fenLoaded);
     } catch {
-      setImportError(copy.invalidPgn);
+      setImportError(kind === "pgn" ? copy.invalidPgn : copy.invalidFen);
     }
   };
 
@@ -196,24 +190,36 @@ export function ChessPage() {
     if (!pgnInput.trim()) return;
     try {
       const imported = createChessStateFromPgn(pgnInput, players);
-      if (imported.initialFen !== CHESS_INITIAL_FEN) {
-        setImportError(copy.pgnStandardOnly);
-        return;
-      }
       setImportError("");
-      if (snapshot.status === "playing" && (state?.moveHistory.length ?? 0) > 0) {
-        setPendingPgn(pgnInput);
+      if ((snapshot.status === "playing" || snapshot.status === "paused") && (state?.moveHistory.length ?? 0) > 0) {
+        setPendingImport({ kind: "pgn", state: imported });
         setConfirmNewGame(true);
         return;
       }
-      applyPgnImport(pgnInput);
+      applyImportedState(imported, "pgn");
     } catch {
       setImportError(copy.invalidPgn);
     }
   };
 
+  const loadFen = () => {
+    if (!fenInput.trim()) return;
+    try {
+      const imported = createChessStateFromFen(fenInput, players);
+      setImportError("");
+      if ((snapshot.status === "playing" || snapshot.status === "paused") && (state?.moveHistory.length ?? 0) > 0) {
+        setPendingImport({ kind: "fen", state: imported });
+        setConfirmNewGame(true);
+        return;
+      }
+      applyImportedState(imported, "fen");
+    } catch {
+      setImportError(copy.invalidFen);
+    }
+  };
+
   const confirmReplacement = () => {
-    if (pendingPgn) applyPgnImport(pendingPgn);
+    if (pendingImport) applyImportedState(pendingImport.state, pendingImport.kind);
     else resetAndStart();
   };
 
@@ -361,9 +367,14 @@ export function ChessPage() {
               <label>{copy.importPgn}
                 <textarea value={pgnInput} onChange={(event) => setPgnInput(event.currentTarget.value)} rows={4} placeholder={copy.pgnInputPlaceholder} aria-label={copy.importPgn} />
               </label>
-              <p className="chess-import-hint">{copy.pgnStandardOnly}</p>
+              <p className="chess-import-hint">{copy.pgnImportHint}</p>
               <p className="chess-import-hint">{copy.importReplaces}</p>
               <Button variant="secondary" size="sm" onClick={loadPgn} disabled={!pgnInput.trim()}>{copy.importPgn}</Button>
+              <label>{copy.importFen}
+                <textarea value={fenInput} onChange={(event) => setFenInput(event.currentTarget.value)} rows={2} placeholder={copy.fenInputPlaceholder} aria-label={copy.importFen} />
+              </label>
+              <p className="chess-import-hint">{copy.fenImportHint}</p>
+              <Button variant="secondary" size="sm" onClick={loadFen} disabled={!fenInput.trim()}>{copy.importFen}</Button>
               {importError && <small className="chess-import-error" role="alert">{importError}</small>}
               {copyMessage && <small className="chess-copy-message" role="status">{copyMessage}</small>}
             </details>
@@ -436,11 +447,11 @@ export function ChessPage() {
       {confirmNewGame && (
         <div className="chess-dialog-backdrop">
           <section className="chess-dialog" role="dialog" aria-modal="true" aria-labelledby="chess-new-game-title">
-            <h2 id="chess-new-game-title">{pendingPgn ? copy.importPgn : copy.newGame}</h2>
-            <p>{pendingPgn ? copy.importReplaces : settings.locale === "fa" ? "بازی فعلی کنار گذاشته می‌شود." : "The current game will be replaced."}</p>
+            <h2 id="chess-new-game-title">{pendingImport ? (pendingImport.kind === "pgn" ? copy.importPgn : copy.importFen) : copy.newGame}</h2>
+            <p>{pendingImport ? copy.importReplaces : settings.locale === "fa" ? "بازی فعلی کنار گذاشته می‌شود." : "The current game will be replaced."}</p>
             <div className="chess-dialog-actions">
-              <Button variant="ghost" onClick={() => { setConfirmNewGame(false); setPendingPgn(null); }}>{settings.locale === "fa" ? "انصراف" : "Cancel"}</Button>
-              <Button onClick={confirmReplacement}>{pendingPgn ? copy.importPgn : copy.newGame}</Button>
+              <Button variant="ghost" onClick={() => { setConfirmNewGame(false); setPendingImport(null); }}>{settings.locale === "fa" ? "انصراف" : "Cancel"}</Button>
+              <Button onClick={confirmReplacement}>{pendingImport ? (pendingImport.kind === "pgn" ? copy.importPgn : copy.importFen) : copy.newGame}</Button>
             </div>
           </section>
         </div>
