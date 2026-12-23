@@ -1,6 +1,6 @@
 # ARAZ DUO Architecture Overview
 
-> Architecture decisions: [ADR-0001: Platform Architecture](./ADR-0001-platform-architecture.md).
+> Architecture decisions: [ADR-0001: Platform Architecture](./decisions/0001-frontend-platform.md).
 
 ## Product boundary
 The first release is a local two-player browser arcade. Both players share one device. The client must remain useful without accounts, a backend, or network access after the application shell and required assets have been loaded.
@@ -58,7 +58,7 @@ Vite's base path is controlled through `VITE_BASE_PATH`. The app must not assume
 - Treat local persisted data as untrusted input and validate it on read.
 - External fonts and assets must be reviewed; self-hosting is preferred before production if it improves privacy/reliability.
 
-## Platform core implemented in Phase 2
+## Platform core foundation delivered in Phase 2 (completion pending)
 
 The initial shared platform services are implemented under `src/platform/`:
 
@@ -68,13 +68,13 @@ The initial shared platform services are implemented under `src/platform/`:
 - `TurnManager`: manages deterministic turn order and supports engine-directed bonus turns.
 - `ScoreManager`: maintains finite scores and stable leaderboard ordering.
 - `EventBus`: typed in-process events with explicit unsubscription and cleanup.
-- `KeyValueStorage` and `LocalStorageAdapter`: provider-neutral asynchronous storage boundary.
+- `KeyValueStorage` and `LocalStorageAdapter`: provider-neutral asynchronous storage boundary; clearing requires an explicit key prefix and cannot erase unrelated origin data.
 - `VersionedJsonStore`: validated JSON envelopes, schema-version checks, migrations, and safe invalid-data results.
 - `AppSettingsRepository`: versioned persistence and default recovery for locale, theme, sound, and motion settings.
 
-The platform is intentionally small. Game-specific rules remain inside each engine; shared services do not assume that every game alternates turns in a simple fixed pattern.
+The platform is intentionally small. Game-specific rules remain inside each engine; shared services do not assume that every game alternates turns in a simple fixed pattern. Phase 2 is not complete until IndexedDB, game-save/restore integration, game records, and full persistence recovery tests are delivered.
 
-## Design system foundation implemented in Phase 3
+## Design system foundation delivered in Phase 3 (completion pending)
 
 - Central English/Persian message catalog with typed message keys.
 - App settings provider persists locale, theme, sound and motion preferences through the versioned settings repository.
@@ -82,4 +82,4 @@ The platform is intentionally small. Game-specific rules remain inside each engi
 - Theme preference supports explicit dark/light and system-following resolution.
 - CSS tokens cover dark and light palettes; shared primitives include Button, IconButton, Card and SectionHeading.
 - Global focus-visible and reduced-motion rules are included in the design-system layer.
-- The home shell consumes the shared primitives and no longer owns its own locale state.
+- The home shell consumes the shared primitives and no longer owns its own locale state. Library sorting/favorites, onboarding, complete offline/error states and accessibility review remain outstanding.
