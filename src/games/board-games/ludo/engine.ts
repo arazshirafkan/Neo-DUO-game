@@ -1,4 +1,4 @@
-import type { GameModule, Player } from "../../../platform/games/game-types";
+import type { GameModule, GameResult, Player } from "../../../platform/games/game-types";
 
 export const LUDO_TRACK_LENGTH = 52;
 export const LUDO_TOKENS_PER_PLAYER = 4;
@@ -229,6 +229,14 @@ export function createLudoModule(diceRoller: LudoDiceRoller = secureDie): GameMo
         consecutiveSixes: playerWon || !bonusRoll ? 0 : current.consecutiveSixes,
         lastEvent: playerWon ? "win" : captured ? "capture" : reachedHome ? "home" : "move",
       };
+    },
+    getResult(state: Readonly<LudoState>): GameResult | null {
+      if (state.phase !== "finished") return null;
+      const winnerId = state.playerIds.find((playerId) =>
+        state.tokens[playerId]?.length === LUDO_TOKENS_PER_PLAYER &&
+        state.tokens[playerId]!.every((progress) => progress === LUDO_FINISH_PROGRESS),
+      );
+      return winnerId ? { type: "win", winnerId, reason: "all-tokens-home" } : null;
     },
     getNextPlayerId(state: Readonly<LudoState>, currentPlayerId: string): string {
       return state.turnEnded ? otherPlayerId(state.playerIds, currentPlayerId) : currentPlayerId;
