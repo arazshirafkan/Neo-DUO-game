@@ -44,6 +44,7 @@ export function TwoTruthsOneLiePage() {
     stop: fa ? "پایان بازی" : "End game",
     finished: fa ? "نتیجه نهایی" : "Final results",
     rematch: fa ? "بازی دوباره" : "Play again",
+    clearConfirm: fa ? "با پایان بازی، جمله‌های خصوصی این جلسه پاک می‌شوند. ادامه می‌دهید؟" : "Ending the game clears this session’s private statements. Continue?",
   };
   const submitStatements = () => {
     const result = prepareLieRound(statements, lieIndex);
@@ -62,6 +63,7 @@ export function TwoTruthsOneLiePage() {
   };
   const next = () => {
     if (round >= 5) {
+      if (!window.confirm(copy.clearConfirm)) return;
       setPrepared(null);
       setStatements(["", "", ""]);
       setExplanation("");
@@ -78,6 +80,7 @@ export function TwoTruthsOneLiePage() {
     setPhase("authoring");
   };
   const finish = () => {
+    if ((statements.some((value) => value.trim()) || prepared || explanation.trim()) && !window.confirm(copy.clearConfirm)) return;
     setPrepared(null);
     setStatements(["", "", ""]);
     setExplanation("");
