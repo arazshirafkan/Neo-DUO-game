@@ -141,7 +141,7 @@ export class GameSession<State, Action> {
         player.id !== this.players[index]!.id
       )
     ) throw new TypeError("Saved session players do not match this session.");
-    this.players = Object.freeze(saved.players.map((player) => Object.freeze({ ...player })));
+    const restoredPlayers = Object.freeze(saved.players.map((player) => Object.freeze({ ...player })));
     if (!Number.isSafeInteger(saved.revision) || saved.revision < 0) throw new TypeError("Saved session revision is invalid.");
 
     if (saved.status === "ready") {
@@ -149,6 +149,7 @@ export class GameSession<State, Action> {
         throw new TypeError("Saved ready session contains active game state.");
       }
       this.turns.reset();
+      this.players = restoredPlayers;
       this.state = null;
       this.result = null;
       this.status = "ready";
@@ -182,6 +183,7 @@ export class GameSession<State, Action> {
       throw new TypeError("Saved session status is invalid.");
     }
 
+    this.players = restoredPlayers;
     this.state = cloneData(saved.state);
     this.result = derivedResult ? cloneData(derivedResult) : null;
     this.status = saved.status;
