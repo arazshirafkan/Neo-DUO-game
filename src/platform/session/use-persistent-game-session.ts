@@ -20,6 +20,7 @@ async function restoreFromRepository<State, Action>(
   const saved = await repository.load<State>(gameId);
   if (saved.status === "missing") return "missing";
   if (saved.status === "invalid") {
+    console.warn("[ARAZ DUO] Stored session envelope is invalid.", { gameId, reason: saved.reason });
     await repository.remove(gameId).catch(() => undefined);
     return "invalid";
   }
