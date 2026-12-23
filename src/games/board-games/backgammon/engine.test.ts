@@ -47,7 +47,7 @@ function makeState(
 
 function roll(state: BackgammonState, dice: readonly [number, number]) {
   const module = createBackgammonModule(() => dice);
-  return module.engine.applyAction(state, "p1", { type: "roll" });
+  return module.engine.applyAction(state, "p1", state.phase === "opening-roll" ? { type: "opening-roll" } : { type: "roll" });
 }
 
 function checkerTotals(state: BackgammonState) {
@@ -70,6 +70,7 @@ describe("Backgammon engine", () => {
     expect(state.points[11]).toEqual({ ownerId: "p2", count: 5 });
     expect(state.points[16]).toEqual({ ownerId: "p2", count: 3 });
     expect(state.points[18]).toEqual({ ownerId: "p2", count: 5 });
+    expect(state.phase).toBe("opening-roll");
     expect(backgammonEngine.validateState?.(state)).toBe(true);
   });
 
@@ -78,8 +79,27 @@ describe("Backgammon engine", () => {
     expect(() => backgammonEngine.createInitialState([{ id: "p1", name: "A" }, { id: "p1", name: "B" }])).toThrow();
   });
 
+  it("uses the higher opening die to choose who starts and gives that player both dice", () => {
+    const module = createBackgammonModule(() => [2, 5]);
+    const session = new GameSession(module, players);
+    session.start();
+    session.applyAction("p1", { type: "opening-roll" });
+    expect(session.snapshot().currentPlayerId).toBe("p2");
+    expect(session.snapshot().state).toMatchObject({ phase: "moving", openingPlayerId: "p2", remainingDice: [5, 2] });
+  });
+
+  it("rerolls tied opening dice without changing the starting player", () => {
+    const module = createBackgammonModule(() => [4, 4]);
+    const session = new GameSession(module, players);
+    session.start();
+    session.applyAction("p1", { type: "opening-roll" });
+    expect(session.snapshot().currentPlayerId).toBe("p1");
+    expect(session.snapshot().state).toMatchObject({ phase: "opening-roll", lastRoll: [4, 4], remainingDice: [] });
+  });
+
   it("turns doubles into four playable dice", () => {
-    const state = roll(backgammonEngine.createInitialState(players), [4, 4]);
+    const initial = backgammonEngine.createInitialState(players);
+    const state = roll({ ...initial, phase: "awaiting-roll" }, [4, 4]);
     expect(state.lastRoll).toEqual([4, 4]);
     expect(state.remainingDice).toEqual([4, 4, 4, 4]);
     expect(state.phase).toBe("moving");
@@ -193,7 +213,7 @@ describe("Backgammon engine", () => {
 
   it("offers, accepts and transfers ownership of the doubling cube", () => {
     const module = createBackgammonModule(() => [2, 5]);
-    const state = module.engine.createInitialState(players);
+    const state = { ...module.engine.createInitialState(players), phase: "awaiting-roll" as const };
     const offered = module.engine.applyAction(state, "p1", { type: "offer-double" });
     expect(module.engine.getNextPlayerId?.(offered, "p1", players)).toBe("p2");
     const accepted = module.engine.applyAction(offered, "p2", { type: "accept-double" });
@@ -205,13 +225,14 @@ describe("Backgammon engine", () => {
 
   it("awards the current cube stake to the offerer when a double is rejected", () => {
     const module = createBackgammonModule();
-    const offered = module.engine.applyAction(module.engine.createInitialState(players), "p1", { type: "offer-double" });
+    const initial = module.engine.createInitialState(players);
+    const offered = module.engine.applyAction({ ...initial, phase: "awaiting-roll" }, "p1", { type: "offer-double" });
     const rejected = module.engine.applyAction(offered, "p2", { type: "reject-double" });
     expect(module.engine.getResult(rejected)).toEqual({ type: "win", winnerId: "p1", reason: "double-drop:1" });
   });
 
   it("rejects corrupted checker totals and invalid dice", () => {
-    const initial = backgammonEngine.createInitialState(players);
+    const initial = { ...backgammonEngine.createInitialState(players), phase: "awaiting-roll" as const };
     expect(backgammonEngine.validateState?.({ ...initial, bar: { p1: 1, p2: 0 } })).toBe(false);
     const module = createBackgammonModule(() => [0, 7]);
     expect(() => module.engine.applyAction(initial, "p1", { type: "roll" })).toThrow();
@@ -219,7 +240,7 @@ describe("Backgammon engine", () => {
 
   it("preserves checker totals and validates state after every legal move", () => {
     const module = createBackgammonModule(() => [3, 5]);
-    const initial = module.engine.createInitialState(players);
+    const initial = { ...module.engine.createInitialState(players), phase: "awaiting-roll" as const };
     const rolled = module.engine.applyAction(initial, "p1", { type: "roll" });
     for (const action of module.engine.getLegalActions(rolled, "p1")) {
       const next = module.engine.applyAction(rolled, "p1", action);
