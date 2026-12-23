@@ -23,6 +23,16 @@ describe("Truth or Dare gameplay", () => {
     expect(screen.getByText(/turn: player 1/i)).toBeInTheDocument();
   });
 
+
+  it("filters both decks by the selected intensity", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
+    expect(screen.getByText(/which personal value do you want to protect/i)).toBeInTheDocument();
+    expect(screen.queryByText(/small, funny habit/i)).not.toBeInTheDocument();
+  });
+
   it("keeps end-game results local and supports a clean rematch", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
