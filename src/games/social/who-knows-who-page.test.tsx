@@ -28,7 +28,7 @@ describe("Who Knows Who playable flow", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
     fireEvent.click(screen.getByRole("button", { name: /skip prompt/i }));
-    expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent?.replace(/\\s+/g, "") === "Round2/5")).toBeInTheDocument();
+    expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent?.replace(/\s+/g, "") === "Round2/5")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /end game/i }));
     expect(screen.getByText(/game complete/i)).toBeInTheDocument();
   });
