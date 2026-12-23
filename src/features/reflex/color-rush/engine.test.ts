@@ -31,10 +31,13 @@ describe("Color Rush engine", () => {
   });
 
   it("records score and timing from the engine-owned target, not a UI-supplied correctness flag", () => {
-    const initial = createColorRushEngine(() => challengeA).createInitialState(players);
-    const first = createColorRushEngine(() => challengeA).applyAction(initial, "p1", answer("red", 700));
-    const second = createColorRushEngine(() => challengeA).applyAction(first, "p1", answer("blue", 1200));
-    const third = createColorRushEngine(() => challengeA).applyAction(second, "p1", answer("red", 400));
+    const engine = createColorRushEngine(() => challengeA);
+    const initial = engine.createInitialState(players);
+    const first = engine.applyAction(initial, "p1", answer("red", 700));
+    const firstPair = engine.applyAction(first, "p2", answer("blue", 700));
+    const second = engine.applyAction(firstPair, "p1", answer("blue", 1200));
+    const secondPair = engine.applyAction(second, "p2", answer("blue", 700));
+    const third = engine.applyAction(secondPair, "p1", answer("red", 400));
     expect(initial.scores["p1"]).toBe(0);
     expect(first.scores["p1"]).toBe(4);
     expect(second.scores["p1"]).toBe(4);
