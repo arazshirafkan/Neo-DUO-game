@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type KeyboardEvent } from "react";
 import "./strategy.css";
 import type { GameModule } from "../../platform/games/game-types";
 import { getGame } from "../../catalog/game-catalog";
@@ -234,15 +234,15 @@ function BattleshipPage() {
   const [orientation, setOrientation] = useState<ShipOrientation>("horizontal");
   const [handoffRequired, setHandoffRequired] = useState(false);
   const [message, setMessage] = useState("");
-  const previousPlayer = useRef<string | null>(null);
+  const [previousPlayerId, setPreviousPlayerId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (previousPlayer.current && currentId && previousPlayer.current !== currentId) setHandoffRequired(true);
-    previousPlayer.current = currentId;
-  }, [currentId]);
+  useLayoutEffect(() => {
+    if (previousPlayerId && currentId && previousPlayerId !== currentId) setHandoffRequired(true);
+    setPreviousPlayerId(currentId);
+  }, [currentId, previousPlayerId]);
 
   const rematchWithHandoff = () => {
-    previousPlayer.current = null;
+    setPreviousPlayerId(null);
     setHandoffRequired(false);
     setMessage("");
     setOrientation("horizontal");
@@ -263,7 +263,7 @@ function BattleshipPage() {
   const targetShips = getPlacedCells(opponentFleet);
   const ownShots = state && currentId ? new Set(state.shots[currentId] ?? []) : new Set<string>();
   const incomingShots = state && opponentId ? new Set(state.shots[opponentId] ?? []) : new Set<string>();
-  const pendingHandoff = handoffRequired || (previousPlayer.current !== null && currentId !== null && previousPlayer.current !== currentId);
+  const pendingHandoff = handoffRequired;
 
   const placeShip = (row: number, column: number) => {
     if (!currentId || !nextShip || !state) return;
