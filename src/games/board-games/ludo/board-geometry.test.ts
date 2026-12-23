@@ -29,7 +29,7 @@ describe("Ludo board geometry", () => {
   it("maps each active player's progress into the shared track, home lane and center", () => {
     expect(ludoProgressToGridPoint("red", 0, 0)).toEqual({ row: 6, col: 1 });
     expect(ludoProgressToGridPoint("red", 0, 0)).toEqual(LUDO_TRACK_COORDINATES[0]);
-    expect(ludoProgressToGridPoint("yellow", 0, 26)).toEqual({ row: 8, col: 14 });
+    expect(ludoProgressToGridPoint("yellow", 0, 26)).toEqual({ row: 8, col: 13 });
     expect(ludoProgressToGridPoint("yellow", 0, 26)).toEqual(LUDO_TRACK_COORDINATES[26]);
     expect(ludoProgressToGridPoint("red", 51, 0)).toEqual(LUDO_HOME_LANES.red[0]);
     expect(ludoProgressToGridPoint("yellow", 56, 26)).toEqual(LUDO_HOME_LANES.yellow[5]);
