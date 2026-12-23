@@ -84,3 +84,19 @@ The platform is intentionally small. Game-specific rules remain inside each engi
 - CSS tokens cover dark and light palettes; shared primitives include Button, IconButton, Card and SectionHeading.
 - Global focus-visible and reduced-motion rules are included in the design-system layer.
 - The home shell consumes the shared primitives and no longer owns its own locale state. The searchable library, pack/game details, sorting, favorites, onboarding, offline/error feedback, skip navigation and baseline accessibility browser checks were completed in PR #16. Comprehensive manual WCAG review remains a Phase 11 release gate.
+
+
+## Board-game theme architecture
+
+Board games use a layered theme contract so visual customization does not affect domain rules:
+
+- **Board:** the outer board surface, material and frame.
+- **Playing field:** the playable squares, points and paths.
+- **Pieces:** per-player checker/token/piece appearance and colors.
+- **Environment:** the surrounding table, background and ambient treatment.
+
+Theme presets and supported custom colors are persisted through the shared board-game theme repository. Game engines receive no theme or DOM dependencies; themes are presentation-only. Backgammon is the first shipped consumer of this contract, and Ludo and Chess reuse it.
+
+## Shipped board-game module: Backgammon
+
+Backgammon is registered in the game catalog and runs locally for two players. Its engine owns opening roll, legal movement, bar entry, hits, doubles, bearing off, end conditions, doubling-cube handoff and per-game single/gammon/backgammon scoring. React renders the board and controls but does not implement rules. The session layer persists validated snapshots through IndexedDB with LocalStorage fallback. See [Backgammon rules and UX](../games/backgammon.md).
