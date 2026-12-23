@@ -13,6 +13,7 @@ import { backgammonCopy } from "./copy";
 import {
   backgammonEngine,
   backgammonModule,
+  type BackgammonAction,
   type BackgammonMoveAction,
   type BackgammonSource,
   type BackgammonState,
@@ -25,13 +26,6 @@ const TOP_POINTS = Array.from({ length: 12 }, (_, index) => index + 12);
 const BOTTOM_POINTS = Array.from({ length: 12 }, (_, index) => 11 - index);
 const POINT_X = [90, 160, 230, 300, 370, 440, 560, 630, 700, 770, 840, 910];
 
-function pointColumn(pointIndex: number, top: boolean): number {
-  return top ? pointIndex - 12 : 11 - pointIndex;
-}
-function pointX(pointIndex: number, top: boolean): number {
-  const column = pointColumn(pointIndex, top);
-  return POINT_X[column]!;
-}
 function sourceLabel(source: BackgammonSource, copy: ReturnType<typeof getCopy>): string {
   return source === "bar" ? copy.bar : `${copy.point} ${source + 1}`;
 }
@@ -75,7 +69,7 @@ export function BackgammonPage() {
     "--table-surface": resolvedTheme.environment.table,
   } as CSSProperties;
 
-  const runAction = (action: Parameters<typeof session.applyAction>[1] extends never ? never : import("./engine").BackgammonAction) => {
+  const runAction = (action: BackgammonAction) => {
     if (!currentPlayerId) return;
     const result = session.applyAction(currentPlayerId, action);
     if (!result.ok) return;
@@ -264,7 +258,7 @@ export function BackgammonPage() {
             ) : null}
             {state.phase === "double-response" ? (
               <div className="backgammon-action-row">
-                <p>{copy.doubleDrop}</p>
+                <p>{copy.doubleOffered}</p>
                 <Button size="lg" onClick={() => runAction({ type: "accept-double" })}>{copy.acceptDouble}</Button>
                 <Button variant="secondary" onClick={() => runAction({ type: "reject-double" })}>{copy.rejectDouble}</Button>
               </div>
