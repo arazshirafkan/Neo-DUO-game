@@ -116,6 +116,15 @@ describe("Party and Couples content packs", () => {
   });
 
 
+
+  it("prevents starting when combined filters leave no Deep Questions cards", () => {
+    render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^support$/i }));
+    expect(screen.getByText(/no prompts match this filter combination/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start game/i })).toBeDisabled();
+  });
+
   it("filters Deep Questions by topic as well as intensity", () => {
     render(<AppSettingsProvider><SocialGamePage gameId="deep-questions" /></AppSettingsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /^support$/i }));
