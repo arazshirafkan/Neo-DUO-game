@@ -30,6 +30,7 @@ export interface BackgammonMatchState {
   readonly gameNumber: number;
   readonly crawfordPlayed: boolean;
   readonly crawfordActive: boolean;
+  readonly legacyCompatibility: boolean;
   readonly history: readonly BackgammonMatchGameResult[];
 }
 
@@ -245,12 +246,22 @@ function createInitialMatchState(playerIds: readonly [string, string]): Backgamm
     gameNumber: 1,
     crawfordPlayed: false,
     crawfordActive: false,
+    legacyCompatibility: false,
     history: [],
   };
 }
 
 function getMatchState(state: Readonly<BackgammonState>): BackgammonMatchState {
-  return state.match ?? createInitialMatchState(state.playerIds);
+  if (state.match) return state.match;
+  return {
+    target: 1,
+    scores: { [state.playerIds[0]]: 0, [state.playerIds[1]]: 0 },
+    gameNumber: 1,
+    crawfordPlayed: false,
+    crawfordActive: false,
+    legacyCompatibility: true,
+    history: [],
+  };
 }
 
 function withMatchState(state: Readonly<BackgammonState>): BackgammonState {
@@ -267,6 +278,10 @@ function canChangeMatchTarget(state: Readonly<BackgammonState>): boolean {
 
 function canOfferDouble(state: Readonly<BackgammonState>, playerId: string): boolean {
   const match = getMatchState(state);
+  if (match.legacyCompatibility) {
+    return state.cubeValue < BACKGAMMON_MAX_CUBE &&
+      (state.cubeOwnerId === null || state.cubeOwnerId === playerId);
+  }
   const pointsAway = match.target - match.scores[playerId]!;
   return !match.crawfordActive &&
     state.cubeValue < BACKGAMMON_MAX_CUBE &&
@@ -297,7 +312,7 @@ function completeBackgammonGame(
   const matchWon = scores[winnerId]! >= match.target;
   return {
     ...state,
-    match: { ...match, scores, history },
+    match: { ...match, scores, history, legacyCompatibility: false },
     phase: matchWon ? "finished" : "game-finished",
     turnEnded: true,
     remainingDice: [],
@@ -324,6 +339,7 @@ function validateMatchState(value: unknown, playerIds: readonly [string, string]
   const gameNumber = value["gameNumber"];
   const crawfordPlayed = value["crawfordPlayed"];
   const crawfordActive = value["crawfordActive"];
+  const legacyCompatibility = value["legacyCompatibility"];
   const history = value["history"];
   if (typeof target !== "number" || !(BACKGAMMON_MATCH_TARGETS as readonly number[]).includes(target)) return false;
   if (!isRecord(scores) || Object.keys(scores).length !== 2 ||
@@ -331,7 +347,7 @@ function validateMatchState(value: unknown, playerIds: readonly [string, string]
   if (!playerIds.every((playerId) => Number.isSafeInteger(scores[playerId]) && (scores[playerId] as number) >= 0)) return false;
   if (!Number.isSafeInteger(gameNumber) || (gameNumber as number) < 1 ||
       typeof crawfordPlayed !== "boolean" || typeof crawfordActive !== "boolean" ||
-      !Array.isArray(history)) return false;
+      typeof legacyCompatibility !== "boolean" || !Array.isArray(history)) return false;
 
   const calculatedScores: Record<string, number> = { [playerIds[0]]: 0, [playerIds[1]]: 0 };
   let crawfordRecorded = false;
@@ -358,6 +374,8 @@ function validateMatchState(value: unknown, playerIds: readonly [string, string]
     if (index < history.length - 1 && playerIds.some((playerId) => calculatedScores[playerId]! >= target)) return false;
   }
   if (!playerIds.every((playerId) => scores[playerId] === calculatedScores[playerId])) return false;
+  if (legacyCompatibility && (target !== 1 || gameNumber !== 1 || history.length !== 0 ||
+      crawfordPlayed || crawfordActive || playerIds.some((playerId) => scores[playerId] !== 0))) return false;
   const completedPhase = phase === "game-finished" || phase === "finished";
   if (history.length !== (completedPhase ? gameNumber : (gameNumber as number) - 1)) return false;
   if (crawfordActive && !crawfordPlayed) return false;
@@ -374,7 +392,7 @@ function validateMatchState(value: unknown, playerIds: readonly [string, string]
   if ((phase === "finished") !== matchWon) return false;
   if (phase === "game-finished" && (matchWon || history.length === 0)) return false;
   if (phase !== "game-finished" && phase !== "finished" && matchWon) return false;
-  if (["opening-roll", "awaiting-roll", "moving", "double-response"].includes(phase) &&
+  if (!legacyCompatibility && ["opening-roll", "awaiting-roll", "moving", "double-response"].includes(phase) &&
       target > 1 && !crawfordPlayed && playerIds.some((playerId) => scores[playerId] === target - 1)) return false;
   return true;
 }
@@ -497,6 +515,9 @@ export function createBackgammonModule(rollDice: DiceRoller = secureBackgammonDi
       const match = state.match;
       const winnerId = state.playerIds.find((playerId) => match.scores[playerId]! >= match.target);
       if (!winnerId) return null;
+      if (match.target === 1 && match.history.length === 1) {
+        return { type: "win" as const, winnerId, reason: match.history[0]!.reason };
+      }
       return {
         type: "win" as const,
         winnerId,
