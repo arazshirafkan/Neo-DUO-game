@@ -10,7 +10,7 @@ function renderPage() {
 describe("Who Knows Who playable flow", () => {
   it("runs a private two-player round and reveals answers only after both submit", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     expect(screen.getByText("Prompt", { exact: true })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Tea" } });
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
@@ -29,13 +29,13 @@ describe("Who Knows Who playable flow", () => {
   it("allows a configurable round count", () => {
     renderPage();
     fireEvent.change(screen.getByLabelText(/round count/i), { target: { value: "3" } });
-    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     expect(screen.getByText(/round 1 \/ 3/i)).toBeInTheDocument();
   });
 
   it("allows the first player to edit their private answer before the reveal", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Tea" } });
     fireEvent.click(screen.getByRole("button", { name: /submit private answer/i }));
     fireEvent.click(screen.getByRole("button", { name: /edit my answer/i }));
@@ -52,7 +52,7 @@ describe("Who Knows Who playable flow", () => {
 
   it("allows skipping and ending without forcing an answer", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     fireEvent.click(screen.getByRole("button", { name: /skip prompt/i }));
     expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent?.replace(/\s+/g, "") === "Round2/5")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /end game/i }));
@@ -61,9 +61,9 @@ describe("Who Knows Who playable flow", () => {
 
   it("can start a fresh rematch after ending", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /start five rounds/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
     fireEvent.click(screen.getByRole("button", { name: /end game/i }));
     fireEvent.click(screen.getByRole("button", { name: /play again/i }));
-    expect(screen.getByRole("button", { name: /start five rounds/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start game/i })).toBeInTheDocument();
   });
 });
