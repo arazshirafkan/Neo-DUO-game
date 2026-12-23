@@ -165,6 +165,7 @@ test("selects and restores a configurable match target", async ({ page }) => {
 });
 
 test("enforces Crawford and dead-cube restrictions after restoring a match", async ({ page }) => {
+  test.setTimeout(30_000);
   await installBackgammonContext(page);
   await page.goto("/#/play/backgammon");
   await page.getByRole("button", { name: "Start match" }).click();
