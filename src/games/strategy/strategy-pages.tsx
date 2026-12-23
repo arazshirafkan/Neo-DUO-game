@@ -232,6 +232,7 @@ function BattleshipPage() {
   const state = snapshot.state;
   const currentId = snapshot.currentPlayerId;
   const opponentId = players.find((player) => player.id !== currentId)?.id ?? "";
+  const visiblePlayers = snapshot.players.length > 0 ? snapshot.players : players;
   const [orientation, setOrientation] = useState<ShipOrientation>("horizontal");
   const [handoffRequired, setHandoffRequired] = useState(false);
   const [message, setMessage] = useState("");
@@ -290,7 +291,7 @@ function BattleshipPage() {
         pendingHandoff ? (
           <div className="battleship-handoff" role="status">
             <span className="eyebrow">{copy.passDevice}</span>
-            <h2>{copy.passMessage.replace("{name}", players.find((player) => player.id === currentId)?.name ?? copy.playerTwo)}</h2>
+            <h2>{copy.passMessage.replace("{name}", visiblePlayers.find((player) => player.id === currentId)?.name ?? copy.playerTwo)}</h2>
             <Button size="lg" onClick={() => setHandoffRequired(false)}>{copy.ready}</Button>
           </div>
         ) : state.phase === "placement" ? (
