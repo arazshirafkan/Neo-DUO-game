@@ -79,6 +79,18 @@ describe("ARAZ DUO product experience", () => {
     expect(await screen.findByRole("button", { name: /click fast/i })).toBeInTheDocument();
   });
 
+  it("launches Color Rush and records a player answer", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /color rush/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Color Rush" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    const colorChoice = await screen.findByRole("button", { name: /red/i });
+    fireEvent.click(colorChoice);
+    expect(await screen.findByRole("button", { name: /start round/i })).toBeInTheDocument();
+  });
+
   it("switches themes and persists user settings", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
