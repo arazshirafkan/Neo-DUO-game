@@ -110,4 +110,12 @@ test("imports a validated PGN after confirming replacement of the current game",
   await expect(board.getByRole("gridcell", { name: /e6, Black pawn/ })).toBeVisible();
   await expect(page.locator(".chess-history-list")).toContainText("d4");
   await expect(page.locator(".chess-history-list")).toContainText("e6");
+
+  await page.getByLabel("Load FEN").fill("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");
+  await page.getByRole("button", { name: "Load FEN" }).click();
+  const fenDialog = page.getByRole("dialog");
+  await expect(fenDialog).toContainText("Importing a PGN replaces the current game.");
+  await fenDialog.getByRole("button", { name: "Load FEN" }).click();
+  await expect(page.locator(".chess-turn-banner")).toContainText("Player two · Black");
+  await expect(board.getByRole("gridcell", { name: /e7, Black pawn/ })).toBeVisible();
 });
