@@ -127,7 +127,7 @@ export function BackgammonPage() {
   return (
     <main className="backgammon-page" style={themeStyle} dir={settings.locale === "fa" ? "rtl" : "ltr"}>
       <div className="backgammon-topbar">
-        <a className="backgammon-back" href="#/board-games"><ArrowLeft size={16} />{copy.back}</a>
+        <a className="backgammon-back" href="#/packs/board-games"><ArrowLeft size={16} />{copy.back}</a>
         <span>{copy.eyebrow}</span>
       </div>
       <header className="backgammon-heading">
