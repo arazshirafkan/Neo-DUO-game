@@ -13,6 +13,8 @@ export interface BackgammonCopy {
   readonly rules: string;
   readonly example: string;
   readonly roll: string;
+  readonly openingRoll: string;
+  readonly openingTie: string;
   readonly offerDouble: string;
   readonly acceptDouble: string;
   readonly rejectDouble: string;
@@ -63,6 +65,8 @@ const en: BackgammonCopy = {
   rules: "How to play",
   example: "Example",
   roll: "Roll dice",
+  openingRoll: "Roll to decide who starts",
+  openingTie: "Tie. Roll again.",
   offerDouble: "Offer double",
   acceptDouble: "Accept",
   rejectDouble: "Drop",
@@ -113,6 +117,8 @@ const fa: BackgammonCopy = {
   rules: "روش بازی",
   example: "نمونه",
   roll: "ریختن تاس",
+  openingRoll: "تاس بریز تا شروع‌کننده مشخص شود",
+  openingTie: "مساوی شد؛ دوباره تاس بریز.",
   offerDouble: "پیشنهاد دوبرابر",
   acceptDouble: "قبول",
   rejectDouble: "رد کردن",
