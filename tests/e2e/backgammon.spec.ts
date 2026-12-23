@@ -138,6 +138,29 @@ test("Backgammon plays a legal opening move and restores the saved match", async
     database.close();
     return typeof value === "string" && value.includes('"status":"playing"');
   })).toBe(true);
+  const fallbackWasMigratedWithoutChangingTheSnapshot = await page.evaluate(async () => {
+    const key = "araz-duo:session:backgammon";
+    const fallbackRaw = localStorage.getItem(key);
+    if (!fallbackRaw) return false;
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("araz-duo");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const indexedRaw = await new Promise<unknown>((resolve, reject) => {
+      const request = database.transaction("key-value", "readonly")
+        .objectStore("key-value")
+        .get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    if (typeof indexedRaw !== "string") return false;
+    const fallback = JSON.parse(fallbackRaw) as { data?: { snapshot?: unknown } };
+    const indexed = JSON.parse(indexedRaw) as { data?: { snapshot?: unknown } };
+    return JSON.stringify(fallback.data?.snapshot) === JSON.stringify(indexed.data?.snapshot);
+  });
+  expect(fallbackWasMigratedWithoutChangingTheSnapshot).toBe(true);
 
   const hasHorizontalOverflow = await page.evaluate(() =>
     document.documentElement.scrollWidth > window.innerWidth,
