@@ -59,8 +59,8 @@ export const connectFourEngine: GameEngine<ConnectFourState, ConnectFourAction> 
     assertTwoPlayers(players, "Connect Four");
     return { board: Array.from({ length: CONNECT_FOUR_ROWS }, () => Array.from({ length: CONNECT_FOUR_COLUMNS }, () => null)), playerIds: [players[0]!.id, players[1]!.id] as const, moveCount: 0 };
   },
-  getLegalActions(state) {
-    if (findWinner(state.board) || state.moveCount >= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS) return [];
+  getLegalActions(state, playerId) {
+    if (!state.playerIds.includes(playerId) || findWinner(state.board) || state.moveCount >= CONNECT_FOUR_ROWS * CONNECT_FOUR_COLUMNS) return [];
     return Array.from({ length: CONNECT_FOUR_COLUMNS }, (_, column) => column)
       .filter((column) => state.board[0]?.[column] === null)
       .map((column) => ({ type: "drop" as const, column }));
@@ -79,7 +79,7 @@ export const connectFourEngine: GameEngine<ConnectFourState, ConnectFourAction> 
     }
     if (targetRow < 0) throw new TypeError("Connect Four column is full.");
     board[targetRow]![action.column] = playerId;
-    return { board, moveCount: state.moveCount + 1 };
+    return { board, playerIds: state.playerIds, moveCount: state.moveCount + 1 };
   },
   getResult(state) {
     const winner = findWinner(state.board);
