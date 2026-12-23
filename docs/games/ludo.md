@@ -1,6 +1,6 @@
 # Ludo — ARAZ DUO Rules and Product Specification
 
-**Status:** Engine scaffold exists; full playable UI and Phase 7 acceptance are in progress.  
+**Status:** Implementation complete on `feat/phase-7-ludo-final`; CI run `51330108166` passed TypeScript, ESLint, 194 unit tests, production build and 38 desktop/mobile Playwright tests. Pending PR merge into `main`.  
 **Mode:** Two local players on one device  
 **Languages:** English and Persian  
 **Players:** Exactly two, using opposite corners  
