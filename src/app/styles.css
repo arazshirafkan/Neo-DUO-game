@@ -203,3 +203,13 @@ button,a{-webkit-tap-highlight-color:transparent}a{color:inherit}button{font:inh
 .memory-choice:hover{transform:translateY(-2px);border-color:var(--lime)}
 .memory-choice:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 @media(max-width:390px){.memory-choice-grid{gap:7px}.memory-choice{min-height:65px;font-size:28px}}
+
+.timed-challenge-arena .reaction-active{gap:15px}
+.timed-challenge-prompt{display:grid;min-height:84px;place-items:center;color:var(--text);font:700 clamp(25px,4.5vw,39px) ui-sans-serif,system-ui,sans-serif;letter-spacing:1px;text-align:center}
+.timed-options{display:grid;width:min(100%,360px);grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.timed-option{display:grid;min-height:78px;place-items:center;border:1px solid var(--line-strong);border-radius:12px;color:var(--text);background:var(--surface-raised);font-size:23px;font-weight:800;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+.timed-options--math .timed-option{color:var(--lime);font-variant-numeric:tabular-nums}
+.timed-options--pattern .timed-option{background:var(--surface-soft);font-size:34px}
+.timed-option:hover{transform:translateY(-2px);border-color:var(--lime)}
+.timed-option:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+@media(max-width:390px){.timed-options{gap:8px}.timed-option{min-height:68px}}
