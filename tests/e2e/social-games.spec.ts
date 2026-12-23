@@ -100,3 +100,15 @@ test("Truth or Dare alternates players and lets them skip", async ({ page }) => 
   await page.getByRole("button", { name: /^skip$/i }).click();
   await expect(page.getByText(/turn: player 1/i)).toBeVisible();
 });
+
+test("How Well Do You Know Me keeps the answer private and awards a match", async ({ page }) => {
+  await page.goto("/#/play/how-well-do-you-know-me");
+  await page.getByRole("button", { name: /start five rounds/i }).click();
+  await page.getByRole("textbox").fill("Tea");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByText("Tea")).toHaveCount(0);
+  await page.getByRole("button", { name: /continue/i }).click();
+  await page.getByRole("textbox").fill("tea");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByText(/correct prediction/i)).toBeVisible();
+});
