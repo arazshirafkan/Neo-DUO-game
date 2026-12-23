@@ -31,7 +31,7 @@ test("online hub demonstrates all six long-term capabilities without a backend",
   await page.getByRole("button", { name: "Simulate sync" }).click();
   await expect(page.getByText(/1 demo save\(s\) marked synced locally/)).toBeVisible();
 
-  await page.locator(".online-panel").nth(3).getByRole("button", { name: "Join", exact: true }).click();
+  await page.locator(".online-row").filter({ hasText: "Weekly Chess Open" }).getByRole("button", { name: "Join", exact: true }).click();
   await expect(page.getByText("Demo registration saved.")).toBeVisible();
 
   await page.getByRole("button", { name: "40 cr" }).click();
