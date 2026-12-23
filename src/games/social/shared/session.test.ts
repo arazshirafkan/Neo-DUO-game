@@ -83,7 +83,10 @@ describe("social session lifecycle", () => {
   it("redacts private free-text answers from persisted session snapshots", () => {
     const started = reduceSocialSession(createSocialSession("who-knows-who"), { type: "start", cards });
     const answered = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "a private disclosure" });
-    expect(getSocialSessionSnapshot(answered).answers).toEqual({});
+    const snapshot = getSocialSessionSnapshot(answered);
+    expect(snapshot.answers).toEqual({});
+    expect(isValidSocialSessionSnapshot(snapshot)).toBe(true);
+    expect(isValidSocialSessionSnapshot({ ...snapshot, answers: { "player-1": "private text" } })).toBe(false);
   });
 
 
