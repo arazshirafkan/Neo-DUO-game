@@ -105,7 +105,7 @@ function DotsAndBoxesPage() {
   const drawEdge = (action: DotsAndBoxesAction) => {
     if (current) session.applyAction(current, action);
   };
-  const keyDraw = (event: KeyboardEvent<SVGLineElement>, action: DotsAndBoxesAction) => {
+  const keyDraw = (event: KeyboardEvent<SVGRectElement>, action: DotsAndBoxesAction) => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); drawEdge(action); }
   };
   if (!game) return null;
