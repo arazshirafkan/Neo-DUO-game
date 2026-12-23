@@ -38,7 +38,7 @@ describe("Two Truths and a Lie gameplay", () => {
     fireEvent.change(screen.getAllByRole("textbox")[0]!, { target: { value: "Private statement one" } });
     vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     fireEvent.click(screen.getByRole("button", { name: /end game/i }));
-    expect(screen.getByRole("textbox")).toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(4);
     fireEvent.click(screen.getByRole("button", { name: /end game/i }));
     expect(screen.getByText(/final results/i)).toBeInTheDocument();
     expect(screen.queryByText("Private statement one")).not.toBeInTheDocument();
