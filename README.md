@@ -13,6 +13,9 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 - Couples
 - Board games: Backgammon, Ludo, and Chess
 
+## Current implementation status
+The product shell and bilingual game catalogue are being developed in Phase 3. Catalogue entries remain clearly marked as in development until their complete rules engines, gameplay UX, and tests are delivered in their dedicated phases.
+
 ## Technology
 - React + TypeScript (strict mode)
 - Vite
