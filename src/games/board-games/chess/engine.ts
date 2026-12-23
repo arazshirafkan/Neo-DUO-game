@@ -63,6 +63,10 @@ function currentPositionCount(positions: readonly string[]): number {
 function loadChess(state: Pick<ChessState, "initialFen" | "pgn" | "fen">): Chess {
   const chess = new Chess(state.initialFen);
   if (state.pgn.trim()) chess.loadPgn(state.pgn);
+  const pgnInitialFen = chess.getHeaders()["FEN"] ?? CHESS_INITIAL_FEN;
+  if (pgnInitialFen !== state.initialFen) {
+    throw new Error("Chess state initial FEN does not match its PGN setup header.");
+  }
   if (chess.fen() !== state.fen) throw new Error("Chess state FEN does not match its PGN history.");
   return chess;
 }
