@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, X } from "lucide-react";
 import { useAppSettings } from "../../app/providers/use-app-settings";
-import { getWordBank, getWordBattleWinner, validateWordEntry, type WordBattleCategory } from "./word-battle";
+import { getWordBank, getWordBattleWinner, validateWordEntry, type WordBattleCategory, type WordBattleDifficulty } from "./word-battle";
 import "./social-game.css";
 
 type Player = "player-1" | "player-2";
@@ -12,6 +12,8 @@ export function WordBattlePage() {
   const fa = settings.locale === "fa";
   const [names, setNames] = useState({ "player-1": fa ? "بازیکن اول" : "Player 1", "player-2": fa ? "بازیکن دوم" : "Player 2" });
   const [category, setCategory] = useState<WordBattleCategory>("animals");
+  const [difficulty, setDifficulty] = useState<WordBattleDifficulty>("easy");
+  const [turnDuration, setTurnDuration] = useState(15);
   const [active, setActive] = useState<Player>("player-1");
   const [used, setUsed] = useState<string[]>([]);
   const [entry, setEntry] = useState("");
@@ -22,13 +24,14 @@ export function WordBattlePage() {
   const [reason, setReason] = useState<"timeout" | "invalid" | "duplicate" | null>(null);
   const [scores, setScores] = useState<Record<Player, number>>({ "player-1": 0, "player-2": 0 });
   const [round, setRound] = useState(1);
-  const words = getWordBank(settings.locale, category);
+  const words = getWordBank(settings.locale, category, difficulty);
   const other = getWordBattleWinner(active);
 
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     intro: fa ? "به‌نوبت یک واژه معتبر از دسته انتخاب‌شده وارد کنید. واژه تکراری یا نامعتبر و تمام‌شدن زمان، دور را به حریف می‌دهد." : "Take turns entering a valid word from the selected category. An invalid or repeated word, or running out of time, awards the round to the other player.",
     category: fa ? "دسته‌بندی" : "Category",
+    difficulty: fa ? "سختی واژه‌ها" : "Word difficulty", easy: fa ? "آسان" : "Easy", hard: fa ? "سخت" : "Hard", timer: fa ? "زمان هر نوبت" : "Turn timer",
     start: fa ? "شروع دور" : "Start round",
     round: fa ? "دور" : "Round",
     turn: fa ? "نوبت" : "Turn",
@@ -72,7 +75,7 @@ export function WordBattlePage() {
     setActive("player-1");
     setUsed([]);
     setEntry("");
-    setRemaining(15);
+    setRemaining(turnDuration);
     setReason(null);
     setWinner(null);
     setEnded(false);
@@ -80,7 +83,7 @@ export function WordBattlePage() {
   };
   const submit = () => {
     if (!running || winner) return;
-    const validation = validateWordEntry(entry, settings.locale, category, used);
+    const validation = validateWordEntry(entry, settings.locale, category, used, difficulty);
     if (!validation.valid) {
       setWinner(other);
       setReason(validation.reason === "duplicate" ? "duplicate" : "invalid");
@@ -134,7 +137,9 @@ export function WordBattlePage() {
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
       <label>{copy.category}<select value={category} onChange={(e)=>setCategory(e.target.value as WordBattleCategory)}>{CATEGORIES.map((item)=><option key={item} value={item}>{categoryLabel[item]}</option>)}</select></label>
-      <p>{copy.bank}: {words.length} {fa ? "واژه در هر دسته" : "words per category"}</p>
+      <label>{copy.difficulty}<select value={difficulty} onChange={(e)=>setDifficulty(e.target.value as WordBattleDifficulty)}><option value="easy">{copy.easy}</option><option value="hard">{copy.hard}</option></select></label>
+      <label>{copy.timer}<select value={turnDuration} onChange={(e)=>setTurnDuration(Number(e.target.value))}><option value={10}>10 {copy.seconds}</option><option value={15}>15 {copy.seconds}</option><option value={30}>30 {copy.seconds}</option></select></label>
+      <p>{copy.bank}: {words.length} {fa ? "واژه در این دسته و سطح" : "words in this category and difficulty"}</p>
       <button className="button button-primary" type="button" onClick={start}>{copy.start}</button>
     </div>}
     {running && <div className="social-game-panel">
