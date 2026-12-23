@@ -50,6 +50,7 @@ describe("ARAZ DUO product experience", () => {
     renderApp();
     fireEvent.click(screen.getByRole("link", { name: /board games/i }));
     expect(await screen.findByRole("heading", { name: /classic board games/i })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe("Classic Board Games | ARAZ DUO"));
     fireEvent.click(screen.getByRole("link", { name: /backgammon/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Backgammon" })).toBeInTheDocument();
     expect(screen.getByText(/not playable yet/i)).toBeInTheDocument();
