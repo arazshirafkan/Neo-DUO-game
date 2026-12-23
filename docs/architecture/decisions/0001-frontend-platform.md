@@ -38,7 +38,7 @@ A static prototype is insufficient for the intended product size. A backend or s
 - Persisted schemas are versioned. Invalid, corrupt or future-version data must fail safely without destructive overwrite.
 - V1 keeps player names, scores and game state on the device; no remote telemetry or account is required.
 
-The complete IndexedDB adapter, game-save repository and resume flow are planned platform work. This ADR defines the target architecture and does not claim those features are already implemented.
+The browser persistence foundation is implemented: IndexedDB and LocalStorage adapters, a versioned JSON store, a versioned GameSessionRepository, safe GameSession restore validation, serialized autosave writes and storage regression tests are present. Per-game save/resume integration is delivered and verified as each game module is added. IndexedDB is the preferred structured-save provider; LocalStorage remains a fallback for small preferences and constrained browser environments.
 
 ### Localization and design
 - Support Persian and English from the start, with correct RTL/LTR direction.
@@ -81,4 +81,4 @@ The complete IndexedDB adapter, game-save repository and resume flow are planned
 
 ## Implementation status
 
-This ADR records accepted decisions, not completed features. The roadmap is the source of truth for delivery. The React/TypeScript/Vite platform, design foundation and six Reflex games are implemented. IndexedDB persistence, save/resume UX, remaining game packs, PWA and production deployment workflow remain outstanding.
+This ADR records accepted decisions, not a substitute for the delivery status in the roadmap. The React/TypeScript/Vite platform, design foundation, shared game/session platform, IndexedDB persistence foundation, six Reflex games and six Strategy & Mind games are implemented in main. The Backgammon game is under development on its feature branch; Ludo, Chess, Party, Couples, Co-op and Chaos remain planned. PWA completion, full per-game persistence coverage, comprehensive accessibility/performance/security audits and final release verification remain release work. A GitHub Pages deployment workflow exists and has produced successful deployments; the live site still requires an independent browser smoke check after each production release.
