@@ -130,3 +130,38 @@ test("Relationship Challenges shows a shared completion criterion", async ({ pag
   await page.getByRole("button", { name: /completed together/i }).click();
   await expect(page.getByText(/challenge 2 \/ 5/i)).toBeVisible();
 });
+
+test("Would You Rather privately compares both players' choices", async ({ page }) => {
+  await page.goto("/#/play/would-you-rather");
+  await page.getByRole("button", { name: /start game/i }).click();
+  const options = page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i });
+  await options.first().click();
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await page.getByRole("button", { name: /continue/i }).click();
+  await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).first().click();
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByRole("status")).toContainText(/you both chose the same option/i);
+});
+
+test("This or That compares two private preference choices", async ({ page }) => {
+  await page.goto("/#/play/this-or-that");
+  await page.getByRole("button", { name: /start game/i }).click();
+  await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).first().click();
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await page.getByRole("button", { name: /continue/i }).click();
+  await page.getByRole("button").filter({ hasNotText: /submit private answer|skip|end game/i }).last().click();
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByRole("status")).toContainText(/you chose differently|you both chose the same option/i);
+});
+
+test("Deep Questions filters by intensity and keeps answers private", async ({ page }) => {
+  await page.goto("/#/play/deep-questions");
+  await page.getByRole("button", { name: /^deep$/i }).click();
+  await page.getByRole("button", { name: /start game/i }).click();
+  await expect(page.getByText("DEEP")).toBeVisible();
+  await page.getByRole("textbox").fill("A thoughtful answer");
+  await page.getByRole("button", { name: /submit private answer/i }).click();
+  await expect(page.getByText("A thoughtful answer")).toHaveCount(0);
+  await page.getByRole("button", { name: /continue/i }).click();
+  await expect(page.getByRole("textbox")).toBeVisible();
+});
