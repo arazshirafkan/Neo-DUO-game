@@ -93,6 +93,7 @@ function makeMatchRecord(
   points: number,
   scoreAfter: Readonly<Record<string, number>>,
   crawfordGame = false,
+  multiplier = points === 2 ? 2 : 1,
 ): {
   readonly gameNumber: number;
   readonly winnerId: string;
@@ -105,7 +106,7 @@ function makeMatchRecord(
     gameNumber,
     winnerId,
     points,
-    reason: "bear-off:" + points + ":2x",
+    reason: "bear-off:" + points + ":" + multiplier + "x",
     crawfordGame,
     scoreAfter,
   };
