@@ -164,12 +164,23 @@ export function ChessPage() {
     setSelectedSquare(null);
   };
 
+  const handleDragMove = (from: ChessSquare, to: ChessSquare) => {
+    if (isRestoring || snapshot.status !== "playing" || !state || !snapshot.currentPlayerId) return;
+    const matching = legalMoves.filter((action) => action.from === from && action.to === to);
+    if (matching.length > 1) {
+      setPromotionRequest({ from, to, choices: matching });
+      return;
+    }
+    if (matching.length === 1) runAction(matching[0]!);
+  };
+
   const choosePromotion = (promotion: ChessPromotion) => {
     const action = promotionRequest?.choices.find((choice) => choice.promotion === promotion);
     if (action) runAction(action);
   };
 
   const applyImportedState = (imported: ChessState, kind: "pgn" | "fen") => {
+    if (isRestoring) return;
     try {
       session.reset();
       session.start(imported);
@@ -187,7 +198,7 @@ export function ChessPage() {
   };
 
   const loadPgn = () => {
-    if (!pgnInput.trim()) return;
+    if (isRestoring || !pgnInput.trim()) return;
     try {
       const imported = createChessStateFromPgn(pgnInput, players);
       setImportError("");
@@ -203,7 +214,7 @@ export function ChessPage() {
   };
 
   const loadFen = () => {
-    if (!fenInput.trim()) return;
+    if (isRestoring || !fenInput.trim()) return;
     try {
       const imported = createChessStateFromFen(fenInput, players);
       setImportError("");
@@ -308,6 +319,7 @@ export function ChessPage() {
             focusedSquare={focusedSquare}
             copy={copy}
             onSquareClick={handleSquareClick}
+            onDragMove={handleDragMove}
             onFocusSquare={setFocusedSquare}
           />
           <div className="chess-board-footer">
@@ -369,12 +381,12 @@ export function ChessPage() {
               </label>
               <p className="chess-import-hint">{copy.pgnImportHint}</p>
               <p className="chess-import-hint">{copy.importReplaces}</p>
-              <Button variant="secondary" size="sm" onClick={loadPgn} disabled={!pgnInput.trim()}>{copy.importPgn}</Button>
+              <Button variant="secondary" size="sm" onClick={loadPgn} disabled={!pgnInput.trim() || isRestoring}>{copy.importPgn}</Button>
               <label>{copy.importFen}
                 <textarea value={fenInput} onChange={(event) => setFenInput(event.currentTarget.value)} rows={2} placeholder={copy.fenInputPlaceholder} aria-label={copy.importFen} />
               </label>
               <p className="chess-import-hint">{copy.fenImportHint}</p>
-              <Button variant="secondary" size="sm" onClick={loadFen} disabled={!fenInput.trim()}>{copy.importFen}</Button>
+              <Button variant="secondary" size="sm" onClick={loadFen} disabled={!fenInput.trim() || isRestoring}>{copy.importFen}</Button>
               {importError && <small className="chess-import-error" role="alert">{importError}</small>}
               {copyMessage && <small className="chess-copy-message" role="status">{copyMessage}</small>}
             </details>
