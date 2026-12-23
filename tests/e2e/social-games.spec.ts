@@ -122,3 +122,11 @@ test("Couple Quiz filters themed prompts before a private round", async ({ page 
   await page.getByRole("button", { name: /submit private answer/i }).click();
   await expect(page.getByRole("heading", { name: /pass the device to the next player/i })).toBeVisible();
 });
+
+test("Relationship Challenges shows a shared completion criterion", async ({ page }) => {
+  await page.goto("/#/play/relationship-challenges");
+  await page.getByRole("button", { name: /start five challenges/i }).click();
+  await expect(page.getByText(/completion criteria/i)).toBeVisible();
+  await page.getByRole("button", { name: /completed together/i }).click();
+  await expect(page.getByText(/challenge 2 \/ 5/i)).toBeVisible();
+});
