@@ -15,7 +15,7 @@ export interface ReactionDuelAction {
 }
 
 export function scoreReaction(milliseconds: number): number {
-  if (!Number.isFinite(milliseconds) || milliseconds < 0) return 0;
+  if (!Number.isFinite(milliseconds) || milliseconds <= 0 || milliseconds > 60_000) return 0;
   if (milliseconds < 150) return 5;
   if (milliseconds < 200) return 4;
   if (milliseconds < 250) return 3;
@@ -48,8 +48,8 @@ function validateState(value: unknown): value is ReactionDuelState {
     const falseStartCount = falseStarts[id];
     return Number.isSafeInteger(attemptCount) && (attemptCount as number) >= 0 && (attemptCount as number) <= 5 &&
       Number.isFinite(score) && (score as number) >= 0 && (score as number) <= 25 &&
-      (best === null || (typeof best === "number" && Number.isFinite(best) && best >= 0)) &&
-      Number.isFinite(total) && (total as number) >= 0 &&
+      (best === null || (typeof best === "number" && Number.isFinite(best) && best > 0 && best <= 60_000)) &&
+      Number.isFinite(total) && (total as number) >= 0 && (total as number) <= 300_000 &&
       Number.isSafeInteger(falseStartCount) && (falseStartCount as number) >= 0 &&
       (falseStartCount as number) <= (attemptCount as number);
   });
@@ -81,9 +81,9 @@ export const reactionDuelEngine: GameEngine<ReactionDuelState, ReactionDuelActio
       playerId in state.attempts &&
       state.attempts[playerId]! < state.maxAttempts &&
       Number.isFinite(action.milliseconds) &&
-      action.milliseconds >= 0 &&
+      action.milliseconds >= 0 && action.milliseconds <= 60_000 &&
       typeof action.falseStart === "boolean" &&
-      (!action.falseStart || action.milliseconds === 0);
+      (action.falseStart ? action.milliseconds === 0 : action.milliseconds > 0);
   },
   applyAction(state, playerId, action) {
     if (!this.isActionLegal(state, playerId, action)) throw new TypeError("Illegal Reaction Duel action.");
