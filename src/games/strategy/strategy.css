@@ -94,3 +94,5 @@
 .strategy-turn-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 
 .strategy-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+
+.strategy-sample-move{display:grid;gap:5px;width:100%;padding:12px 14px;border-inline-start:3px solid var(--lime);border-radius:8px;background:var(--surface-raised)}.strategy-sample-move strong{color:var(--lime);font-size:10px;text-transform:uppercase;letter-spacing:.8px}.strategy-sample-move p{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
