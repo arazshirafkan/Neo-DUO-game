@@ -33,6 +33,24 @@ describe("Truth or Dare gameplay", () => {
     expect(screen.queryByText(/small, funny habit/i)).not.toBeInTheDocument();
   });
 
+
+  it("filters by category and intensity together", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /^medium$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^growth & connection$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^truth$/i }));
+    expect(screen.getByText(/what small goal do you keep postponing/i)).toBeInTheDocument();
+  });
+
+  it("disables start when the selected Truth or Dare filters have no cards", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /^deep$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^lighthearted$/i }));
+    expect(screen.getByText(/no prompts match these filters/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start game/i })).toBeDisabled();
+  });
+
   it("keeps end-game results local and supports a clean rematch", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /start game/i }));
