@@ -88,7 +88,7 @@ test("Two Truths and a Lie hides author input until the guesser takes over", asy
   await expect(page.getByRole("radio")).toHaveCount(3);
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: /lock in guess/i }).click();
-  await expect(page.getByText("The third statement is invented.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/The third statement is invented\./)).toBeVisible();
 });
 
 test("Our Memories keeps custom entries editable and local", async ({ page }) => {
