@@ -87,8 +87,8 @@ test("Backgammon plays a legal opening move and restores the saved match", async
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
   await expect(page.locator(".backgammon-board")).toBeVisible();
   await expect(page.locator(".backgammon-dice-panel")).toBeVisible();
-  await expect(page.getByText("Mina", { exact: true })).toBeVisible();
-  await expect(page.getByText("Arman", { exact: true })).toBeVisible();
+  await expect(page.locator(".backgammon-player-strip").getByText("Mina", { exact: true })).toBeVisible();
+  await expect(page.locator(".backgammon-player-strip").getByText("Arman", { exact: true })).toBeVisible();
 
   // Simulate recovery from a previous LocalStorage fallback after IndexedDB becomes available again.
   await page.evaluate(async () => {
@@ -120,8 +120,8 @@ test("Backgammon plays a legal opening move and restores the saved match", async
   await page.reload();
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
   await expect(page.locator(".backgammon-dice-panel")).toBeVisible();
-  await expect(page.getByText("Mina", { exact: true })).toBeVisible();
-  await expect(page.getByText("Arman", { exact: true })).toBeVisible();
+  await expect(page.locator(".backgammon-player-strip").getByText("Mina", { exact: true })).toBeVisible();
+  await expect(page.locator(".backgammon-player-strip").getByText("Arman", { exact: true })).toBeVisible();
   await expect.poll(async () => page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("araz-duo");
@@ -151,7 +151,7 @@ test("Backgammon themes are independent and the board supports Persian RTL", asy
 
   await expect(page.getByRole("heading", { name: "Backgammon" })).toBeVisible();
   await page.getByText("Board appearance", { exact: true }).click();
-  const boardTheme = page.getByLabel("Board", { exact: true });
+  const boardTheme = page.locator(".backgammon-theme-grid select").first();
   await expect(boardTheme).toBeEnabled();
   await boardTheme.selectOption("white-marble");
   await expect.poll(async () => page.locator(".backgammon-page").evaluate((element) =>
