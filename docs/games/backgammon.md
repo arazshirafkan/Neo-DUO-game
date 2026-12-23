@@ -1,6 +1,6 @@
 # Backgammon — Rules, UX and implementation notes
 
-**Status:** Match-play engine and UI implemented on the Phase 6 branch; full CI/browser acceptance is still pending  
+**Status:** Shipped in main via PR #30; unit, production-build and desktop/mobile browser CI checks passed  
 **Mode:** Two local players sharing one device  
 **Languages:** Persian and English  
 **Persistence:** IndexedDB with LocalStorage fallback
@@ -42,7 +42,7 @@ The engine now supports match series with these standard targets: 1 (single game
 - A match target can only be changed before the opening roll of the first game.
 - Existing pre-match single-game saves migrate as a one-game compatibility session. Their current cube behavior is preserved; after that game, newly started matches use the full match rules.
 
-Phase 6 remains open until the complete CI suite, browser flows, restore tests and manual responsive/accessibility checks pass.
+Phase 6 is completed and merged to main via PR #30. TypeScript, ESLint, unit tests, production build and Playwright desktop/mobile checks passed. The global manual responsive/accessibility review remains part of Phase 11.
 
 ## Controls and experience
 
