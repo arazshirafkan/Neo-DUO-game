@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./app";
 import { AppSettingsProvider } from "./providers/app-settings-provider";
@@ -55,6 +55,83 @@ describe("ARAZ DUO product experience", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Backgammon" })).toBeInTheDocument();
     expect(screen.getByText(/not playable yet/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /in development/i })).toBeDisabled();
+  });
+
+  it("launches the first fully playable Reflex game", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "reaction duel" } });
+    fireEvent.click(screen.getByRole("link", { name: /reaction duel/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Reaction Duel" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    expect(await screen.findByRole("button", { name: /wait for green/i })).toBeInTheDocument();
+  });
+
+  it("launches Speed Click and exposes the round controls", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "speed click" } });
+    fireEvent.click(screen.getByRole("link", { name: /speed click/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Speed Click" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    const startRound = await screen.findByRole("button", { name: /start round/i });
+    fireEvent.click(startRound);
+    expect(await screen.findByRole("button", { name: /click fast/i })).toBeInTheDocument();
+  });
+
+  it("launches Color Rush and records a player answer", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /color rush/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Color Rush" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    const colorChoices = await screen.findByRole("group", { name: /choose the matching color/i });
+    fireEvent.click(within(colorChoices).getAllByRole("button")[0]!);
+    expect(await screen.findByRole("button", { name: /start round/i })).toBeInTheDocument();
+  });
+
+  it("launches Memory Flash and reveals the sequence input", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "memory flash" } });
+    fireEvent.click(screen.getByRole("link", { name: /memory flash/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Memory Flash" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    expect(await screen.findByRole("group", { name: /repeat the sequence/i }, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it("launches Quick Math Duel and shows timed answer choices", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "quick math duel" } });
+    fireEvent.click(screen.getByRole("link", { name: /quick math duel/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Quick Math Duel" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    expect(await screen.findByRole("group", { name: /choose the answer/i })).toBeInTheDocument();
+  });
+
+  it("launches Pattern Race and shows pattern choices", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("link", { name: /explore the collection/i }));
+    const search = await screen.findByRole("textbox", { name: /search the collection/i });
+    fireEvent.change(search, { target: { value: "pattern race" } });
+    fireEvent.click(screen.getByRole("link", { name: /pattern race/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Pattern Race" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /play now/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start game/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /start round/i }));
+    expect(await screen.findByRole("group", { name: /choose the next symbol/i })).toBeInTheDocument();
   });
 
   it("switches themes and persists user settings", async () => {

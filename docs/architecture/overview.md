@@ -1,5 +1,7 @@
 # ARAZ DUO Architecture Overview
 
+> Architecture decisions: [ADR-0001: Platform Architecture](./ADR-0001-platform-architecture.md).
+
 ## Product boundary
 The first release is a local two-player browser arcade. Both players share one device. The client must remain useful without accounts, a backend, or network access after the application shell and required assets have been loaded.
 

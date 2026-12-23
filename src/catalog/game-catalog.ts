@@ -31,6 +31,14 @@ export const GAME_PACK_CATALOG: readonly GamePackDefinition[] = [
 ];
 
 const planned = "planned" as const;
+const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
+  "reaction-duel",
+  "speed-click",
+  "color-rush",
+  "memory-flash",
+  "quick-math-duel",
+  "pattern-race",
+]);
 const game = (
   id: string,
   pack: GamePack,
@@ -45,7 +53,7 @@ const game = (
   title,
   description,
   icon,
-  status: planned,
+  status: PLAYABLE_GAME_IDS.has(id) ? "playable" : planned,
   nameKey: `games.${id}.name`,
   descriptionKey: `games.${id}.description`,
   minPlayers: 2,

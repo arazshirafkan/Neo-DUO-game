@@ -51,11 +51,11 @@ export function GameCard({ game }: { readonly game: (typeof GAME_CATALOG)[number
         <div className="game-card-body">
           <div className="game-card-meta">
             <span>{game.estimatedMinutes} {t.minuteShort}</span>
-            <span className="status-pill">{t.comingSoon}</span>
+            <span className="status-pill">{game.status === "playable" ? t.playable : t.comingSoon}</span>
           </div>
           <h3>{game.title[settings.locale]}</h3>
           <p>{game.description[settings.locale]}</p>
-          <span className="game-card-action">{t.viewDetails}<ArrowUpRight size={15} /></span>
+          <span className="game-card-action">{game.status === "playable" ? t.playNow : t.viewDetails}<ArrowUpRight size={15} /></span>
         </div>
       </Card>
     </a>
@@ -121,9 +121,16 @@ export function LibraryPage() {
   const [query, setQuery] = useState("");
   const [packFilter, setPackFilter] = useState("all");
   const filtered = useMemo(() => GAME_CATALOG.filter((game) => {
-    const searchable = `${game.title[settings.locale]} ${game.description[settings.locale]} ${game.id}`.toLocaleLowerCase(settings.locale);
-    return (packFilter === "all" || game.pack === packFilter) && searchable.includes(query.trim().toLocaleLowerCase(settings.locale));
-  }), [packFilter, query, settings.locale]);
+    const pack = GAME_PACK_CATALOG.find((candidate) => candidate.id === game.pack);
+    const searchable = [
+      game.title.en, game.title.fa,
+      game.description.en, game.description.fa,
+      game.id, ...(game.tags ?? []),
+      pack?.title.en, pack?.title.fa,
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    return (packFilter === "all" || game.pack === packFilter) &&
+      searchable.includes(query.trim().toLocaleLowerCase());
+  }), [packFilter, query]);
   return (
     <div className="page-stack">
       <section className="page-intro"><span className="eyebrow">{settings.locale === "fa" ? "مجموعه بازی‌ها" : "THE COLLECTION"}</span><h1>{t.allGames}<span>.</span></h1><p>{settings.locale === "fa" ? "تمام بازی‌ها، در یک کتابخانه قابل جست‌وجو." : "Every game and pack, together in one searchable library."}</p></section>
@@ -156,8 +163,8 @@ export function GameDetailPage({ gameId }: { readonly gameId: string }) {
   if (!game) return <NotFoundPage />;
   const pack = getPack(game.pack);
   return <div className="page-stack"><a className="back-link" href={`#/packs/${game.pack}`}><ArrowLeft size={16} />{t.backToLibrary}</a>
-    <section className={`game-detail-hero game-art--${game.pack}`}><div className="game-detail-art"><GameGlyph name={game.id} size={55} /></div><div className="game-detail-copy"><span className="eyebrow">{pack?.title[settings.locale]}</span><h1>{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p><div className="detail-stats"><span className="stat-chip"><Users size={14} />2 {t.players}</span><span className="stat-chip"><Timer size={14} />~{game.estimatedMinutes} {t.minuteShort} · {t.duration}</span><span className="status-pill">{t.inDevelopment}</span></div></div></section>
-    <section className="detail-content"><div><span className="eyebrow">{t.aboutGame}</span><h2>{game.title[settings.locale]}</h2><p>{game.description[settings.locale]}</p><p>{t.launchUnavailable}</p></div><aside className="launch-card"><span className="launch-icon"><GameGlyph name={game.id} size={26} /></span><strong>{game.title[settings.locale]}</strong><span>{t.localPlay}</span><Button disabled className="button-disabled">{t.inDevelopment}</Button></aside></section>
+    <section className={`game-detail-hero game-art--${game.pack}`}><div className="game-detail-art"><GameGlyph name={game.id} size={55} /></div><div className="game-detail-copy"><span className="eyebrow">{pack?.title[settings.locale]}</span><h1>{game.title[settings.locale]}</h1><p>{game.description[settings.locale]}</p><div className="detail-stats"><span className="stat-chip"><Users size={14} />2 {t.players}</span><span className="stat-chip"><Timer size={14} />~{game.estimatedMinutes} {t.minuteShort} · {t.duration}</span><span className="status-pill">{game.status === "playable" ? t.playable : t.inDevelopment}</span></div></div></section>
+    <section className="detail-content"><div><span className="eyebrow">{t.aboutGame}</span><h2>{game.title[settings.locale]}</h2><p>{game.description[settings.locale]}</p>{game.status === "playable" ? null : <p>{t.launchUnavailable}</p>}</div><aside className="launch-card"><span className="launch-icon"><GameGlyph name={game.id} size={26} /></span><strong>{game.title[settings.locale]}</strong><span>{t.localPlay}</span>{game.status === "playable" ? <a className="button button-primary" href={`#/play/${game.id}`}>{t.playNow}<ArrowUpRight size={16} /></a> : <Button disabled className="button-disabled">{t.inDevelopment}</Button>}</aside></section>
   </div>;
 }
 

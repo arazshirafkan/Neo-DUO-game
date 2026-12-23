@@ -6,6 +6,11 @@ import { gameLibraryCopy } from "../platform/localization/game-library-copy";
 import { getGame, getPack } from "../catalog/game-catalog";
 import { Button, IconButton } from "../shared/ui";
 import { GameDetailPage, HomePage, LibraryPage, NotFoundPage, PackPage, SettingsPage } from "./pages";
+import { ReactionDuelPage } from "../games/reflex/reaction-duel/reaction-duel-page";
+import { SpeedClickPage } from "../games/reflex/speed-click/speed-click-page";
+import { ColorRushPage } from "../games/reflex/color-rush/color-rush-page";
+import { MemoryFlashPage } from "../games/reflex/memory-flash/memory-flash-page";
+import { TimedChallengePage } from "../games/reflex/shared/timed-challenge-page";
 
 type Route =
   | { readonly name: "home" }
@@ -13,6 +18,7 @@ type Route =
   | { readonly name: "settings" }
   | { readonly name: "pack"; readonly id: string }
   | { readonly name: "game"; readonly id: string }
+  | { readonly name: "play"; readonly id: string }
   | { readonly name: "not-found" };
 
 function parseRoute(hash: string): Route {
@@ -24,6 +30,8 @@ function parseRoute(hash: string): Route {
   if (packMatch?.[1]) return { name: "pack", id: packMatch[1] };
   const gameMatch = path.match(/^\/games\/([a-z0-9-]+)$/);
   if (gameMatch?.[1]) return { name: "game", id: gameMatch[1] };
+  const playMatch = path.match(/^\/play\/([a-z0-9-]+)$/);
+  if (playMatch?.[1]) return { name: "play", id: playMatch[1] };
   return { name: "not-found" };
 }
 
@@ -34,6 +42,7 @@ export function App() {
   const isPersian = settings.locale === "fa";
   const [hash, setHash] = useState(() => window.location.hash);
   const route = parseRoute(hash);
+  const routeId = "id" in route ? route.id : "";
   const isDark = document.documentElement.dataset["theme"] !== "light";
 
   useEffect(() => {
@@ -47,19 +56,19 @@ export function App() {
     let pageTitle = isPersian ? "آرکید دونفره" : "Two-player arcade";
     if (route.name === "library") pageTitle = copy.allGames;
     if (route.name === "settings") pageTitle = copy.navSettings;
-    if (route.name === "pack") pageTitle = getPack(route.id)?.title[settings.locale] ?? pageTitle;
-    if (route.name === "game") pageTitle = getGame(route.id)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "pack") pageTitle = getPack(routeId)?.title[settings.locale] ?? pageTitle;
+    if (route.name === "game" || route.name === "play") pageTitle = getGame(routeId)?.title[settings.locale] ?? pageTitle;
     if (route.name === "not-found") pageTitle = isPersian ? "صفحه پیدا نشد" : "Page not found";
     document.title = `${pageTitle} | ARAZ DUO`;
     document.getElementById("main-content")?.scrollIntoView?.({
       block: "start",
       behavior: settings.motion === "reduced" ? "auto" : "smooth",
     });
-  }, [route.name, "id" in route ? route.id : "", settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
+  }, [route.name, routeId, settings.locale, settings.motion, copy.allGames, copy.navSettings, isPersian]);
 
   const navItems = [
     { href: "#/", label: isPersian ? "خانه" : "Home", icon: Home, active: route.name === "home" },
-    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || (route.name === "game" && !["backgammon", "ludo", "chess"].includes(route.id)) },
+    { href: "#/games", label: copy.navLibrary, icon: Grid2X2, active: route.name === "library" || (route.name === "pack" && route.id !== "board-games") || ((route.name === "game" || route.name === "play") && !["backgammon", "ludo", "chess"].includes(route.id)) },
     { href: "#/packs/board-games", label: t("navBoardGames"), icon: Grid2X2, active: route.name === "pack" && route.id === "board-games" },
     { href: "#/settings", label: copy.navSettings, icon: Settings, active: route.name === "settings" },
   ];
@@ -93,6 +102,7 @@ export function App() {
         {route.name === "settings" && <SettingsPage />}
         {route.name === "pack" && <PackPage packId={route.id} />}
         {route.name === "game" && <GameDetailPage gameId={route.id} />}
+        {route.name === "play" && (route.id === "reaction-duel" ? <ReactionDuelPage /> : route.id === "speed-click" ? <SpeedClickPage /> : route.id === "color-rush" ? <ColorRushPage /> : route.id === "memory-flash" ? <MemoryFlashPage /> : route.id === "quick-math-duel" ? <TimedChallengePage kind="math" /> : route.id === "pattern-race" ? <TimedChallengePage kind="pattern" /> : <NotFoundPage />)}
         {route.name === "not-found" && <NotFoundPage />}
       </main>
 
