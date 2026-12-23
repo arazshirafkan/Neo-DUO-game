@@ -2,7 +2,7 @@
 
 **A premium collection of two-player browser games. Made for two. Built for the rematch.**
 
-ARAZ DUO brings six game packs and three classic board games into one carefully crafted, bilingual arcade. The first release is designed for two people sharing one device, with local-first play and no account requirement.
+ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with six game packs and three classic board games. The first release targets two people sharing one device, with local-first play and no account requirement. The roadmap is the full product scope; the status below distinguishes shipped games from work still in progress.
 
 ## Product scope
 - Reflex & Speed
@@ -12,6 +12,20 @@ ARAZ DUO brings six game packs and three classic board games into one carefully 
 - Chaos & Fun
 - Couples
 - Board games: Backgammon, Ludo, and Chess
+
+## Current implementation status
+
+**Playable in `main`:**
+- All six Reflex & Speed games.
+- All six Strategy & Mind games.
+
+**In development:**
+- Backgammon, including its rules engine, board UI, independent theme layers and save/resume journey.
+
+**Planned:**
+- Ludo, Chess, Party, Couples, Co-op and Chaos games.
+
+A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available.
 
 ## Technology
 - React + TypeScript (strict mode)
