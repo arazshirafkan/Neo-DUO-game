@@ -28,8 +28,8 @@ const UNUSED_BASE_SLOTS: readonly Coordinate[] = [
 ];
 
 const FINISH_SLOTS: readonly (readonly Coordinate[])[] = [
-  [[6.7, 6.7], [6.7, 7.3], [7.3, 6.7], [7.3, 7.3]],
-  [[6.7, 7.7], [6.7, 8.3], [7.3, 7.7], [7.3, 8.3]],
+  [[6.7, 6.3], [6.7, 6.7], [7.3, 6.3], [7.3, 6.7]],
+  [[6.7, 7.8], [6.7, 8.2], [7.3, 7.8], [7.3, 8.2]],
 ];
 
 const STACK_OFFSETS: readonly (readonly [number, number])[] = [
