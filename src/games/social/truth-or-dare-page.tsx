@@ -22,6 +22,7 @@ export function TruthOrDarePage() {
   const [usedIds, setUsedIds] = useState<string[]>([]);
   const [completed, setCompleted] = useState(0);
   const [skipped, setSkipped] = useState(0);
+  const [intensityFilter, setIntensityFilter] = useState<"all" | "light" | "medium" | "deep">("all");
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     intro: fa ? "بازیکن فعال حقیقت یا جرئت را انتخاب می‌کند. انجام هر چالش اختیاری است؛ رد کردن یا پایان دادن همیشه مجاز است." : "The active player chooses Truth or Dare. Every prompt is optional, and skipping or ending is always allowed.",
@@ -38,6 +39,7 @@ export function TruthOrDarePage() {
     finished: fa ? "نتیجه بازی" : "Game results",
     rematch: fa ? "بازی دوباره" : "Play again",
     safety: fa ? "هیچ‌کس مجبور به پاسخ‌گویی یا انجام چالش نیست." : "No one is required to answer or complete a challenge.",
+    intensity: fa ? "سطح محتوا" : "Content intensity", all: fa ? "همه" : "All", light: fa ? "سبک" : "Light", medium: fa ? "متوسط" : "Medium", deep: fa ? "عمیق" : "Deep",
   };
   const begin = () => {
     setActive("player-1");
@@ -50,7 +52,7 @@ export function TruthOrDarePage() {
     setPhase("choosing");
   };
   const choose = (nextMode: Mode) => {
-    const deck = cards.filter((item) => item.id.startsWith(`tod-${nextMode}-`));
+    const deck = cards.filter((item) => item.id.startsWith(`tod-${nextMode}-`) && (intensityFilter === "all" || item.intensity === intensityFilter));
     const selection = selectNextCard(deck, usedIds);
     if (!selection) {
       setPhase("finished");
@@ -91,7 +93,7 @@ export function TruthOrDarePage() {
         <label>{fa ? "بازیکن اول" : "Player 1"}<input maxLength={24} value={names["player-1"]} onChange={(e)=>setNames(v=>({...v,"player-1":e.target.value}))}/></label>
         <label>{fa ? "بازیکن دوم" : "Player 2"}<input maxLength={24} value={names["player-2"]} onChange={(e)=>setNames(v=>({...v,"player-2":e.target.value}))}/></label>
       </div>
-      <p>{copy.safety}</p><button className="button button-primary" type="button" onClick={begin}>{copy.start}</button>
+      <p>{copy.safety}</p><fieldset className="social-game-actions"><legend>{copy.intensity}</legend>{(["all","light","medium","deep"] as const).map((value)=><button key={value} type="button" className={intensityFilter===value?"button button-primary":"button button-secondary"} onClick={()=>setIntensityFilter(value)}>{copy[value]}</button>)}</fieldset><button className="button button-primary" type="button" onClick={begin}>{copy.start}</button>
     </div>}
     {phase === "choosing" && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round} / 8</span><span>{copy.turn}: {names[active]}</span></div>
@@ -103,7 +105,7 @@ export function TruthOrDarePage() {
     </div>}
     {phase === "prompt" && card && mode && <div className="social-game-panel">
       <div className="social-game-topline"><span>{copy.round} {round} / 8</span><span>{names[active]}</span></div>
-      <span className="eyebrow">{mode === "truth" ? copy.truth : copy.dare}</span><h2>{card.prompt[settings.locale]}</h2><p>{copy.safety}</p>
+      <span className="eyebrow">{mode === "truth" ? copy.truth : copy.dare} · {copy[card.intensity]}</span><h2>{card.prompt[settings.locale]}</h2><p>{copy.safety}</p>
       <div className="social-game-actions">
         <button className="button button-primary" type="button" onClick={()=>finishTurn(true)}>{copy.complete}</button>
         <button className="button button-secondary" type="button" onClick={()=>finishTurn(false)}><SkipForward size={16}/>{copy.skip}</button>
