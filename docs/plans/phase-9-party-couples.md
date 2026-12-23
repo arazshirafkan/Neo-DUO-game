@@ -1,6 +1,6 @@
 # Phase 9 — Party & Couples
 
-**Status:** Not started  
+**Status:** Foundation in progress; game-specific implementation has not started  
 **Target:** Six Party games + six Couples games, all local-first and bilingual.  
 **Delivery rule:** No game is marked playable until its full round loop, content, persistence policy, accessibility and tests pass.
 

@@ -1,8 +1,8 @@
 # Phase 8 — Chess
 
-**Status:** In progress; implementation and automated CI are green, final review and release verification remain.  
-**Branch:** `feat/phase-8-chess`  
-**Pull request:** [#32](https://github.com/arazshirafkan/Neo-DUO-game/pull/32)  
+**Status:** Implementation merged into `main` via PR #32; automated CI passed. Final live-site/manual release audit remains in Phase 11.  
+**Merge commit:** [a2f0070](https://github.com/arazshirafkan/Neo-DUO-game/commit/a2f007048c00ebac1a4da394aa5a2c1c53db0b08)  
+**Pull request:** [#32](https://github.com/arazshirafkan/Neo-DUO-game/pull/32) (merged)  
 **Scope:** Complete local two-player chess with official movement rules, accessible premium UI, layered themes, persistent sessions and notation export.
 
 ## 1. Product scope
@@ -120,12 +120,12 @@ Phase 8 is complete only when all rules matrix items, UI/UX acceptance items, un
 
 **Audit snapshot — 2026-12-23**
 
-- PR #32 is open against `main`; head commit: `75033118358bc0ccae2adc1c0e7fd4bd8c135314`.
-- GitHub Actions CI run `51344680353` completed successfully on that exact head.
+- PR #32 was merged into `main` on 2026-12-23. Merge commit: `a2f007048c00ebac1a4da394aa5a2c1c53db0b08`.
+- GitHub Actions CI run `51346667589` completed successfully on the exact PR head `fee3ec8e5a2bfb6ef668945c6a659ea201026d71`.
 - Both CI jobs passed: TypeScript, ESLint, unit tests, production build, and Playwright desktop/mobile smoke tests.
 - The PR review-thread and submitted-review lists were empty at the time of this audit.
-- The PR API reported `mergeable: false` at the time of inspection. This is a merge blocker until GitHub recalculates a mergeable state or the underlying conflict is resolved; do not merge on the basis of green CI alone.
+- GitHub reported the PR as mergeable before merge. No submitted reviews or unresolved review threads were present.
 - Automated checks do not prove the live GitHub Pages deployment works. Production URL smoke testing, accessibility review beyond the existing automated coverage, and final manual acceptance remain release gates.
 - The acceptance checklists above are intentionally not marked complete merely because CI is green. Each item must be traced to implementation and evidence before phase closure.
 
-**Next gate:** inspect and resolve the PR mergeability state, repeat CI on the final head, complete a rules/UI acceptance audit, merge only when safe, then verify the deployed site.
+**Post-merge gate:** CI passed on the PR head. A Pages deployment was triggered by merge (run `51348221800`) and a push CI run was triggered (run `51348221847`). Their final results are tracked separately; live browser/manual acceptance remains part of Phase 11. The rules acceptance checklist remains intentionally open until every rule and UX item has a traceable test or manual evidence.
