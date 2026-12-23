@@ -37,11 +37,11 @@ describe("Memory Flash engine", () => {
     const second = engine.applyAction(firstPair, "p1", complete(["square"]));
     const secondPair = engine.applyAction(second, "p2", complete(["square"]));
     const third = engine.applyAction(secondPair, "p1", complete(correctSequence(5)));
-    expect(initial.scores.p1).toBe(0);
-    expect(first.scores.p1).toBe(3);
-    expect(second.scores.p1).toBe(3);
-    expect(third.scores.p1).toBe(8);
-    expect(third.bestLevel.p1).toBe(5);
+    expect(initial.scores["p1"]).toBe(0);
+    expect(first.scores["p1"]).toBe(3);
+    expect(second.scores["p1"]).toBe(3);
+    expect(third.scores["p1"]).toBe(8);
+    expect(third.bestLevel["p1"]).toBe(5);
   });
 
   it("rejects invalid symbols, empty input, and input longer than the current sequence", () => {
