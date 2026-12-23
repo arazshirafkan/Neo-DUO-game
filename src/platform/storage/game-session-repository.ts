@@ -58,6 +58,10 @@ export class GameSessionRepository {
     gameId: string,
   ): Promise<StorageReadResult<PersistedGameSession<State>>> {
     const result = await this.load<State>(gameId);
+    if (result.status === "found" && result.value.snapshot.status === "ready") {
+      await this.remove(gameId);
+      return { status: "missing" };
+    }
     if (result.status === "found") session.restore(result.value.snapshot);
     return result;
   }
