@@ -219,7 +219,9 @@ describe("Backgammon engine", () => {
     const accepted = module.engine.applyAction(offered, "p2", { type: "accept-double" });
     expect(accepted.cubeValue).toBe(2);
     expect(accepted.cubeOwnerId).toBe("p2");
-    expect(module.engine.getNextPlayerId?.(accepted, "p2", players)).toBe("p2");
+    expect(accepted.turnEnded).toBe(true);
+    expect(module.engine.getNextPlayerId?.(accepted, "p2", players)).toBe("p1");
+    expect(module.engine.getLegalActions(accepted, "p1")).toContainEqual({ type: "roll" });
     expect(module.engine.getLegalActions(accepted, "p1")).not.toContainEqual({ type: "offer-double" });
   });
 
@@ -236,6 +238,24 @@ describe("Backgammon engine", () => {
     expect(backgammonEngine.validateState?.({ ...initial, bar: { p1: 1, p2: 0 } })).toBe(false);
     const module = createBackgammonModule(() => [0, 7]);
     expect(() => module.engine.applyAction(initial, "p1", { type: "roll" })).toThrow();
+  });
+
+  it("rejects remaining dice that were not present in the recorded roll and malformed player keys", () => {
+    const initial = backgammonEngine.createInitialState(players);
+    expect(backgammonEngine.validateState?.({
+      ...initial,
+      phase: "moving",
+      lastRoll: [2, 3],
+      remainingDice: [6],
+    })).toBe(false);
+    expect(backgammonEngine.validateState?.({
+      ...initial,
+      bar: { p1: 0, p2: 0, intruder: 0 },
+    })).toBe(false);
+    expect(backgammonEngine.validateState?.({
+      ...initial,
+      playerIds: ["", "p2"],
+    })).toBe(false);
   });
 
   it("preserves checker totals and validates state after every legal move", () => {
