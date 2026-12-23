@@ -22,7 +22,7 @@ test("Who Knows Who keeps answers private until both players submit", async ({ p
   await page.getByRole("textbox", { name: /search the collection/i }).fill("Who Knows Who");
   await page.locator('a[href="#/games/who-knows-who"]').click();
   await page.getByRole("link", { name: /play now/i }).click();
-  await page.getByRole("button", { name: /start five rounds/i }).click();
+  await page.getByRole("button", { name: /start game/i }).click();
 
   await expect(page.getByText("Prompt", { exact: true })).toBeVisible();
   await page.getByRole("textbox").fill("Tea");
