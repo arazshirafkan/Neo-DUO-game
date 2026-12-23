@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import type { DragEvent, KeyboardEvent } from "react";
 import type { ChessAction, ChessColor, ChessPieceView, ChessSquare } from "./engine";
 import type { ChessCopy } from "./copy";
 
@@ -20,6 +20,7 @@ interface ChessBoardProps {
   readonly focusedSquare: ChessSquare;
   readonly copy: ChessCopy;
   readonly onSquareClick: (square: ChessSquare) => void;
+  readonly onDragMove: (from: ChessSquare, to: ChessSquare) => void;
   readonly onFocusSquare: (square: ChessSquare) => void;
 }
 
@@ -33,6 +34,7 @@ export function ChessBoard({
   focusedSquare,
   copy,
   onSquareClick,
+  onDragMove,
   onFocusSquare,
 }: ChessBoardProps) {
   const files = orientation === "w" ? [...FILES] : [...FILES].reverse();
@@ -100,6 +102,26 @@ export function ChessBoard({
               tabIndex={focusedSquare === square ? 0 : -1}
               aria-label={label}
               aria-selected={isSelected}
+              draggable={Boolean(piece && legalMoves.some((move) => move.from === square))}
+              onDragStart={(event: DragEvent<HTMLButtonElement>) => {
+                if (!piece || !legalMoves.some((move) => move.from === square)) {
+                  event.preventDefault();
+                  return;
+                }
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", square);
+              }}
+              onDragOver={(event) => {
+                if (legalTargets.has(square)) {
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                }
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                const from = event.dataTransfer.getData("text/plain");
+                if (/^[a-h][1-8]$/.test(from)) onDragMove(from as ChessSquare, square);
+              }}
               onFocus={() => onFocusSquare(square)}
               onClick={() => onSquareClick(square)}
               onKeyDown={(event) => moveFocus(event, square)}
