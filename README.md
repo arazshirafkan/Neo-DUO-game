@@ -47,7 +47,7 @@ npm run test:e2e
 GitHub Actions runs TypeScript, ESLint, Vitest, production build, and Playwright desktop/mobile smoke tests for pull requests into `main`; push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
 
 ## Hosting
-The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page.
+The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page. The `Deploy GitHub Pages` workflow builds and publishes `dist/` on pushes to `main`; other static hosts can consume the same build artifact. See [GitHub Pages setup](docs/deployment/github-pages.md) for the one-time repository source setting and release verification.
 
 No backend is required for the initial local two-player experience. Future online services must be added behind provider-independent adapters.
 
