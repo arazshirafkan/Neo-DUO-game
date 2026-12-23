@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ArrowLeft, RotateCcw, Sparkles } from "lucide-react";
 import { Button, Card } from "../../../shared/ui";
 import { useAppSettings } from "../../../app/providers/use-app-settings";
@@ -42,8 +42,11 @@ export function BackgammonPage() {
   const { settings } = useAppSettings();
   const copy = getCopy(settings.locale);
   const { players, names, updateName } = useBoardGameSetup(copy.playerOne, copy.playerTwo);
-  const matchTargetRef = useRef<BackgammonMatchTarget>(5);
-  const gameModule = useMemo(() => createBackgammonModule(undefined, () => matchTargetRef.current), []);
+  const matchTargetConfig = useMemo(() => ({ value: 5 as BackgammonMatchTarget }), []);
+  const gameModule = useMemo(
+    () => createBackgammonModule(undefined, () => matchTargetConfig.value),
+    [matchTargetConfig],
+  );
   const { session, snapshot, isRestoring, persistenceError } = usePersistentGameSession(gameModule, players);
   const theme = useBoardGameTheme("backgammon");
   const [selectedFrom, setSelectedFrom] = useState<BackgammonSource | null>(null);
@@ -117,12 +120,12 @@ export function BackgammonPage() {
   };
   const start = () => {
     if (isRestoring || snapshot.status !== "ready") return;
-    matchTargetRef.current = selectedMatchTarget;
+    matchTargetConfig.value = selectedMatchTarget;
     session.start();
   };
   const rematch = () => {
     if (isRestoring || snapshot.status !== "finished") return;
-    matchTargetRef.current = nextMatchTarget;
+    matchTargetConfig.value = nextMatchTarget;
     setSelectedMatchTarget(nextMatchTarget);
     setMatchTargetEdited(false);
     session.reset();
@@ -275,7 +278,7 @@ export function BackgammonPage() {
               <span>{copy.matchTarget}</span>
               <select value={selectedMatchTarget} onChange={(event) => {
                 const target = Number(event.currentTarget.value) as BackgammonMatchTarget;
-                matchTargetRef.current = target;
+                matchTargetConfig.value = target;
                 setSelectedMatchTarget(target);
                 setMatchTargetEdited(true);
               }}>
@@ -371,7 +374,7 @@ export function BackgammonPage() {
               <span>{copy.matchTarget}</span>
               <select value={nextMatchTarget} onChange={(event) => {
                 const target = Number(event.currentTarget.value) as BackgammonMatchTarget;
-                matchTargetRef.current = target;
+                matchTargetConfig.value = target;
                 setSelectedMatchTarget(target);
                 setMatchTargetEdited(true);
               }}>
