@@ -30,6 +30,7 @@ export const SOCIAL_GAME_CONTENT: Readonly<Record<SocialGameId, readonly SocialC
     card("ttl-1","two-truths-one-lie","سه جمله درباره خودت بنویس: دو حقیقت و یک دروغ. طرف مقابل دروغ را حدس می‌زند.","Write three statements about yourself: two truths and one lie. The other player guesses."),
     card("ttl-2","two-truths-one-lie","سه خاطره کوتاه بساز؛ دو مورد واقعی و یکی ساختگی. کدام ساختگی است؟","Share three short memories, two real and one invented. Which is invented?"),
     card("ttl-3","two-truths-one-lie","سه ادعا درباره سلیقه‌هایت بنویس؛ یکی را عمداً نادرست انتخاب کن.","Write three claims about your preferences; make one deliberately false."),
+    card("ttl-4","two-truths-one-lie","سه واقعیت کوتاه درباره دوران کودکی‌ات بنویس؛ یکی را ساختگی کن.","Share three short claims about your childhood; make one up."),
   ],
   "would-you-rather": [
     card("wyr-trip","would-you-rather","یک سفر طولانی با قطار یا یک سفر کوتاه با هواپیما؟","A long train journey or a short flight?","light","choice",[choice("a","سفر با قطار","Train journey"),choice("b","پرواز کوتاه","Short flight")]),
