@@ -31,8 +31,10 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Lucky Battle: seeded weighted event draws, private response handoffs, energy-limited strategy choices, transparent event weights and five-round scoring.
 - Rock Paper Scissors Arena: private sequential choices, simultaneous reveal, draw handling and configurable best-of match scoring.
 
+**Phase 10 — Co-op & Chaos:** all ten games are playable in `main`. Twin Control has shared-avatar physics, independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic collisions, stage progression, local best score and visibility pause. Drawing Duel has a responsive SVG drawing surface, private artist/guesser handoff, accessible text-clue mode, bilingual seeded prompts, a 60-second hidden-tab-aware timer, skip/reveal/scoring and session-only artwork. A follow-up polish candidate adds selectable colors, brush size, pen/eraser, undo/clear and alternating artist/guesser roles; exact-head CI is pending. Real-device accessibility and UX acceptance remain release gates.
+
 **In progress:**
-- Co-op & Chaos Phase 10: nine games are playable in `main`. Twin Control (PR #89) is merged with shared-avatar physics, independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic collisions, stage progression, local best score and visibility pause. Drawing Duel (PR #90) is the final acceptance candidate: responsive SVG drawing surface, private artist/guesser handoff, accessible text-clue mode, bilingual seeded prompts, a 60-second hidden-tab-aware timer, skip/reveal/scoring and session-only artwork. All ten game loops are implemented; exact-head CI and device acceptance are pending.
+- Phase 11 release acceptance: automated gameplay coverage is being audited across all advertised playable games; manual device checks, license selection and final release gates remain open.
 - Party & Couples Phase 9: all 12 local two-player games are integrated into `main` with bilingual content and automated unit/browser coverage. Manual device-level privacy and visual acceptance remain release checks.
 
 **Platform foundation delivered:**

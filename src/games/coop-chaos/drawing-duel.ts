@@ -10,6 +10,18 @@ export interface DrawingPrompt {
 export type DrawingPhase = "ready" | "drawing" | "handoff" | "guessing" | "revealed" | "complete";
 export type DrawingOutcome = "correct" | "revealed" | "time-up" | "skipped" | null;
 
+export type DrawingPlayer = "player-1" | "player-2";
+
+export interface DrawingRoles {
+  readonly artist: DrawingPlayer;
+  readonly guesser: DrawingPlayer;
+}
+
+export function getDrawingRoles(state: DrawingDuelState): DrawingRoles {
+  const artist: DrawingPlayer = state.round % 2 === 1 ? "player-1" : "player-2";
+  return { artist, guesser: artist === "player-1" ? "player-2" : "player-1" };
+}
+
 export interface DrawingDuelState {
   readonly seed: number;
   readonly rounds: number;
