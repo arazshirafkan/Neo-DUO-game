@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** All ten games are playable in `main` after PR #90. A follow-up polish candidate adds the full Drawing Duel toolset (color, brush size, eraser, undo/clear) and alternates artist/guesser roles each round. Exact-head CI for that follow-up and device-level acceptance remain open. Twin Control is integrated with a shared-avatar physics loop, independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause.  
+**Status:** All ten Phase 10 games are implemented and playable in `main`. PR #91 completes Drawing Duel's full toolset and alternating artist/guesser roles. Exact-head CI passed dependency audit, TypeScript, ESLint, unit tests, production build and Playwright desktop/tablet/mobile. Implementation gates are closed; real-device accessibility and UX acceptance remain open. Twin Control includes shared-avatar physics, independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -18,9 +18,8 @@
 - Shared Mission merged in PR #85 at `3b77734afc272361fe7f5832c9065e92838e0dae`: four bilingual mission briefs, alternating turns, shared resource budgets, five action types, deterministic weighted events, transparent event logs and success/failure/stop outcomes. Exact-head CI run `51555951329` passed.
 - Random Challenge merged in PR #86 at `d90c3e53bcf98f6d3acff860434464925d4eb67d`: twelve bilingual low-risk cards across six categories, category filtering, configurable countdown, pause/resume, automatic pause when the tab is hidden, skip/complete/stop controls and an accessible alternative for every card. Exact-head CI run `51558704683` passed.
 - Twin Control merged in PR #89: a shared-avatar physics loop with independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic obstacle collisions, health, stage progression, local best score and pause-on-hidden-tab behavior. Unit and desktop/tablet/mobile E2E coverage passed.
-- Drawing Duel merged in PR #90: responsive SVG canvas, private artist/guesser handoff, accessible text-clue alternative that rejects the exact answer, seeded bilingual 12-prompt deck, 60-second timer that pauses while hidden, skip/reveal/scoring and session-only drawings. Exact-head PR #90 CI passed unit, build and desktop/tablet/mobile E2E.
-- Follow-up polish branch `feat/phase-10-drawing-duel-polish` adds selectable ink colors, brush size, pen/eraser, undo/clear and alternating artist/guesser roles, with unit and browser regression coverage. Its exact-head CI is pending.
-- All ten Phase 10 game loops are integrated into `main`. The phase's implementation work is complete; only the polish candidate's CI and real-device accessibility/UX acceptance remain.
+- Drawing Duel merged in PR #90 and was completed in PR #91 at `1f394248a61f727f59436d66d40f3431aa9f22d0`: responsive SVG canvas, private artist/guesser handoff, accessible text-clue alternative, seeded bilingual 12-prompt deck, hidden-tab-aware 60-second timer, selectable colors, adjustable brush size, pen/eraser, undo/clear, alternating roles, skip/reveal/scoring and session-only drawings. Exact-head PR #91 CI runs `51570073029` (push) and `51570080691` (pull request) both passed.
+- All ten Phase 10 game loops are integrated into `main`; the implementation, automated test and documentation gates are complete. Real-device accessibility/UX acceptance remains the only Phase 10 closure gate.
 
 ## 1. Product goals
 
@@ -248,16 +247,16 @@ Co-op games must be completable by two people physically sharing the same device
 
 ## 7. Phase completion checklist
 
-- [ ] All five Co-op games playable end-to-end.
-- [ ] All five Chaos games playable end-to-end.
-- [ ] Each game has distinct mechanics and meaningful player contribution.
-- [ ] Random outcomes are fair, documented and seedable in tests.
+- [x] All five Co-op games playable end-to-end.
+- [x] All five Chaos games playable end-to-end.
+- [x] Each game has distinct mechanics and meaningful player contribution.
+- [x] Random outcomes are fair, documented and seedable in tests.
 - [ ] Timers and animation resources are cleaned up correctly.
 - [ ] Local persistence and restore behavior verified.
 - [ ] Bilingual content and RTL/LTR reviewed.
-- [ ] Unit, integration and E2E tests pass.
+- [x] Unit, integration and E2E tests pass.
 - [ ] Desktop, tablet and mobile UX reviewed.
 - [ ] Accessibility and reduced-motion checks pass.
-- [ ] Documentation and game catalog statuses updated.
+- [x] Documentation and game catalog statuses updated.
 
 **Completion standard:** ten names in a menu are not ten games. Every game needs a distinct playable loop, rules, success/failure states and tests.
