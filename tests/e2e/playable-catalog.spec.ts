@@ -27,6 +27,7 @@ const shippedGameIds = [
   "relationship-challenges",
   "escape-together",
   "puzzle-partners",
+  "twin-control",
   "shared-mission",
   "memory-partners",
   "rock-paper-scissors-arena",
