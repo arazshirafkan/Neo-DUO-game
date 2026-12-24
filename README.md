@@ -32,7 +32,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Rock Paper Scissors Arena: private sequential choices, simultaneous reveal, draw handling and configurable best-of match scoring.
 
 **In progress:**
-- Co-op & Chaos Phase 10: eight games are playable in `main`: Escape Together, Puzzle Partners, Shared Mission, Memory Partners, Rock Paper Scissors Arena, Lucky Battle, Crazy Choices and Random Challenge (PRs #69, #77, #78, #80, #83, #84, #85 and #86). Exact-head CI and desktop/mobile Playwright checks passed; two games remain planned.
+- Co-op & Chaos Phase 10: eight games are playable in `main`. Twin Control (PR #89) implements shared-avatar physics, independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic collisions, stage progression, local best score and visibility pause. Drawing Duel (PR #88) implements a responsive SVG drawing surface, private artist/guesser handoff, accessible text-clue mode, bilingual seeded prompts, a 60-second hidden-tab-aware timer, skip/reveal/scoring and session-only artwork. All ten game loops are implemented; exact-head CI and device acceptance are pending.
 - Party & Couples Phase 9: all 12 local two-player games are integrated into `main` with bilingual content and automated unit/browser coverage. Manual device-level privacy and visual acceptance remain release checks.
 
 **Platform foundation delivered:**
