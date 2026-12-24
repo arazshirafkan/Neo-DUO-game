@@ -29,7 +29,8 @@ const shippedGameIds = [
   "puzzle-partners",
   "shared-mission",
   "memory-partners",
-  "rock-paper-scissors-arena",
+  "drawing-duel",
+  "rock-paper-scissors-arena"
   "lucky-battle",
   "crazy-choices",
   "backgammon",
