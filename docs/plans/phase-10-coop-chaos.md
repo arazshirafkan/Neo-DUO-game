@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Four games are playable in `main`; six game loops remain planned. Exact-head CI passed; device-level acceptance is still required.  
+**Status:** Four games are playable in `main`; Lucky Battle is implemented in a pending acceptance branch; five other game loops remain planned. Exact-head CI passed; device-level acceptance is still required.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -13,7 +13,8 @@
 - PR #69 merged the first two games into `main` at `5f95e21471d7bd5c0d11fde0083bb87c08338b11`. Exact-head CI run `51543468568` passed typecheck, lint, unit tests, production build and Playwright desktop/tablet/mobile.
 - Escape Together was merged in PR #78 at `7d8c8f7ab1184da70f59590bc3514562f148e614`. It adds five themed rooms, quick/full difficulty, private sequential clues, retryable locks, one-use score-penalty hints and validated local progress persistence. Exact-head CI run `51546102972` passed.
 - Puzzle Partners was merged in PR #80 at `08b211d699f2c4e9db566b410deb571e9fa5599e`. It adds five sequence/grid/logic rounds, asymmetric clue-holder/solver roles, a private device handoff, automatic role rotation, retryable answers and score-costed hints. Exact-head CI run `51547518643` passed TypeScript, ESLint, unit tests, production build and Playwright desktop/mobile.
-- The remaining six Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
+- Lucky Battle is implemented in branch `feat/phase-10-lucky-battle`: deterministic weighted event selection, visible event rules/weights, private player handoff, energy-limited response choices, round scoring and a five-round match. Engine unit tests and desktop/mobile Playwright coverage are included; exact-head CI is pending.
+- The remaining five Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
 
 ## 1. Product goals
 
