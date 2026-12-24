@@ -14,6 +14,7 @@ const shippedGameIds = [
   "battleship",
   "nim",
   "who-knows-who",
+  "escape-together",
   "memory-partners",
   "rock-paper-scissors-arena",
   "backgammon",
