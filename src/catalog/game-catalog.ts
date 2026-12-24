@@ -64,6 +64,7 @@ const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
   "memory-partners",
   "rock-paper-scissors-arena",
   "lucky-battle",
+  "crazy-choices",
 ]);
 const game = (
   id: string,
