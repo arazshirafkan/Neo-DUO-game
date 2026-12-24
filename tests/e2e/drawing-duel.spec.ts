@@ -49,13 +49,22 @@ test("Drawing Duel supports undo, eraser and clear canvas tools", async ({ page 
   await page.goto("/#/play/drawing-duel");
   await page.getByRole("button", { name: /start duel/i }).click();
   const canvas = page.locator(".drawing-duel-canvas").first();
+  let pointerId = 20;
   const drawStroke = async (x: number, y: number) => {
     const bounds = await canvas.boundingBox();
     if (!bounds) throw new Error("Drawing canvas is not visible.");
-    await page.mouse.move(bounds.x + bounds.width * x, bounds.y + bounds.height * y);
-    await page.mouse.down();
-    await page.mouse.move(bounds.x + bounds.width * (x + 0.2), bounds.y + bounds.height * (y + 0.2), { steps: 3 });
-    await page.mouse.up();
+    const id = pointerId++;
+    const start = {
+      pointerId: id, pointerType: "touch", isPrimary: true,
+      clientX: bounds.x + bounds.width * x, clientY: bounds.y + bounds.height * y,
+    };
+    const end = {
+      pointerId: id, pointerType: "touch", isPrimary: true,
+      clientX: bounds.x + bounds.width * (x + 0.2), clientY: bounds.y + bounds.height * (y + 0.2),
+    };
+    await canvas.dispatchEvent("pointerdown", start);
+    await canvas.dispatchEvent("pointermove", end);
+    await canvas.dispatchEvent("pointerup", end);
   };
   await drawStroke(0.1, 0.1);
   await expect(canvas.locator("path")).toHaveCount(1);
@@ -63,6 +72,7 @@ test("Drawing Duel supports undo, eraser and clear canvas tools", async ({ page 
   await expect(canvas.locator("path")).toHaveCount(0);
   await drawStroke(0.1, 0.1);
   await page.getByRole("button", { name: /^eraser$/i }).click();
+  await expect(page.getByRole("button", { name: /^pen$/i })).toHaveAttribute("aria-pressed", "true");
   await drawStroke(0.5, 0.5);
   await expect(canvas.locator("path")).toHaveCount(2);
   await expect(canvas.locator("path").nth(1)).toHaveAttribute("stroke", "var(--surface-raised)");
