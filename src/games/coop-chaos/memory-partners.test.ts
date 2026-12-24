@@ -58,6 +58,26 @@ describe("Memory Partners cooperative rules", () => {
     expect(flipMemoryCard(two, game.cards[2]!.id)).toBe(two);
   });
 
+  it("alternates the active player after each pair attempt in relay mode", () => {
+    const game = createMemoryGame(["🌙", "🌻", "🎈"], 42, "relay");
+    const first = game.cards[0]!;
+    const other = game.cards.find((card) => card.pairId !== first.pairId)!;
+    const one = flipMemoryCard(game, first.id);
+    expect(one.activePlayer).toBe("player-1");
+    const two = flipMemoryCard(one, other.id);
+    expect(two.activePlayer).toBe("player-2");
+    expect(hideMemoryMismatch(two).activePlayer).toBe("player-2");
+  });
+
+  it("keeps the active player in shared mode", () => {
+    const game = createMemoryGame(["🌙", "🌻"], 42, "shared");
+    const first = game.cards[0]!;
+    const partner = game.cards.find((card) => card.pairId === first.pairId && card.id !== first.id)!;
+    const one = flipMemoryCard(game, first.id);
+    const two = flipMemoryCard(one, partner.id);
+    expect(two.activePlayer).toBe("player-1");
+  });
+
   it("wins only after every pair has been found", () => {
     let game = createMemoryGame(["🌙", "🌻", "🎈"], 42);
     for (const pairId of [...new Set(game.cards.map((card) => card.pairId))]) {
