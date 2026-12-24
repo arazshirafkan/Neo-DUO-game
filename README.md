@@ -28,11 +28,12 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Memory Partners: cooperative local matching with seeded shuffle, four board sizes, shared/relay coordination, optional fair timer, explicit mismatch resolution and accessible card controls.
 - Escape Together: five themed rooms, split sequential clues, retryable two-digit locks, score-costed hints and validated local progress persistence.
 - Puzzle Partners: asymmetric clue-holder/solver roles, private device handoff, five sequence/grid/logic puzzles, automatic role rotation, retryable answers and score-costed hints.
+- Lucky Battle: seeded weighted event draws, private response handoffs, energy-limited strategy choices, transparent event weights and five-round scoring.
 - Rock Paper Scissors Arena: private sequential choices, simultaneous reveal, draw handling and configurable best-of match scoring.
 
 **In progress:**
 - Party & Couples Phase 9: all 12 local two-player games now have dedicated gameplay, bilingual content, private-answer/reveal flows where applicable, skip/stop controls and automated unit/browser coverage. The complete suite is promoted to playable in this branch, pending exact-head CI. Device-level privacy and visual acceptance remain release checks.
-- Co-op & Chaos Phase 10: the deterministic seeded-randomness foundation is integrated into `main`. Escape Together, Puzzle Partners, Memory Partners and Rock Paper Scissors Arena are playable in `main` after PRs #69, #77, #78 and #80; exact-head CI and desktop/mobile Playwright checks passed. The other six games remain planned.
+- Co-op & Chaos Phase 10: the deterministic seeded-randomness foundation is integrated into `main`. Escape Together, Puzzle Partners, Memory Partners and Rock Paper Scissors Arena are playable in `main` after PRs #69, #77, #78 and #80; exact-head CI and desktop/mobile Playwright checks passed. Lucky Battle is included in the Phase 10 playable suite; the other five games remain planned.
 
 **Platform foundation delivered:**
 - Phase 11 quality/PWA hardening is integrated into `main`; the current main-branch CI and GitHub Pages deployment both passed after the final roadmap updates.
