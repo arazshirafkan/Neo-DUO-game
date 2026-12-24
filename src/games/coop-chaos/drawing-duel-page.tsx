@@ -97,22 +97,31 @@ export function DrawingDuelPage() {
     return () => window.clearInterval(timer);
   }, [state?.phase, timeLeft]);
 
-  const pointFromEvent = (event: React.PointerEvent<HTMLDivElement>): Point => {
-    const bounds = event.currentTarget.getBoundingClientRect();
+  const pointFromCoordinates = (clientX: number, clientY: number, element: HTMLElement): Point => {
+    const bounds = element.getBoundingClientRect();
     return {
-      x: Math.max(0, Math.min(600, ((event.clientX - bounds.left) / bounds.width) * 600)),
-      y: Math.max(0, Math.min(360, ((event.clientY - bounds.top) / bounds.height) * 360)),
+      x: Math.max(0, Math.min(600, ((clientX - bounds.left) / bounds.width) * 600)),
+      y: Math.max(0, Math.min(360, ((clientY - bounds.top) / bounds.height) * 360)),
     };
   };
+  const appendPoint = (point: Point) => setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { points: [...stroke.points, point] } : stroke));
   const beginStroke = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (state?.phase !== "drawing" || clueMode !== "draw") return;
+    if (event.pointerType === "mouse" || state?.phase !== "drawing" || clueMode !== "draw") return;
     setIsDrawing(true);
-    setStrokes((current) => [...current, { points: [pointFromEvent(event)] }]);
+    setStrokes((current) => [...current, { points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
   };
   const continueStroke = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" || !isDrawing || state?.phase !== "drawing") return;
+    appendPoint(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
+  };
+  const beginMouseStroke = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (state?.phase !== "drawing" || clueMode !== "draw") return;
+    setIsDrawing(true);
+    setStrokes((current) => [...current, { points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
+  };
+  const continueMouseStroke = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!isDrawing || state?.phase !== "drawing") return;
-    const point = pointFromEvent(event);
-    setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { points: [...stroke.points, point] } : stroke));
+    appendPoint(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
   };
   const finishStroke = () => setIsDrawing(false);
   const pathFor = (stroke: Stroke) => stroke.points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
@@ -174,7 +183,7 @@ export function DrawingDuelPage() {
           <h2>{copy.artist}</h2>
           <div className="coop-round-result"><span className="eyebrow">{copy.prompt}</span><strong>{prompt.text[settings.locale]}</strong></div>
           {clueMode === "draw" ? <>
-            <div className="drawing-duel-canvas" role="img" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke}>
+            <div className="drawing-duel-canvas" role="img" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke} onMouseDown={beginMouseStroke} onMouseMove={continueMouseStroke} onMouseUp={finishStroke} onMouseLeave={finishStroke}>
               <svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />
               {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg>
             </div>
