@@ -95,20 +95,19 @@ export function DrawingDuelPage() {
     return () => window.clearInterval(timer);
   }, [state?.phase, timeLeft]);
 
-  const pointFromEvent = (event: React.PointerEvent<SVGSVGElement>): Point => {
+  const pointFromEvent = (event: React.PointerEvent<HTMLDivElement>): Point => {
     const bounds = event.currentTarget.getBoundingClientRect();
     return {
       x: Math.max(0, Math.min(600, ((event.clientX - bounds.left) / bounds.width) * 600)),
       y: Math.max(0, Math.min(360, ((event.clientY - bounds.top) / bounds.height) * 360)),
     };
   };
-  const beginStroke = (event: React.PointerEvent<SVGSVGElement>) => {
+  const beginStroke = (event: React.PointerEvent<HTMLDivElement>) => {
     if (state?.phase !== "drawing" || clueMode !== "draw") return;
-    event.currentTarget.setPointerCapture(event.pointerId);
     setIsDrawing(true);
     setStrokes((current) => [...current, { points: [pointFromEvent(event)] }]);
   };
-  const continueStroke = (event: React.PointerEvent<SVGSVGElement>) => {
+  const continueStroke = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isDrawing || state?.phase !== "drawing") return;
     const point = pointFromEvent(event);
     setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { points: [...stroke.points, point] } : stroke));
@@ -173,10 +172,10 @@ export function DrawingDuelPage() {
           <h2>{copy.artist}</h2>
           <div className="coop-round-result"><span className="eyebrow">{copy.prompt}</span><strong>{prompt.text[settings.locale]}</strong></div>
           {clueMode === "draw" ? <>
-            <svg className="drawing-duel-canvas" viewBox="0 0 600 360" role="img" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke}>
-              <rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />
-              {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}
-            </svg>
+            <div className="drawing-duel-canvas" role="img" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke}>
+              <svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />
+              {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg>
+            </div>
             <button type="button" className="button button-secondary" onClick={() => setStrokes([])}><Eraser size={16} />{copy.clear}</button>
           </> : <label>{copy.textLabel}<textarea rows={3} maxLength={160} value={textClue} onChange={(event) => setTextClue(event.target.value)} placeholder={copy.textPlaceholder} /></label>}
           <div className="coop-game-actions">
@@ -191,7 +190,7 @@ export function DrawingDuelPage() {
         {state.phase === "guessing" && timeLeft > 0 && <>
           <h2>{copy.guesser}</h2>
           <div className="drawing-duel-timer" role="timer" aria-label={copy.timer}>{Math.floor(timeLeft / 60).toString().padStart(2, "0")}:{(timeLeft % 60).toString().padStart(2, "0")}</div>
-          {clueMode === "draw" ? <svg className="drawing-duel-canvas drawing-duel-readonly" viewBox="0 0 600 360" role="img" aria-label={fa ? "نقاشی بازیکن اول" : "Player one's drawing"}><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />{strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg> : <div className="coop-round-result">{textClue}</div>}
+          {clueMode === "draw" ? <div className="drawing-duel-canvas drawing-duel-readonly" role="img" aria-label={fa ? "نقاشی بازیکن اول" : "Player one's drawing"}><svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />{strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg></div> : <div className="coop-round-result">{textClue}</div>}
           <label>{copy.guess}
             <input value={guess} onChange={(event) => setGuess(event.target.value)} placeholder={copy.guessPlaceholder} maxLength={80} onKeyDown={(event) => { if (event.key === "Enter") submitGuess(); }} />
           </label>
