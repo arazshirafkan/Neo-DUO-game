@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("Escape Together separates clues, supports hints and restores room progress", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.removeItem("araz-duo:escape-together:v1");
+    if (sessionStorage.getItem("escape-test-initialized") !== "true") {
+      localStorage.removeItem("araz-duo:escape-together:v1");
+      sessionStorage.setItem("escape-test-initialized", "true");
+    }
     localStorage.setItem("araz-duo:settings", JSON.stringify({
       schemaVersion: 2,
       data: { locale: "en", theme: "system", soundEnabled: true, motion: "system", favoriteGameIds: [], onboardingCompleted: true },
