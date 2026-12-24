@@ -34,7 +34,7 @@ export function MemoryPartnersPage() {
     won: fa ? "همه جفت‌ها را پیدا کردید. کار تیمی عالی بود!" : "You found every pair. Excellent teamwork!",
     rematch: fa ? "بازی دوباره" : "Play again",
     reveal: fa ? "نمایش کارت" : "Reveal card",
-    matchedCard: fa ? "جفت پیدا شده" : "Matched pair",
+    matchedCard: fa ? "کارت آشکارشده" : "Visible card",
   };
   const start = () => {
     const nextSeed = seed + 1;
@@ -61,7 +61,7 @@ export function MemoryPartnersPage() {
         <button type="button" className="button button-primary" onClick={start}>{copy.start}</button>
       </div>}
       {game && <div className="coop-game-panel">
-        <div className="memory-progress">
+        <div className="memory-progress" role="status" aria-live="polite">
           <span>{copy.moves}: {game.moves}</span>
           <span>{copy.matched}: {game.matchedPairIds.length} / {game.cards.length / 2}</span>
         </div>
