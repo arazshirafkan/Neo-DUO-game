@@ -16,7 +16,7 @@ test("Reaction Duel completes five reaction attempts for each player", async ({ 
   const pad = page.locator(".reaction-pad");
 
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    await expect(pad).toHaveAttribute("aria-label", /waiting for signal/i);
+    await expect(pad).toHaveAttribute("aria-label", /wait for green/i);
     await page.clock.fastForward(3_100);
     await expect(pad).toHaveAttribute("aria-label", /tap now/i);
     await pad.click();
