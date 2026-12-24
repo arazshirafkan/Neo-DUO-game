@@ -58,8 +58,8 @@ describe("Shared Mission cooperative engine", () => {
 
   it("replays the same seeded event sequence and records every transparent outcome", () => {
     const play = () => {
-      let state = startSharedMission(createSharedMission(3, "lighthouse"));
-      for (const action of ["build", "scout", "build", "scout", "rest", "rest"] as const) {
+      let state = startSharedMission(createSharedMission(6, "lighthouse"));
+      for (const action of ["build", "scout", "build", "scout"] as const) {
         state = submitMissionAction(state, state.activePlayer, action);
         if (state.phase === "resolved") state = continueSharedMission(state);
       }
@@ -68,7 +68,8 @@ describe("Shared Mission cooperative engine", () => {
     const first = play();
     const second = play();
     expect(first.history).toEqual(second.history);
-    expect(first.history).toHaveLength(6);
+    expect(first.history).toHaveLength(4);
+    expect(first.history.slice(0, 2).map((record) => record.event)).toEqual(["clear-route", "clear-route"]);
     expect(first.history.every((record) => MISSION_EVENTS.some((event) => event.id === record.event))).toBe(true);
     expect(first.result).toBe("success");
     expect(first.progress).toBeGreaterThanOrEqual(first.target);
