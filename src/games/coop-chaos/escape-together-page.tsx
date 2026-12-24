@@ -82,7 +82,10 @@ export function EscapeTogetherPage() {
   const rooms = session ? getEscapeRooms(session.difficulty) : [];
   const score = session ? getEscapeScore(session) : 0;
 
-  const start = () => setSession(startEscapeSession(createEscapeSession(difficulty)));
+  const start = () => {
+    setRestored(false);
+    setSession(startEscapeSession(createEscapeSession(difficulty)));
+  };
   const update = (transform: (state: EscapeSessionState) => EscapeSessionState) => {
     setSession((current) => current ? transform(current) : current);
   };
@@ -143,7 +146,7 @@ export function EscapeTogetherPage() {
         {session.phase === "complete" && <>
           <h2>{copy.complete}</h2>
           <p>{copy.score}: {score}</p>
-          <button type="button" className="button button-primary" onClick={() => setSession(null)}><RefreshCw size={16} />{copy.restart}</button>
+          <button type="button" className="button button-primary" onClick={() => { setRestored(false); setSession(null); }}><RefreshCw size={16} />{copy.restart}</button>
         </>}
       </div>}
       {loaded && restored && session && <p className="caption">{copy.progress}</p>}
