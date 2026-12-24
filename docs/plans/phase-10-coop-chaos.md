@@ -8,7 +8,7 @@
 
 - `src/games/coop-chaos/shared/seeded-random.ts` is integrated into `main` with deterministic seeded random generation, weighted selection with strict weight validation, and non-mutating seeded shuffle.
 - Unit tests cover replayability, distinct seeds, invalid seeds, weighted boundaries, zero weights, source immutability and empty/singleton decks.
-- Memory Partners: cooperative seeded card-pair matching, shared progress, explicit mismatch resolution and unit/E2E coverage.
+- Memory Partners: cooperative seeded card-pair matching, four board sizes/difficulty levels, shared or alternating-pair-turn coordination, accessible card labels, optional 60-second mode (pauses while the tab is hidden), explicit mismatch resolution and unit/E2E coverage.
 - Rock Paper Scissors Arena: private sequential choices, reveal only after both players submit, best-of match scoring and full nine-combination rule coverage.
 - PR #69 merged the first two games into `main` at `5f95e21471d7bd5c0d11fde0083bb87c08338b11`. Exact-head CI run `51543468568` passed typecheck, lint, unit tests, production build and Playwright desktop/tablet/mobile.
 - The remaining eight Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
