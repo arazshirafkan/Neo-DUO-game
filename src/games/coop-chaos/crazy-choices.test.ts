@@ -94,6 +94,21 @@ describe("Crazy Choices private two-player engine", () => {
     expect(finishCrazyChoices(state)).toBe(state);
   });
 
+  it("can skip a pending private choice and finishes when the final round is skipped", () => {
+    let state = startCrazyChoices(createCrazyChoices(21, 2));
+    state = submitCrazyChoice(state, "player-1", "a");
+    expect(state.phase).toBe("handoff");
+    state = skipCrazyRound(state);
+    expect(state.phase).toBe("player-1-selecting");
+    expect(state.round).toBe(2);
+    expect(state.choices).toEqual({});
+    expect(state.skipped).toBe(1);
+    state = skipCrazyRound(state);
+    expect(state.phase).toBe("complete");
+    expect(state.currentCard).toBeNull();
+    expect(state.skipped).toBe(2);
+  });
+
   it("can stop an active game without leaking a pending choice", () => {
     const first = submitCrazyChoice(startCrazyChoices(createCrazyChoices(17)), "player-1", "a");
     const stopped = finishCrazyChoices(first);
