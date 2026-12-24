@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Two games playable in main; eight game loops remain planned.  
+**Status:** Two game implementations added; exact-head CI and merge are pending; eight game loops remain planned.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
