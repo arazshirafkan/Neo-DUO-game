@@ -21,12 +21,24 @@ import "./coop-chaos.css";
 type TwinAxis = "horizontal" | "vertical";
 
 const ZERO_INPUT: TwinInput = { horizontal: 0, vertical: 0 };
+const BEST_SCORE_KEY = "araz-duo:twin-control:best-score";
+
+function readBestScore(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const value = Number(window.localStorage.getItem(BEST_SCORE_KEY) ?? 0);
+    return Number.isFinite(value) ? Math.max(0, value) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 export function TwinControlPage() {
   const { settings } = useAppSettings();
   const fa = settings.locale === "fa";
   const game = getGame("twin-control");
   const [state, setState] = useState<TwinControlState | null>(null);
+  const bestScore = useRef(readBestScore());
   const inputRef = useRef<TwinInput>(ZERO_INPUT);
   const pressedKeys = useRef(new Set<string>());
   const copy = {
@@ -36,6 +48,7 @@ export function TwinControlPage() {
     start: fa ? "شروع حرکت" : "Start moving",
     stage: fa ? "مرحله" : "Stage",
     score: fa ? "امتیاز" : "Score",
+    bestScore: fa ? "بهترین امتیاز محلی" : "Local best",
     health: fa ? "سلامت" : "Health",
     collisions: fa ? "برخوردها" : "Collisions",
     horizontal: fa ? "بازیکن اول · محور افقی" : "Player 1 · Horizontal axis",
@@ -127,6 +140,12 @@ export function TwinControlPage() {
   }, [state?.phase]);
 
   useEffect(() => {
+    if (state?.phase !== "complete" || state.score <= bestScore.current) return;
+    bestScore.current = state.score;
+    try { window.localStorage.setItem(BEST_SCORE_KEY, String(state.score)); } catch { /* Local best is optional when storage is unavailable. */ }
+  }, [state?.phase, state?.score]);
+
+  useEffect(() => {
     const onVisibilityChange = () => {
       if (document.hidden) {
         setTwinInput(ZERO_INPUT);
@@ -162,7 +181,7 @@ export function TwinControlPage() {
       {state && stage && <div className="coop-game-panel">
         <div className="coop-round-topline">
           <span>{copy.stage}: {state.stageIndex + 1} / {state.stages.length} · {stage.title[settings.locale]}</span>
-          <span>{copy.score}: {state.score}</span>
+          <span>{copy.score}: {state.score} · {copy.bestScore}: {Math.max(bestScore.current, state.score)}</span>
         </div>
         <div className="coop-round-topline">
           <span>{copy.health}: {"♥".repeat(state.health)}{"♡".repeat(3 - state.health)}</span>
