@@ -62,7 +62,7 @@ export function MemoryPartnersPage() {
   const isTimeUp = Boolean(game && game.phase === "playing" && timeLimit > 0 && timeLeft <= 0);
 
   useEffect(() => {
-    if (!game || game.phase !== "playing" || timeLimit === 0) return;
+    if (!game || game.phase !== "playing" || timeLimit === 0 || timerRun === 0) return;
     let previous = Date.now();
     let timer = 0;
     timer = window.setInterval(() => {
