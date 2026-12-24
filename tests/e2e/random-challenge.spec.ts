@@ -44,5 +44,5 @@ test("Random Challenge filters categories and provides Persian accessible altern
   await page.getByLabel("دسته‌بندی").selectOption("movement");
   await page.getByRole("button", { name: /شروع چالش‌ها/i }).click();
   await page.getByText("جایگزین دسترس‌پذیر").click();
-  await expect(page.getByText(/به‌جای اشاره از نگاه|از نگاه، حرکت کوچک انگشت/i)).toBeVisible();
+  await expect(page.getByText(/از مهره کاغذی|از نگاه، حرکت کوچک انگشت/i)).toBeVisible();
 });
