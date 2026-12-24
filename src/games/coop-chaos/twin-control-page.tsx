@@ -1,142 +1,232 @@
-import { useState } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Pause, Play, RefreshCw } from "lucide-react";
 import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import {
-  chooseTwinLane,
-  chooseTwinSystem,
+  TWIN_GOAL_X,
   createTwinControl,
-  getTwinHazard,
   getTwinResult,
-  nextTwinSector,
-  passTwinControl,
+  getTwinStage,
+  nextTwinStage,
+  pauseTwinControl,
+  resumeTwinControl,
   startTwinControl,
+  stepTwinControl,
+  type TwinAxisInput,
   type TwinControlState,
-  type TwinLane,
-  type TwinSystem,
+  type TwinInput,
 } from "./twin-control";
 import "./coop-chaos.css";
 
-const LANES: readonly TwinLane[] = ["left", "center", "right"];
-const SYSTEMS: readonly TwinSystem[] = ["shield", "scan", "boost"];
+type TwinAxis = "horizontal" | "vertical";
+
+const ZERO_INPUT: TwinInput = { horizontal: 0, vertical: 0 };
+const BEST_SCORE_KEY = "araz-duo:twin-control:best-score";
+
+function readBestScore(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const value = Number(window.localStorage.getItem(BEST_SCORE_KEY) ?? 0);
+    return Number.isFinite(value) ? Math.max(0, value) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 export function TwinControlPage() {
   const { settings } = useAppSettings();
   const fa = settings.locale === "fa";
   const game = getGame("twin-control");
   const [state, setState] = useState<TwinControlState | null>(null);
+  const bestScore = useRef(readBestScore());
+  const inputRef = useRef<TwinInput>(ZERO_INPUT);
+  const pressedKeys = useRef(new Set<string>());
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
-    setup: fa ? "یک وسیله، دو کنترل‌کننده" : "One machine. Two controllers.",
-    intro: fa ? "بازیکن اول مسیر را هدایت می‌کند و بازیکن دوم سیستم مناسب را انتخاب می‌کند. برای عبور از پنج منطقه، هماهنگ تصمیم بگیرید." : "Player one steers the route. Player two operates the machine systems. Coordinate your decisions to cross five sectors.",
-    start: fa ? "شروع مأموریت" : "Start mission",
-    sector: fa ? "منطقه" : "Sector",
-    health: fa ? "سلامت وسیله" : "Machine health",
-    score: fa ? "امتیاز تیم" : "Team score",
-    hazard: fa ? "مانع پیش رو" : "Upcoming hazard",
-    navigator: fa ? "بازیکن اول · هدایتگر" : "Player 1 · Navigator",
-    engineer: fa ? "بازیکن دوم · مهندس سیستم" : "Player 2 · Systems engineer",
-    chooseLane: fa ? "مسیر حرکت را انتخاب کن" : "Choose the route",
+    setup: fa ? "یک آواتار، دو کنترل‌کننده" : "One avatar, two controllers",
+    intro: fa ? "بازیکن اول فقط محور افقی را کنترل می‌کند و بازیکن دوم فقط محور عمودی را. هم‌زمان حرکت کنید، از موانع دوری کنید و به خروجی هر مرحله برسید." : "Player one controls only the horizontal axis; player two controls only the vertical axis. Move together, avoid obstacles and reach each stage exit.",
+    start: fa ? "شروع حرکت" : "Start moving",
+    stage: fa ? "مرحله" : "Stage",
+    score: fa ? "امتیاز" : "Score",
+    bestScore: fa ? "بهترین امتیاز محلی" : "Local best",
+    health: fa ? "سلامت" : "Health",
+    collisions: fa ? "برخوردها" : "Collisions",
+    horizontal: fa ? "بازیکن اول · محور افقی" : "Player 1 · Horizontal axis",
+    vertical: fa ? "بازیکن دوم · محور عمودی" : "Player 2 · Vertical axis",
     left: fa ? "چپ" : "Left",
-    center: fa ? "مرکز" : "Center",
     right: fa ? "راست" : "Right",
-    handoff: fa ? "نوبت مهندس سیستم" : "Systems engineer's turn",
-    handoffBody: fa ? "انتخاب مسیر ثبت شد. دستگاه را به بازیکن دوم بدهید تا سیستم مناسب را انتخاب کند." : "The route is locked in. Pass the device to player two to operate the systems.",
-    continue: fa ? "تحویل گرفتم" : "Take control",
-    chooseSystem: fa ? "سیستم مناسب را فعال کن" : "Choose a system",
-    shield: fa ? "سپر" : "Shield",
-    scan: fa ? "اسکن" : "Scan",
-    boost: fa ? "شتاب" : "Boost",
-    shieldHint: fa ? "ضربه و برخورد را مهار می‌کند." : "Absorbs impact and stabilizes crossings.",
-    scanHint: fa ? "سیگنال‌ها و الگوهای پنهان را می‌خواند." : "Reads hidden signals and patterns.",
-    boostHint: fa ? "از مسیرهای انرژی و پنجره‌های زمانی عبور می‌کند." : "Crosses energy gates and timed openings.",
-    resolved: fa ? "نتیجه همکاری" : "Team result",
-    avoided: fa ? "مسیر خطر را دور زدید. عبور امن!" : "You avoided the hazard. Safe passage!",
-    overcome: fa ? "هماهنگی عالی! مانع را با موفقیت پشت سر گذاشتید." : "Perfect coordination! You overcame the hazard.",
-    hit: fa ? "انتخاب سیستم مناسب نبود و وسیله آسیب دید." : "The system was not the right match. The machine took damage.",
-    next: fa ? "منطقه بعدی" : "Next sector",
-    success: fa ? "مأموریت با موفقیت تمام شد!" : "Mission complete!",
-    successBody: fa ? "با همکاری هم از تمام مناطق عبور کردید." : "You coordinated every sector and made it through together.",
-    failed: fa ? "وسیله از کار افتاد" : "The machine broke down",
-    failedBody: fa ? "سلامت وسیله تمام شد. مسیر دیگری انتخاب کنید و دوباره تلاش کنید." : "The machine ran out of health. Try a different route and coordinate your systems.",
+    up: fa ? "بالا" : "Up",
+    down: fa ? "پایین" : "Down",
+    keyboard: fa ? "صفحه‌کلید: A/D یا ←/→ برای بازیکن اول؛ W/S یا ↑/↓ برای بازیکن دوم." : "Keyboard: A/D or ←/→ for player one; W/S or ↑/↓ for player two.",
+    touch: fa ? "روی دکمه‌ها نگه دارید تا آواتار حرکت کند." : "Hold the touch buttons to move the avatar.",
+    pause: fa ? "مکث" : "Pause",
+    resume: fa ? "ادامه" : "Resume",
+    paused: fa ? "بازی مکث شده است." : "Game paused.",
+    next: fa ? "مرحله بعد" : "Next stage",
+    stageComplete: fa ? "مرحله با موفقیت تمام شد!" : "Stage cleared!",
+    success: fa ? "هر سه مرحله را با همکاری تمام کردید!" : "You cleared every stage together!",
+    failed: fa ? "سه برخورد! وسیله از کار افتاد." : "Three collisions! The machine broke down.",
     retry: fa ? "تلاش دوباره" : "Try again",
-    rules: fa ? "هر منطقه یک مسیر خطرناک و یک پاسخ سیستمی مناسب دارد. می‌توانید مسیر خطر را دور بزنید یا با سیستم درست از آن عبور کنید." : "Every sector has one hazardous lane and one matching system response. Avoid the lane or coordinate the correct system to overcome it.",
-    resultScore: fa ? "امتیاز نهایی" : "Final score",
-    resultHealth: fa ? "سلامت باقی‌مانده" : "Health remaining",
+    rules: fa ? "برخورد با مانع یک واحد سلامت کم می‌کند و آواتار به نقطه شروع برمی‌گردد. برای رسیدن به خروجی، هر دو محور را با هم هماهنگ کنید." : "A collision costs one health and returns the avatar to the start. Coordinate both axes to reach the exit.",
+    ticks: fa ? "گام‌های حرکت" : "Movement ticks",
+    goal: fa ? "خروجی" : "Exit",
   };
-  const laneName = (lane: TwinLane) => lane === "left" ? copy.left : lane === "center" ? copy.center : copy.right;
-  const systemName = (system: TwinSystem) => system === "shield" ? copy.shield : system === "scan" ? copy.scan : copy.boost;
-  const systemHint = (system: TwinSystem) => system === "shield" ? copy.shieldHint : system === "scan" ? copy.scanHint : copy.boostHint;
+  const setTwinInput = (next: TwinInput) => {
+    inputRef.current = next;
+  };
+  const setAxis = (axis: TwinAxis, value: TwinAxisInput) => {
+    setTwinInput({ ...inputRef.current, [axis]: value });
+  };
   const update = (transform: (current: TwinControlState) => TwinControlState) => setState((current) => current ? transform(current) : current);
-  const start = () => setState(startTwinControl(createTwinControl(Date.now() >>> 0)));
-  const hazard = state ? getTwinHazard(state) : null;
+  const start = () => {
+    setTwinInput(ZERO_INPUT);
+    pressedKeys.current.clear();
+    setState(startTwinControl(createTwinControl(Date.now() >>> 0, 3)));
+  };
+  const stage = state ? getTwinStage(state) : null;
   const result = state ? getTwinResult(state) : null;
-  const lastResult = state?.history[state.history.length - 1];
+
+  useEffect(() => {
+    const readKeys = () => {
+      const keys = pressedKeys.current;
+      const horizontal: TwinAxisInput = keys.has("a") || keys.has("arrowleft") ? -1 : keys.has("d") || keys.has("arrowright") ? 1 : 0;
+      const vertical: TwinAxisInput = keys.has("w") || keys.has("arrowup") ? -1 : keys.has("s") || keys.has("arrowdown") ? 1 : 0;
+      inputRef.current = { horizontal, vertical };
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (!["a", "d", "w", "s", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(key)) return;
+      event.preventDefault();
+      pressedKeys.current.add(key);
+      readKeys();
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      pressedKeys.current.delete(event.key.toLowerCase());
+      readKeys();
+    };
+    const onBlur = () => {
+      pressedKeys.current.clear();
+      setTwinInput(ZERO_INPUT);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      pressedKeys.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state?.phase !== "playing") return;
+    let frame = 0;
+    let previousTime = 0;
+    let accumulator = 0;
+    const tickMs = 100;
+    const loop = (time: number) => {
+      if (previousTime === 0) previousTime = time;
+      accumulator += Math.min(100, time - previousTime);
+      previousTime = time;
+      while (accumulator >= tickMs) {
+        setState((current) => current ? stepTwinControl(current, inputRef.current) : current);
+        accumulator -= tickMs;
+      }
+      frame = window.requestAnimationFrame(loop);
+    };
+    frame = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(frame);
+  }, [state?.phase]);
+
+  useEffect(() => {
+    if (state?.phase !== "complete" || state.score <= bestScore.current) return;
+    bestScore.current = state.score;
+    try { window.localStorage.setItem(BEST_SCORE_KEY, String(state.score)); } catch { /* Local best is optional when storage is unavailable. */ }
+  }, [state?.phase, state?.score]);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        setTwinInput(ZERO_INPUT);
+        pressedKeys.current.clear();
+        setState((current) => current ? pauseTwinControl(current) : current);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
+
+  const setTouchAxis = (axis: TwinAxis, value: TwinAxisInput) => ({
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setAxis(axis, value); },
+    onPointerUp: () => setAxis(axis, 0),
+    onPointerCancel: () => setAxis(axis, 0),
+    onLostPointerCapture: () => setAxis(axis, 0),
+  });
 
   if (!game) return null;
   return (
     <section className="coop-game page-stack" aria-labelledby="coop-game-title">
       <a className="back-link" href="#/games"><ArrowLeft size={16} />{copy.back}</a>
       <header className="coop-game-header">
-        <span className="eyebrow">{fa ? "همکاری دونفره · هماهنگی" : "CO-OP · COORDINATION"}</span>
+        <span className="eyebrow">{fa ? "همکاری دونفره · کنترل هم‌زمان" : "CO-OP · SHARED CONTROL"}</span>
         <h1 id="coop-game-title">{game.title[settings.locale]}</h1>
         <p>{game.description[settings.locale]}</p>
       </header>
       {!state && <div className="coop-game-panel">
         <h2>{copy.setup}</h2><p>{copy.intro}</p><p>{copy.rules}</p>
+        <p>{copy.keyboard}</p><p>{copy.touch}</p>
         <button type="button" className="button button-primary" onClick={start}>{copy.start}</button>
       </div>}
-      {state && <div className="coop-game-panel">
-        <div className="memory-progress" aria-live="polite">
-          <span>{copy.sector}: {Math.min(state.sector, state.sectors.length)} / {state.sectors.length}</span>
-          <span>{copy.score}: {state.score}</span>
-          <span>{copy.health}: {"♥".repeat(state.health)}{"♡".repeat(3 - state.health)}</span>
+      {state && stage && <div className="coop-game-panel">
+        <div className="coop-round-topline">
+          <span>{copy.stage}: {state.stageIndex + 1} / {state.stages.length} · {stage.title[settings.locale]}</span>
+          <span>{copy.score}: {state.score} · {copy.bestScore}: {Math.max(bestScore.current, state.score)}</span>
         </div>
-        {hazard && state.phase !== "complete" && state.phase !== "failed" && <div className="coop-round-result">
-          <span className="eyebrow">{copy.hazard}</span>
-          <h2>{hazard.title[settings.locale]}</h2>
-          <p>{hazard.description[settings.locale]}</p>
+        <div className="coop-round-topline">
+          <span>{copy.health}: {"♥".repeat(state.health)}{"♡".repeat(3 - state.health)}</span>
+          <span>{copy.collisions}: {state.collisions}</span>
+        </div>
+        <div className="twin-arena" role="img" aria-label={fa ? "میدان حرکت آواتار مشترک" : "Shared avatar movement arena"}>
+          <div className="twin-goal" style={{ left: `${TWIN_GOAL_X}%`, top: `${stage.goalY}%` }} aria-label={copy.goal}>◎</div>
+          {stage.obstacles.map((obstacle) => <span key={obstacle.id} className="twin-obstacle" style={{ left: `${obstacle.x}%`, top: `${obstacle.y}%`, width: `${obstacle.radius * 2}%`, height: `${obstacle.radius * 2}%` }} aria-hidden="true" />)}
+          <span className="twin-avatar" style={{ left: `${state.x}%`, top: `${state.y}%` }} aria-label="Shared avatar">◆</span>
+        </div>
+        <div className="twin-controls-grid">
+          <section className="twin-control-group" aria-label={copy.horizontal}>
+            <h3>{copy.horizontal}</h3>
+            <div className="twin-control-buttons">
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.left} {...setTouchAxis("horizontal", -1)}>←</button>
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.right} {...setTouchAxis("horizontal", 1)}>→</button>
+            </div>
+          </section>
+          <section className="twin-control-group" aria-label={copy.vertical}>
+            <h3>{copy.vertical}</h3>
+            <div className="twin-control-buttons">
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.up} {...setTouchAxis("vertical", -1)}>↑</button>
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.down} {...setTouchAxis("vertical", 1)}>↓</button>
+            </div>
+          </section>
+        </div>
+        <p className="memory-progress">{copy.keyboard} {copy.touch}</p>
+        {state.phase === "playing" && <button type="button" className="button button-secondary" onClick={() => { setTwinInput(ZERO_INPUT); pressedKeys.current.clear(); update(pauseTwinControl); }}><Pause size={16} />{copy.pause}</button>}
+        {state.phase === "paused" && <div className="coop-game-handoff" role="status">
+          <h2>{copy.paused}</h2>
+          <button type="button" className="button button-primary" onClick={() => { setTwinInput(ZERO_INPUT); pressedKeys.current.clear(); update(resumeTwinControl); }}><Play size={16} />{copy.resume}</button>
         </div>}
-        {state.phase === "navigator-selecting" && <>
-          <h2>{copy.navigator}</h2><p>{copy.chooseLane}</p>
-          <div className="coop-choice-grid twin-lane-grid">
-            {LANES.map((lane) => <button key={lane} type="button" className="coop-choice" onClick={() => update((current) => chooseTwinLane(current, lane))}>
-              <span aria-hidden="true">{lane === "left" ? "⬅️" : lane === "center" ? "⬆️" : "➡️"}</span><strong>{laneName(lane)}</strong>
-            </button>)}
-          </div>
-        </>}
-        {state.phase === "handoff" && <div className="coop-game-handoff" role="status">
-          <h2>{copy.handoff}</h2><p>{copy.handoffBody}</p>
-          <button type="button" className="button button-primary" onClick={() => update(passTwinControl)}>{copy.continue}</button>
+        {state.phase === "stage-complete" && <div className="coop-round-result" role="status">
+          <h2>{copy.stageComplete}</h2>
+          <p>{copy.score}: {state.score} · {copy.ticks}: {state.totalTicks}</p>
+          <button type="button" className="button button-primary" onClick={() => update(nextTwinStage)}>{copy.next}</button>
         </div>}
-        {state.phase === "engineer-selecting" && <>
-          <h2>{copy.engineer}</h2><p>{copy.chooseSystem}</p>
-          <div className="coop-choice-grid">
-            {SYSTEMS.map((system) => <button key={system} type="button" className="coop-choice" onClick={() => update((current) => chooseTwinSystem(current, system))}>
-              <span aria-hidden="true">{system === "shield" ? "🛡️" : system === "scan" ? "📡" : "⚡"}</span>
-              <strong>{systemName(system)}</strong><small>{systemHint(system)}</small>
-            </button>)}
-          </div>
-        </>}
-        {state.phase === "resolved" && lastResult && <>
-          <h2>{copy.resolved}</h2>
-          <div className="coop-round-result" role="status">
-            <p>{lastResult.outcome === "avoided" ? copy.avoided : lastResult.outcome === "overcome" ? copy.overcome : copy.hit}</p>
-            <p>{copy.resultScore}: +{lastResult.points}</p>
-            <p>{copy.health}: {lastResult.health} / 3</p>
-          </div>
-          <button type="button" className="button button-primary" onClick={() => update(nextTwinSector)}>{copy.next}</button>
-        </>}
-        {result === "success" && <>
-          <h2>{copy.success}</h2><p>{copy.successBody}</p>
-          <div className="coop-round-result">{copy.resultScore}: {state.score} · {copy.resultHealth}: {state.health} / 3</div>
+        {result === "success" && <div className="coop-round-result" role="status">
+          <h2>{copy.success}</h2><p>{copy.score}: {state.score} · {copy.ticks}: {state.totalTicks}</p>
           <button type="button" className="button button-primary" onClick={start}><RefreshCw size={16} />{copy.retry}</button>
-        </>}
-        {result === "needs-retry" && <>
-          <h2>{copy.failed}</h2><p>{copy.failedBody}</p>
-          <div className="coop-round-result">{copy.resultScore}: {state.score}</div>
+        </div>}
+        {result === "needs-retry" && <div className="coop-round-result" role="status">
+          <h2>{copy.failed}</h2><p>{copy.score}: {state.score} · {copy.collisions}: {state.collisions}</p>
           <button type="button" className="button button-primary" onClick={start}><RefreshCw size={16} />{copy.retry}</button>
-        </>}
+        </div>}
       </div>}
     </section>
   );
