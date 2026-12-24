@@ -81,19 +81,24 @@ function MemoryFlashSession({
   };
 
   const chooseSymbol = (symbol: MemorySymbolId) => {
-    if (mode !== "input" || !snapshot.currentPlayerId || !state) return;
+    const current = session.snapshot();
+    const currentPlayerId = current.currentPlayerId;
+    const currentSequence = current.state?.sequence;
+    if (mode !== "input" || current.status !== "playing" || !currentPlayerId || !currentSequence) return;
     const next = [...input, symbol];
     setInput(next);
     const index = next.length - 1;
-    if (sequence[index] !== symbol) {
-      const completedAttempt = [...next, ...sequence.slice(next.length)];
-      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", sequence: completedAttempt });
+    if (currentSequence[index] !== symbol) {
+      const completedAttempt = [...next, ...currentSequence.slice(next.length)];
+      const result = session.applyAction(currentPlayerId, { type: "complete-sequence", sequence: completedAttempt });
+      if (!result.ok) return;
       setCorrect(false);
       setMode("result");
       return;
     }
-    if (next.length === sequence.length) {
-      session.applyAction(snapshot.currentPlayerId, { type: "complete-sequence", sequence: next });
+    if (next.length === currentSequence.length) {
+      const result = session.applyAction(currentPlayerId, { type: "complete-sequence", sequence: next });
+      if (!result.ok) return;
       setCorrect(true);
       setMode("result");
     }
