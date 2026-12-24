@@ -107,8 +107,9 @@ export function DrawingDuelPage() {
   const appendPoint = (point: Point) => setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { points: [...stroke.points, point] } : stroke));
   const beginStroke = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" || state?.phase !== "drawing" || clueMode !== "draw") return;
+    const point = pointFromCoordinates(event.clientX, event.clientY, event.currentTarget);
     setIsDrawing(true);
-    setStrokes((current) => [...current, { points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
+    setStrokes((current) => [...current, { points: [point] }]);
   };
   const continueStroke = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" || !isDrawing || state?.phase !== "drawing") return;
@@ -116,8 +117,9 @@ export function DrawingDuelPage() {
   };
   const beginMouseStroke = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (state?.phase !== "drawing" || clueMode !== "draw") return;
+    const point = pointFromCoordinates(event.clientX, event.clientY, event.currentTarget);
     setIsDrawing(true);
-    setStrokes((current) => [...current, { points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
+    setStrokes((current) => [...current, { points: [point] }]);
   };
   const continueMouseStroke = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (!isDrawing || state?.phase !== "drawing") return;
