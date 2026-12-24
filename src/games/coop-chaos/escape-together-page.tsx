@@ -23,35 +23,32 @@ import "./coop-chaos.css";
 
 const STORAGE_KEY = "araz-duo:escape-together:v1";
 
+function readSavedSession(): { session: EscapeSessionState | null; restored: boolean } {
+  try {
+    const session = restoreEscapeSession(localStorage.getItem(STORAGE_KEY));
+    return { session, restored: Boolean(session) };
+  } catch {
+    return { session: null, restored: false };
+  }
+}
+
 export function EscapeTogetherPage() {
   const { settings } = useAppSettings();
   const fa = settings.locale === "fa";
   const gameDefinition = getGame("escape-together");
   const [difficulty, setDifficulty] = useState<EscapeDifficulty>("quick");
-  const [session, setSession] = useState<EscapeSessionState | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [restored, setRestored] = useState(false);
+  const [initialSession] = useState(readSavedSession);
+  const [session, setSession] = useState<EscapeSessionState | null>(() => initialSession.session);
+  const [restored, setRestored] = useState(() => initialSession.restored);
 
   useEffect(() => {
-    try {
-      const saved = restoreEscapeSession(localStorage.getItem(STORAGE_KEY));
-      setSession(saved);
-      setRestored(Boolean(saved));
-    } catch {
-      setSession(null);
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
     try {
       if (session) localStorage.setItem(STORAGE_KEY, serializeEscapeSession(session));
       else localStorage.removeItem(STORAGE_KEY);
     } catch {
       // The room remains playable in memory if browser storage is unavailable.
     }
-  }, [session, loaded]);
+  }, [session]);
 
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
@@ -149,7 +146,7 @@ export function EscapeTogetherPage() {
           <button type="button" className="button button-primary" onClick={() => { setRestored(false); setSession(null); }}><RefreshCw size={16} />{copy.restart}</button>
         </>}
       </div>}
-      {loaded && restored && session && <p className="caption">{copy.progress}</p>}
+      {restored && session && <p className="caption">{copy.progress}</p>}
     </section>
   );
 }
