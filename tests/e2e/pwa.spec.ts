@@ -32,7 +32,11 @@ test("precaches the app so a returning player can reload while offline", async (
     return Boolean(registration?.active);
   }, null, { timeout: 20_000 });
 
-  await page.reload();
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    if (await page.evaluate(() => navigator.serviceWorker.controller !== null)) break;
+  }
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 10_000 });
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { name: /good times/i })).toBeVisible();
