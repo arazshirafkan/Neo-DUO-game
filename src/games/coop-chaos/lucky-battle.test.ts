@@ -27,6 +27,21 @@ describe("Lucky Battle deterministic local rules", () => {
     expect(LUCKY_EVENTS.reduce((sum, event) => sum + event.weight, 0)).toBe(13);
   });
 
+  it("keeps weighted event frequencies within a deterministic sanity band", () => {
+    const samples = 13_000;
+    const counts = new Map<string, number>();
+    for (let seed = 0; seed < samples; seed += 1) {
+      const event = getLuckyEvent(startLuckyBattle(createLuckyBattle(seed)));
+      expect(event).not.toBeNull();
+      counts.set(event!.id, (counts.get(event!.id) ?? 0) + 1);
+    }
+    for (const event of LUCKY_EVENTS) {
+      const observed = (counts.get(event.id) ?? 0) / samples;
+      const expected = event.weight / 13;
+      expect(Math.abs(observed - expected)).toBeLessThan(0.025);
+    }
+  });
+
   it("keeps player one's action hidden through the handoff", () => {
     const started = startLuckyBattle(createLuckyBattle(42));
     const first = submitLuckyAction(started, "player-1", "boost");
