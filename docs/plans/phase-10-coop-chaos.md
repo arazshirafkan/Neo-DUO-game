@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Shared deterministic-randomness foundation integrated; game-specific gameplay not started.  
+**Status:** Two games playable in main; eight game loops remain planned.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
