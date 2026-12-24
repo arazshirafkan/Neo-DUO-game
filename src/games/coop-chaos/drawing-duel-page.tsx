@@ -77,7 +77,7 @@ export function DrawingDuelPage() {
   };
   const update = (transform: (current: DrawingDuelState) => DrawingDuelState) => setState((current) => current ? transform(current) : current);
   const prompt = state ? getDrawingPrompt(state) : null;
-  const lastRound = state?.phase === "revealed";
+  const lastRound = state?.phase === "revealed" || (state?.phase === "guessing" && timeLeft === 0);
   const start = () => {
     setState(startDrawingDuel(createDrawingDuel(Date.now() >>> 0, 5)));
     setStrokes([]);
@@ -86,11 +86,6 @@ export function DrawingDuelPage() {
     setWrongGuess(false);
     setTimeLeft(ROUND_SECONDS);
   };
-
-  useEffect(() => {
-    if (state?.phase !== "guessing" || timeLeft > 0) return;
-    setState((current) => current ? revealDrawingAnswer(current, "time-up") : current);
-  }, [state?.phase, timeLeft]);
 
   useEffect(() => {
     if (state?.phase !== "guessing" || timeLeft <= 0) return;
@@ -137,7 +132,11 @@ export function DrawingDuelPage() {
     else { setWrongGuess(false); setState(next); }
   };
   const nextRound = () => {
-    update(nextDrawingRound);
+    setState((current) => {
+      if (!current) return current;
+      const revealed = current.phase === "guessing" && timeLeft === 0 ? revealDrawingAnswer(current, "time-up") : current;
+      return nextDrawingRound(revealed);
+    });
     setStrokes([]);
     setTextClue("");
     setGuess("");
@@ -189,7 +188,7 @@ export function DrawingDuelPage() {
           <h2>{copy.handoff}</h2><p>{copy.handoffBody}</p>
           <button type="button" className="button button-primary" onClick={beginGuess}>{copy.beginGuess}</button>
         </div>}
-        {state.phase === "guessing" && <>
+        {state.phase === "guessing" && timeLeft > 0 && <>
           <h2>{copy.guesser}</h2>
           <div className="drawing-duel-timer" role="timer" aria-label={copy.timer}>{Math.floor(timeLeft / 60).toString().padStart(2, "0")}:{(timeLeft % 60).toString().padStart(2, "0")}</div>
           {clueMode === "draw" ? <svg className="drawing-duel-canvas drawing-duel-readonly" viewBox="0 0 600 360" role="img" aria-label={fa ? "نقاشی بازیکن اول" : "Player one's drawing"}><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />{strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg> : <div className="coop-round-result">{textClue}</div>}
@@ -207,9 +206,9 @@ export function DrawingDuelPage() {
         {lastRound && <>
           <h2>{copy.answer}: {prompt.text[settings.locale]}</h2>
           <div className="coop-round-result" role="status">
-            {state.outcome === "correct" ? copy.correct : state.outcome === "time-up" ? copy.timeUp : copy.skipped}
+            {state.outcome === "correct" ? copy.correct : state.outcome === "time-up" || timeLeft === 0 ? copy.timeUp : copy.skipped}
           </div>
-          {state.phase === "revealed" && <button type="button" className="button button-primary" onClick={nextRound}>{copy.next}</button>}
+          {(state.phase === "revealed" || timeLeft === 0) && <button type="button" className="button button-primary" onClick={nextRound}>{copy.next}</button>}
         </>}
         {state.phase === "complete" && <>
           <h2>{copy.complete}</h2>
