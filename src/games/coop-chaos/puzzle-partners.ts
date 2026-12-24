@@ -85,7 +85,6 @@ const ROUNDS: readonly PuzzleRound[] = [
   },
 ];
 
-const PHASES: readonly PuzzlePhase[] = ["ready", "clue", "handoff", "solve", "solved", "complete"];
 
 export function getPuzzleRounds(difficulty: PuzzleDifficulty): readonly PuzzleRound[] {
   return difficulty === "quick" ? ROUNDS.slice(0, 3) : ROUNDS;
