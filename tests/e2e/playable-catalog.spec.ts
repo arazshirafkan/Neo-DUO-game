@@ -18,6 +18,7 @@ const shippedGameIds = [
   "puzzle-partners",
   "memory-partners",
   "rock-paper-scissors-arena",
+  "lucky-battle",
   "backgammon",
   "ludo",
   "chess",
