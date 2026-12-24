@@ -75,6 +75,7 @@ export function reduceSocialSession(
       return { ...state, phase: "revealed" };
     case "skip":
       if (state.phase !== "answering") return state;
+      if (state.round >= state.rounds) return { ...state, phase: "finished", currentCard: null, answers: {}, skipped: state.skipped + 1 };
       return drawNext({ ...state, skipped: state.skipped + 1 }, action.cards, action.random);
     case "next":
       if (state.phase !== "revealed") return state;
