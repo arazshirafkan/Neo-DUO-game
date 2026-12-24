@@ -66,7 +66,7 @@ export function MemoryPartnersPage() {
           <span>{copy.matched}: {game.matchedPairIds.length} / {game.cards.length / 2}</span>
         </div>
         {game.phase === "won" ? <><h2>{copy.won}</h2><button type="button" className="button button-primary" onClick={start}><RefreshCw size={16} />{copy.rematch}</button></> : <>
-          <div className="memory-card-grid" aria-label={fa ? "صفحه کارت‌ها" : "Memory card board"}>
+          <div className="memory-card-grid" role="group" aria-label={fa ? "صفحه کارت‌ها" : "Memory card board"}>
             {game.cards.map((card, index) => {
               const visible = isMemoryCardVisible(game, card);
               return <button key={card.id} type="button" className="memory-card" aria-label={visible ? (copy.matchedCard + " " + (index + 1) + ": " + card.symbol) : (copy.reveal + " " + (index + 1))} aria-pressed={visible} disabled={visible || game.openCardIds.length === 2} onClick={() => setGame((current) => current ? flipMemoryCard(current, card.id) : current)}>
