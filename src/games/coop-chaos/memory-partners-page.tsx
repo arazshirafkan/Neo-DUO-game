@@ -59,10 +59,11 @@ export function MemoryPartnersPage() {
     expert: fa ? "۱۲ جفت · حرفه‌ای" : "12 pairs · Expert",
   };
   const playerName = (player: MemoryPlayer) => player === "player-1" ? copy.player1 : copy.player2;
-  const isTimeUp = Boolean(game && game.phase === "playing" && timeLimit > 0 && timeLeft <= 0);
+  const gamePhase = game?.phase;
+  const isTimeUp = Boolean(game && gamePhase === "playing" && timeLimit > 0 && timeLeft <= 0);
 
   useEffect(() => {
-    if (!game || game.phase !== "playing" || timeLimit === 0 || timerRun === 0) return;
+    if (gamePhase !== "playing" || timeLimit === 0 || timerRun === 0) return;
     let previous = Date.now();
     let timer = 0;
     timer = window.setInterval(() => {
@@ -83,7 +84,7 @@ export function MemoryPartnersPage() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [game?.phase, timeLimit, timerRun]);
+  }, [gamePhase, timeLimit, timerRun]);
 
   const start = () => {
     const nextSeed = seed + 1;
