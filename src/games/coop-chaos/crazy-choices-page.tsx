@@ -3,6 +3,7 @@ import { ArrowLeft, RefreshCw, SkipForward, Square } from "lucide-react";
 import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import {
+  CRAZY_CHOICE_CARDS,
   continueCrazyHandoff,
   createCrazyChoices,
   finishCrazyChoices,
