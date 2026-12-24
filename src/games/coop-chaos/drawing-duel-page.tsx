@@ -124,6 +124,10 @@ export function DrawingDuelPage() {
     appendPoint(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
   };
   const finishStroke = () => setIsDrawing(false);
+  const addTapPoint = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (state?.phase !== "drawing" || clueMode !== "draw" || strokes.length > 0) return;
+    setStrokes([{ points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
+  };
   const pathFor = (stroke: Stroke) => stroke.points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
   const pass = () => {
     setIsDrawing(false);
@@ -183,7 +187,7 @@ export function DrawingDuelPage() {
           <h2>{copy.artist}</h2>
           <div className="coop-round-result"><span className="eyebrow">{copy.prompt}</span><strong>{prompt.text[settings.locale]}</strong></div>
           {clueMode === "draw" ? <>
-            <div className="drawing-duel-canvas" role="img" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke} onMouseDown={beginMouseStroke} onMouseMove={continueMouseStroke} onMouseUp={finishStroke} onMouseLeave={finishStroke}>
+            <div className="drawing-duel-canvas" role="img" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke} onMouseDown={beginMouseStroke} onMouseMove={continueMouseStroke} onMouseUp={finishStroke} onMouseLeave={finishStroke} onClick={addTapPoint}>
               <svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />
               {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg>
             </div>
