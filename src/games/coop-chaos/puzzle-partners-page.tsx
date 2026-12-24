@@ -103,8 +103,8 @@ export function PuzzlePartnersPage() {
           <h2>{round.title[settings.locale]}</h2>
           <p>{copy.clue}: {playerName(roles.clueHolder)}</p>
           <div className="coop-round-result">{round.clue[settings.locale]}</div>
-          {round.kind === "sequence" && <div className="puzzle-sequence" aria-label={fa ? "توالی نمادها" : "Symbol sequence"}>{round.sequence.map((symbol, index) => <span key={index}>{symbol}{index < round.sequence.length - 1 ? " " : ""}</span>)}</div>}
-          {round.kind === "grid" && <div className="puzzle-grid" role="group" aria-label={fa ? "الگوی شبکه" : "Grid pattern"}>{Array.from({ length: 9 }, (_, index) => <span key={index} className={round.gridCells.includes(index) ? "puzzle-cell puzzle-cell-active" : "puzzle-cell"} aria-label={copy.cells + " " + (index + 1)}>{round.gridCells.includes(index) ? "●" : ""}</span>)}</div>}
+          {round.kind === "sequence" && <div className="puzzle-sequence" role="img" aria-label={round.sequence.join(" ")}>{round.sequence.map((symbol, index) => <span key={index} aria-hidden="true">{symbol}{index < round.sequence.length - 1 ? " " : ""}</span>)}</div>}
+          {round.kind === "grid" && <div className="puzzle-grid" role="group" aria-label={fa ? "الگوی شبکه" : "Grid pattern"}>{Array.from({ length: 9 }, (_, index) => <span key={index} role="img" className={round.gridCells.includes(index) ? "puzzle-cell puzzle-cell-active" : "puzzle-cell"} aria-label={copy.cells + " " + (index + 1) + (round.gridCells.includes(index) ? (fa ? " روشن" : " highlighted") : (fa ? " خالی" : " empty"))}>{round.gridCells.includes(index) ? "●" : ""}</span>)}</div>}
           <button type="button" className="button button-primary" onClick={() => update(passPuzzleClue)}>{copy.pass}</button>
         </>}
         {session.phase === "handoff" && <div className="coop-game-handoff" role="status"><h2>{playerName(roles.solver)}</h2><p>{copy.handoff}</p><button type="button" className="button button-primary" onClick={() => update(beginPuzzleSolve)}>{copy.ready}</button></div>}
