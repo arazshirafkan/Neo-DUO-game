@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Eight games are playable in `main`; Twin Control (PR #89) and Drawing Duel (PR #88) are implemented in acceptance candidates. Random Challenge PR #86 merged at `d90c3e53bcf98f6d3acff860434464925d4eb67d`; exact-head CI run `51558704683` passed all automated gates including desktop/mobile Playwright. The final two candidates require exact-head CI, merge and device-level acceptance.  
+**Status:** Eight games are playable in `main`; Twin Control (PR #89) and Drawing Duel (PR #88) are the two remaining acceptance candidates. Twin Control implements the shared-avatar physics loop with independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause. Exact-head CI and device-level acceptance remain open.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
