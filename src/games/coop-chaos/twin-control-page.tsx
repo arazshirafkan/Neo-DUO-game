@@ -39,7 +39,7 @@ export function TwinControlPage() {
   const game = getGame("twin-control");
   const [state, setState] = useState<TwinControlState | null>(null);
   const [seed, setSeed] = useState(() => Date.now() >>> 0);
-  const bestScore = useRef(readBestScore());
+  const [bestScore, setBestScore] = useState(readBestScore);
   const inputRef = useRef<TwinInput>(ZERO_INPUT);
   const pressedKeys = useRef(new Set<string>());
   const copy = {
@@ -80,6 +80,7 @@ export function TwinControlPage() {
   };
   const update = (transform: (current: TwinControlState) => TwinControlState) => setState((current) => current ? transform(current) : current);
   const start = () => {
+    if (state?.phase === "complete" && state.score > bestScore) setBestScore(state.score);
     setTwinInput(ZERO_INPUT);
     pressedKeys.current.clear();
     const nextSeed = seed;
@@ -143,10 +144,9 @@ export function TwinControlPage() {
   }, [state?.phase]);
 
   useEffect(() => {
-    if (state?.phase !== "complete" || state.score <= bestScore.current) return;
-    bestScore.current = state.score;
+    if (state?.phase !== "complete" || state.score <= bestScore) return;
     try { window.localStorage.setItem(BEST_SCORE_KEY, String(state.score)); } catch { /* Local best is optional when storage is unavailable. */ }
-  }, [state?.phase, state?.score]);
+  }, [state?.phase, state?.score, bestScore]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -184,7 +184,7 @@ export function TwinControlPage() {
       {state && stage && <div className="coop-game-panel">
         <div className="coop-round-topline">
           <span>{copy.stage}: {state.stageIndex + 1} / {state.stages.length} · {stage.title[settings.locale]}</span>
-          <span>{copy.score}: {state.score} · {copy.bestScore}: {Math.max(bestScore.current, state.score)}</span>
+          <span>{copy.score}: {state.score} · {copy.bestScore}: {Math.max(bestScore, state.score)}</span>
         </div>
         <div className="coop-round-topline">
           <span>{copy.health}: {"♥".repeat(state.health)}{"♡".repeat(3 - state.health)}</span>
