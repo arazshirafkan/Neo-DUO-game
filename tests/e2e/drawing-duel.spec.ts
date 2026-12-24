@@ -42,13 +42,17 @@ test("Drawing Duel accepts touch pointer input", async ({ page }) => {
   await canvas.scrollIntoViewIfNeeded();
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error("Drawing canvas is not visible.");
-  await canvas.evaluate((element) => {
-    const bounds = element.getBoundingClientRect();
-    const start = { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: bounds.left + bounds.width * 0.2, clientY: bounds.top + bounds.height * 0.2 };
-    const end = { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: bounds.left + bounds.width * 0.7, clientY: bounds.top + bounds.height * 0.7 };
-    element.dispatchEvent(new PointerEvent("pointerdown", start));
-    element.dispatchEvent(new PointerEvent("pointermove", end));
-    element.dispatchEvent(new PointerEvent("pointerup", end));
+  await canvas.dispatchEvent("pointerdown", {
+    pointerId: 7, pointerType: "touch", isPrimary: true,
+    clientX: bounds.x + bounds.width * 0.2, clientY: bounds.y + bounds.height * 0.2,
+  });
+  await canvas.dispatchEvent("pointermove", {
+    pointerId: 7, pointerType: "touch", isPrimary: true,
+    clientX: bounds.x + bounds.width * 0.7, clientY: bounds.y + bounds.height * 0.7,
+  });
+  await canvas.dispatchEvent("pointerup", {
+    pointerId: 7, pointerType: "touch", isPrimary: true,
+    clientX: bounds.x + bounds.width * 0.7, clientY: bounds.y + bounds.height * 0.7,
   });
   await expect(canvas.locator("path")).toHaveCount(1);
 });
