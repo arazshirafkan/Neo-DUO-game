@@ -77,7 +77,7 @@ export function DrawingDuelPage() {
   };
   const update = (transform: (current: DrawingDuelState) => DrawingDuelState) => setState((current) => current ? transform(current) : current);
   const prompt = state ? getDrawingPrompt(state) : null;
-  const lastRound = state?.phase === "revealed" || state?.phase === "complete";
+  const lastRound = state?.phase === "revealed";
   const start = () => {
     setState(startDrawingDuel(createDrawingDuel(Date.now() >>> 0, 5)));
     setStrokes([]);
@@ -89,7 +89,7 @@ export function DrawingDuelPage() {
 
   useEffect(() => {
     if (state?.phase !== "guessing" || timeLeft > 0) return;
-    update((current) => revealDrawingAnswer(current, "time-up"));
+    setState((current) => current ? revealDrawingAnswer(current, "time-up") : current);
   }, [state?.phase, timeLeft]);
 
   useEffect(() => {
