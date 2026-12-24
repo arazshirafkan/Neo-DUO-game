@@ -82,7 +82,7 @@ describe("Twin Control shared-avatar physics", () => {
   it("clears a stage, scores it and advances to the next stage", () => {
     const playing = startTwinControl(createTwinControl(5));
     const stage = getTwinStage(playing)!;
-    const clearState = { ...playing, stages: [{ ...stage, obstacles: [] }], x: 87.5, y: stage.goalY };
+    const clearState = { ...playing, stages: playing.stages.map((item, index) => index === 0 ? { ...item, obstacles: [] } : item), x: 87.5, y: stage.goalY };
     const cleared = stepTwinControl(clearState, { horizontal: 1, vertical: 0 });
     expect(cleared.phase).toBe("stage-complete");
     expect(cleared.score).toBeGreaterThan(0);
