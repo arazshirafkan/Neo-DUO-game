@@ -64,3 +64,13 @@ test("Phase 10 games render localized Persian controls with RTL direction", asyn
   await page.getByRole("button", { name: /شروع بازی/i }).click();
   await expect(page.locator(".memory-card")).toHaveCount(12);
 });
+
+
+test("Memory Partners supports larger boards and a timed challenge", async ({ page }) => {
+  await page.goto("/#/play/memory-partners");
+  await page.getByLabel("Number of pairs").selectOption("10");
+  await page.getByLabel("Time mode").selectOption("60");
+  await page.getByRole("button", { name: /start game/i }).click();
+  await expect(page.locator(".memory-card")).toHaveCount(20);
+  await expect(page.getByText(/time left:/i)).toBeVisible();
+});
