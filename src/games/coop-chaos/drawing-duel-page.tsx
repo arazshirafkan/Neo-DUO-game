@@ -105,26 +105,26 @@ export function DrawingDuelPage() {
     };
   };
   const appendPoint = (point: Point) => setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { points: [...stroke.points, point] } : stroke));
-  const beginStroke = (event: React.PointerEvent<HTMLDivElement>) => {
+  const beginStroke = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" || state?.phase !== "drawing" || clueMode !== "draw") return;
     setIsDrawing(true);
     setStrokes((current) => [...current, { points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
   };
-  const continueStroke = (event: React.PointerEvent<HTMLDivElement>) => {
+  const continueStroke = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" || !isDrawing || state?.phase !== "drawing") return;
     appendPoint(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
   };
-  const beginMouseStroke = (event: React.MouseEvent<HTMLDivElement>) => {
+  const beginMouseStroke = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (state?.phase !== "drawing" || clueMode !== "draw") return;
     setIsDrawing(true);
     setStrokes((current) => [...current, { points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
   };
-  const continueMouseStroke = (event: React.MouseEvent<HTMLDivElement>) => {
+  const continueMouseStroke = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (!isDrawing || state?.phase !== "drawing") return;
     appendPoint(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
   };
   const finishStroke = () => setIsDrawing(false);
-  const addTapPoint = (event: React.MouseEvent<HTMLDivElement>) => {
+  const addTapPoint = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (state?.phase !== "drawing" || clueMode !== "draw" || strokes.length > 0) return;
     setStrokes([{ points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
   };
