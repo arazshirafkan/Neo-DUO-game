@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DRAWING_PROMPTS,
+  getDrawingRoles,
   createDrawingDuel,
   getDrawingPrompt,
   isDrawingGuessCorrect,
@@ -24,6 +25,15 @@ describe("Drawing Duel engine", () => {
     expect(new Set(first.prompts.map((prompt) => prompt.id)).size).toBe(5);
     expect(DRAWING_PROMPTS).toHaveLength(12);
     expect(first.phase).toBe("ready");
+  });
+
+  it("alternates artist and guesser roles after every completed round", () => {
+    let state = startDrawingDuel(createDrawingDuel(314, 3));
+    expect(getDrawingRoles(state)).toEqual({ artist: "player-1", guesser: "player-2" });
+    state = nextDrawingRound(skipDrawingRound(state));
+    expect(getDrawingRoles(state)).toEqual({ artist: "player-2", guesser: "player-1" });
+    state = nextDrawingRound(skipDrawingRound(state));
+    expect(getDrawingRoles(state)).toEqual({ artist: "player-1", guesser: "player-2" });
   });
 
   it("normalizes English and Persian answers without accepting empty guesses", () => {
