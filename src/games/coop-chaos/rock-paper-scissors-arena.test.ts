@@ -42,7 +42,8 @@ describe("Rock Paper Scissors Arena rules", () => {
     const ready = createRpsRound();
     expect(submitRpsChoice(ready, "player-2", "paper")).toBe(ready);
     const first = submitRpsChoice(ready, "player-1", "rock");
-    expect(submitRpsChoice(startRpsPlayerTwo(first), "player-1", "paper")).toBe(startRpsPlayerTwo(first));
+    const secondTurn = startRpsPlayerTwo(first);
+    expect(submitRpsChoice(secondTurn, "player-1", "paper")).toBe(secondTurn);
   });
 
   it("uses a best-of target and ends only when a player reaches it", () => {
