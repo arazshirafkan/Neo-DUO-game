@@ -47,3 +47,18 @@ test("Memory Partners flips cards cooperatively and resolves a mismatch explicit
   }
   await expect(page.locator(".memory-card")).toHaveCount(12);
 });
+
+
+test("Phase 10 games render localized Persian controls with RTL direction", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("araz-duo:settings", JSON.stringify({
+      schemaVersion: 2,
+      data: { locale: "fa", theme: "system", soundEnabled: true, motion: "system", favoriteGameIds: [], onboardingCompleted: true },
+    }));
+  });
+  await page.goto("/#/play/memory-partners");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "حافظه مشترک" })).toBeVisible();
+  await page.getByRole("button", { name: /شروع بازی/i }).click();
+  await expect(page.locator(".memory-card")).toHaveCount(12);
+});
