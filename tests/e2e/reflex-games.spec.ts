@@ -93,7 +93,6 @@ test("Pattern Race completes five sequence rounds for each player", async ({ pag
     if (a === c && b !== a && a === e) answerGlyph = b!;
     else if (a === b && c !== a && a === e) answerGlyph = a!;
     else if (a !== b && a === prompt.trim().split(/\s+/)[3] && b === e) answerGlyph = c!;
-    else if (a !== b && b === c && a === prompt.trim().split(/\s+/)[3] && b === e) answerGlyph = b!;
     else throw new Error(`Unrecognized pattern: ${prompt}`);
 
     const options = page.locator(".timed-option");
