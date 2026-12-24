@@ -11,7 +11,6 @@ import {
   resumeTwinControl,
   startTwinControl,
   stepTwinControl,
-  type TwinInput,
 } from "./twin-control";
 
 describe("Twin Control shared-avatar physics", () => {
