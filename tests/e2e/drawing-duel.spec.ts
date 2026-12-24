@@ -14,6 +14,11 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   await expect(page.getByRole("heading", { name: "Drawing Duel" })).toBeVisible();
   await page.getByRole("button", { name: /start duel/i }).click();
   const answer = await page.locator(".coop-round-result strong").innerText();
+  await page.getByRole("button", { name: "Ink color Red" }).click();
+  const brushSize = page.getByLabel("Brush size");
+  await brushSize.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(brushSize).toHaveValue("8");
   const canvas = page.locator(".drawing-duel-canvas").first();
   await canvas.scrollIntoViewIfNeeded();
   if (!(await canvas.boundingBox())) throw new Error("Drawing canvas is not visible.");
@@ -24,6 +29,8 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5, { steps: 5 });
   await page.mouse.up();
   await expect(canvas.locator("path")).toHaveCount(1);
+  await expect(canvas.locator("path").first()).toHaveAttribute("stroke", "#dc2626");
+  await expect(canvas.locator("path").first()).toHaveAttribute("stroke-width", "8");
   await page.getByRole("button", { name: /pass to player two/i }).click();
   await expect(page.getByRole("heading", { name: /guesser's turn/i })).toBeVisible();
   await expect(page.getByText(answer, { exact: true })).toHaveCount(0);
@@ -32,7 +39,35 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   await page.getByLabel("Your guess").fill(answer);
   await page.getByRole("button", { name: /submit guess/i }).click();
   await expect(page.getByText(/correct guess/i)).toBeVisible();
-  await expect(page.getByText(/score: 1/i)).toBeVisible();
+  await expect(page.getByText(/team score: 1/i)).toBeVisible();
+  await page.getByRole("button", { name: /next round/i }).click();
+  await expect(page.getByRole("heading", { name: /player 2 · artist/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /pass to player 1/i })).toBeVisible();
+});
+
+test("Drawing Duel supports undo, eraser and clear canvas tools", async ({ page }) => {
+  await page.goto("/#/play/drawing-duel");
+  await page.getByRole("button", { name: /start duel/i }).click();
+  const canvas = page.locator(".drawing-duel-canvas").first();
+  const drawStroke = async (x: number, y: number) => {
+    const bounds = await canvas.boundingBox();
+    if (!bounds) throw new Error("Drawing canvas is not visible.");
+    await page.mouse.move(bounds.x + bounds.width * x, bounds.y + bounds.height * y);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width * (x + 0.2), bounds.y + bounds.height * (y + 0.2), { steps: 3 });
+    await page.mouse.up();
+  };
+  await drawStroke(0.1, 0.1);
+  await expect(canvas.locator("path")).toHaveCount(1);
+  await page.getByRole("button", { name: /undo last stroke/i }).click();
+  await expect(canvas.locator("path")).toHaveCount(0);
+  await drawStroke(0.1, 0.1);
+  await page.getByRole("button", { name: /^eraser$/i }).click();
+  await drawStroke(0.5, 0.5);
+  await expect(canvas.locator("path")).toHaveCount(2);
+  await expect(canvas.locator("path").nth(1)).toHaveAttribute("stroke", "var(--surface-raised)");
+  await page.getByRole("button", { name: /clear canvas/i }).click();
+  await expect(canvas.locator("path")).toHaveCount(0);
 });
 
 test("Drawing Duel accepts touch pointer input", async ({ page }) => {
