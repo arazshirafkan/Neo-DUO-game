@@ -33,6 +33,7 @@ const shippedGameIds = [
   "rock-paper-scissors-arena",
   "lucky-battle",
   "crazy-choices",
+  "random-challenge",
   "backgammon",
   "ludo",
   "chess",
