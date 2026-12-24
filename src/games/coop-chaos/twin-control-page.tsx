@@ -161,7 +161,7 @@ export function TwinControlPage() {
   }, []);
 
   const setTouchAxis = (axis: TwinAxis, value: TwinAxisInput) => ({
-    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setAxis(axis, value); },
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => { event.preventDefault(); setAxis(axis, value); try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Synthetic pointer events may not have an active browser pointer. */ } },
     onPointerUp: () => setAxis(axis, 0),
     onPointerCancel: () => setAxis(axis, 0),
     onLostPointerCapture: () => setAxis(axis, 0),
