@@ -25,15 +25,15 @@ test("Twin Control applies simultaneous keyboard input and touch controls", asyn
   expect(moved.left).toBeGreaterThan(initial.left);
   expect(moved.top).toBeLessThan(initial.top);
 
-  const right = page.getByRole("button", { name: "Right" });
-  const rightBounds = await right.boundingBox();
-  if (!rightBounds) throw new Error("Right touch control is not visible.");
-  await page.mouse.move(rightBounds.x + rightBounds.width / 2, rightBounds.y + rightBounds.height / 2);
+  const left = page.getByRole("button", { name: "Left" });
+  const leftBounds = await left.boundingBox();
+  if (!leftBounds) throw new Error("Left touch control is not visible.");
+  await page.mouse.move(leftBounds.x + leftBounds.width / 2, leftBounds.y + leftBounds.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(250);
   await page.mouse.up();
   const touched = await avatar.evaluate((element) => parseFloat((element as HTMLElement).style.left));
-  expect(touched).toBeGreaterThan(moved.left);
+  expect(touched).toBeLessThan(moved.left);
 });
 
 test("Twin Control pauses when the tab is hidden and resumes on request", async ({ page }) => {
