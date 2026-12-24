@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Seven games are playable in `main`; Random Challenge (PR #86) and Twin Control (current branch) are additional automated-acceptance candidates. Drawing Duel remains planned. Exact-head CI and device-level acceptance remain release gates.  
+**Status:** Eight games are playable in `main`; Twin Control (PR #87) and Drawing Duel (PR #88) are implemented in acceptance candidates. Random Challenge PR #86 merged at `d90c3e53bcf98f6d3acff860434464925d4eb67d`; exact-head CI run `51558704683` passed all automated gates including desktop/mobile Playwright. The final two candidates require exact-head CI, merge and device-level acceptance.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -16,9 +16,8 @@
 - Lucky Battle was merged in PR #83 at `28025a5ec07aa1163b6ff054e9224f6bafb0751d`. It adds deterministic weighted event selection, visible event rules/weights, private player handoff, energy-limited responses, round scoring, a five-round match and a round-by-round event log. Unit tests include a deterministic distribution sanity check; exact-head CI run `51552589902` passed TypeScript, ESLint, unit tests, production build and desktop/mobile Playwright.
 - Crazy Choices merged in PR #84 at `b7e577a057745cdfa1896669194978a786fd4ba3`: twelve original bilingual scenarios, seeded shuffle, private two-player choices, matching sync points, playful consequence text, configurable rounds, no-score conversation mode, skip/stop, a round log and unit/E2E coverage. Exact-head CI run `51554254835` passed.
 - Shared Mission merged in PR #85 at `3b77734afc272361fe7f5832c9065e92838e0dae`: four bilingual mission briefs, alternating turns, shared resource budgets, five action types, deterministic weighted events, transparent event logs and success/failure/stop outcomes. Exact-head CI run `51555951329` passed.
-- Random Challenge is implemented in PR #86 with a bilingual seeded challenge deck, accessible alternatives, configurable timer, pause/resume, hidden-tab pause, skip/stop, history and unit/E2E coverage. Exact-head Playwright is pending.
-- Twin Control is implemented in branch `feat/phase-10-twin-control`: deterministic five-sector cooperative route, distinct navigator/engineer roles, private device handoff, hazard-specific systems, health/scoring, retry/failure and unit/E2E coverage. Exact-head CI is pending.
-- Drawing Duel is the only remaining unimplemented Phase 10 game. The phase stays open until all ten loops and their acceptance gates are complete.
+- Random Challenge merged in PR #86 at `d90c3e53bcf98f6d3acff860434464925d4eb67d`: twelve bilingual low-risk cards across six categories, category filtering, configurable countdown, pause/resume, automatic pause when the tab is hidden, skip/complete/stop controls and an accessible alternative for every card. Exact-head CI run `51558704683` passed.
+- The remaining two Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
 
 ## 1. Product goals
 
