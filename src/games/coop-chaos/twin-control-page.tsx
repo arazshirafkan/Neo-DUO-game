@@ -4,7 +4,6 @@ import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import {
   TWIN_GOAL_X,
-  TWIN_START,
   createTwinControl,
   getTwinResult,
   getTwinStage,
@@ -28,7 +27,6 @@ export function TwinControlPage() {
   const fa = settings.locale === "fa";
   const game = getGame("twin-control");
   const [state, setState] = useState<TwinControlState | null>(null);
-  const [input, setInput] = useState<TwinInput>(ZERO_INPUT);
   const inputRef = useRef<TwinInput>(ZERO_INPUT);
   const pressedKeys = useRef(new Set<string>());
   const copy = {
@@ -62,7 +60,6 @@ export function TwinControlPage() {
   };
   const setTwinInput = (next: TwinInput) => {
     inputRef.current = next;
-    setInput(next);
   };
   const setAxis = (axis: TwinAxis, value: TwinAxisInput) => {
     setTwinInput({ ...inputRef.current, [axis]: value });
@@ -81,7 +78,7 @@ export function TwinControlPage() {
       const keys = pressedKeys.current;
       const horizontal: TwinAxisInput = keys.has("a") || keys.has("arrowleft") ? -1 : keys.has("d") || keys.has("arrowright") ? 1 : 0;
       const vertical: TwinAxisInput = keys.has("w") || keys.has("arrowup") ? -1 : keys.has("s") || keys.has("arrowdown") ? 1 : 0;
-      setTwinInput({ horizontal, vertical });
+      inputRef.current = { horizontal, vertical };
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
@@ -180,15 +177,15 @@ export function TwinControlPage() {
           <section className="twin-control-group" aria-label={copy.horizontal}>
             <h3>{copy.horizontal}</h3>
             <div className="twin-control-buttons">
-              <button type="button" aria-label={copy.left} {...setTouchAxis("horizontal", -1)}>←</button>
-              <button type="button" aria-label={copy.right} {...setTouchAxis("horizontal", 1)}>→</button>
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.left} {...setTouchAxis("horizontal", -1)}>←</button>
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.right} {...setTouchAxis("horizontal", 1)}>→</button>
             </div>
           </section>
           <section className="twin-control-group" aria-label={copy.vertical}>
             <h3>{copy.vertical}</h3>
             <div className="twin-control-buttons">
-              <button type="button" aria-label={copy.up} {...setTouchAxis("vertical", -1)}>↑</button>
-              <button type="button" aria-label={copy.down} {...setTouchAxis("vertical", 1)}>↓</button>
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.up} {...setTouchAxis("vertical", -1)}>↑</button>
+              <button type="button" disabled={state.phase !== "playing"} aria-label={copy.down} {...setTouchAxis("vertical", 1)}>↓</button>
             </div>
           </section>
         </div>
@@ -196,7 +193,7 @@ export function TwinControlPage() {
         {state.phase === "playing" && <button type="button" className="button button-secondary" onClick={() => { setTwinInput(ZERO_INPUT); pressedKeys.current.clear(); update(pauseTwinControl); }}><Pause size={16} />{copy.pause}</button>}
         {state.phase === "paused" && <div className="coop-game-handoff" role="status">
           <h2>{copy.paused}</h2>
-          <button type="button" className="button button-primary" onClick={() => update(resumeTwinControl)}><Play size={16} />{copy.resume}</button>
+          <button type="button" className="button button-primary" onClick={() => { setTwinInput(ZERO_INPUT); pressedKeys.current.clear(); update(resumeTwinControl); }}><Play size={16} />{copy.resume}</button>
         </div>}
         {state.phase === "stage-complete" && <div className="coop-round-result" role="status">
           <h2>{copy.stageComplete}</h2>
