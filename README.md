@@ -25,12 +25,12 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
 
 **In progress:**
-- Party & Couples Phase 9: shared bilingual content/session infrastructure is merged. Who Knows Who has a playable local two-player loop in PR #36 (pending CI/merge); the other 11 social games remain planned and are not represented as playable.
-- Co-op & Chaos Phase 10: implementation status is tracked in its dedicated branch/PR and is not promoted to playable until its full acceptance gates pass.
+- Party & Couples Phase 9: shared bilingual content/session infrastructure and the first complete local two-player game, Who Knows Who, are integrated into `main`. The other 11 social games remain planned in the catalogue until their full acceptance gates pass.
+- Co-op & Chaos Phase 10: the deterministic seeded-randomness foundation is integrated into `main`; all ten game loops remain unimplemented and are not represented as playable.
 
 **Platform foundation delivered:**
-- Phase 11 quality/PWA hardening is merged into the Phase 10 integration branch (PR #50); exact PR CI passed dependency audit, TypeScript, ESLint, unit tests, production build and desktop/tablet/mobile Playwright.
-- Phase 12 local-first online platform foundation is implemented on `feat/phase-12-long-term-platform`: provider-neutral contracts, local demo profiles/rooms/save queue/tournament/theme/stat flows, bilingual `#/online` hub, tests and security/architecture documentation. Its CI is being verified on the final documentation-updated head.
+- Phase 11 quality/PWA hardening is integrated into `main`; the current main-branch CI and GitHub Pages deployment both passed after the final roadmap updates.
+- Phase 12 local-first online platform foundation is integrated into `main`: provider-neutral contracts, local demo profiles/rooms/save queue/tournament/theme/stat flows, bilingual `#/online` hub, tests and security/architecture documentation. These are local simulations, not production online services.
 
 **Planned:**
 - Remaining Party, Couples, Co-op and Chaos games. Real online accounts, cross-device multiplayer, cloud sync, authoritative rankings and payments require separately provisioned backend infrastructure and security/legal review.
