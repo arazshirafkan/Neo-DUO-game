@@ -34,6 +34,21 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   await expect(page.getByText(/score: 1/i)).toBeVisible();
 });
 
+test("Drawing Duel accepts touch pointer input", async ({ page }) => {
+  await page.goto("/#/play/drawing-duel");
+  await page.getByRole("button", { name: /start duel/i }).click();
+  const canvas = page.locator(".drawing-duel-canvas").first();
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = await canvas.boundingBox();
+  if (!bounds) throw new Error("Drawing canvas is not visible.");
+  const startX = bounds.x + bounds.width * 0.2;
+  const startY = bounds.y + bounds.height * 0.2;
+  await canvas.dispatchEvent("pointerdown", { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: startX, clientY: startY, bubbles: true });
+  await canvas.dispatchEvent("pointermove", { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: bounds.x + bounds.width * 0.7, clientY: bounds.y + bounds.height * 0.7, bubbles: true });
+  await canvas.dispatchEvent("pointerup", { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: bounds.x + bounds.width * 0.7, clientY: bounds.y + bounds.height * 0.7, bubbles: true });
+  await expect(canvas.locator("path")).toHaveCount(1);
+});
+
 test("Drawing Duel offers a text clue alternative and round skip", async ({ page }) => {
   await page.goto("/#/play/drawing-duel");
   await page.getByLabel("Clue method").selectOption("text");
