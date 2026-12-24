@@ -49,6 +49,7 @@ const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
   "chess",
   "who-knows-who",
   "escape-together",
+  "puzzle-partners",
   "memory-partners",
   "rock-paper-scissors-arena",
 ]);
