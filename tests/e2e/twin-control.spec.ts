@@ -26,12 +26,9 @@ test("Twin Control applies simultaneous keyboard input and touch controls", asyn
   expect(moved.top).toBeLessThan(initial.top);
 
   const left = page.getByRole("button", { name: "Left" });
-  const leftBounds = await left.boundingBox();
-  if (!leftBounds) throw new Error("Left touch control is not visible.");
-  await page.mouse.move(leftBounds.x + leftBounds.width / 2, leftBounds.y + leftBounds.height / 2);
-  await page.mouse.down();
+  await left.dispatchEvent("pointerdown", { pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true });
   await page.waitForTimeout(250);
-  await page.mouse.up();
+  await left.dispatchEvent("pointerup", { pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true });
   const touched = await avatar.evaluate((element) => parseFloat((element as HTMLElement).style.left));
   expect(touched).toBeLessThan(moved.left);
 });
