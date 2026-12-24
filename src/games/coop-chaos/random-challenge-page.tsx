@@ -3,7 +3,6 @@ import { ArrowLeft, Check, Pause, Play, RefreshCw, SkipForward, Square } from "l
 import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import {
-  RANDOM_CHALLENGES,
   completeRandomChallenge,
   createRandomChallengeSession,
   getChallengeHistoryCount,
@@ -68,12 +67,13 @@ export function RandomChallengePage() {
   };
   const runTimer = () => {
     if (remaining <= 0) setRemaining(duration);
+    setSession((current) => current ? resumeRandomChallenge(current) : current);
     setTimerRunning(true);
   };
   const complete = () => {
     setTimerRunning(false);
     setRemaining(duration);
-    setSession((current) => current ? completeRandomChallenge(current) : current);
+    setSession((current) => current ? completeRandomChallenge(resumeRandomChallenge(current)) : current);
   };
   const skip = () => {
     setTimerRunning(false);
