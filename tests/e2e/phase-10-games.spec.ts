@@ -35,11 +35,13 @@ test("Rock Paper Scissors Arena hides choices until both players submit and reso
 
 test("Memory Partners flips cards cooperatively and resolves a mismatch explicitly", async ({ page }) => {
   await page.goto("/#/play/memory-partners");
+  await page.getByLabel("Coordination mode").selectOption("relay");
   await page.getByRole("button", { name: /start game/i }).click();
   await expect(page.locator(".memory-card")).toHaveCount(12);
   await page.locator(".memory-card").nth(0).click();
   await page.locator(".memory-card").nth(1).click();
   await expect(page.getByText("Moves: 1")).toBeVisible();
+  await expect(page.getByText("Turn: Player 2")).toBeVisible();
   const hideButton = page.getByRole("button", { name: /hide cards/i });
   if (await hideButton.isVisible()) {
     await hideButton.click();
