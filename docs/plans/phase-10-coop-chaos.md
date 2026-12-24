@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Shared deterministic-randomness foundation integrated; game-specific gameplay not started.  
+**Status:** Two game implementations added; eight game loops remain planned. Exact-head CI and device-level acceptance are still required.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -8,7 +8,9 @@
 
 - `src/games/coop-chaos/shared/seeded-random.ts` is integrated into `main` with deterministic seeded random generation, weighted selection with strict weight validation, and non-mutating seeded shuffle.
 - Unit tests cover replayability, distinct seeds, invalid seeds, weighted boundaries, zero weights, source immutability and empty/singleton decks.
-- No Co-op or Chaos game loop is implemented yet. All ten games remain planned and must not be presented as playable until their individual acceptance criteria and E2E tests pass.
+- Memory Partners: cooperative seeded card-pair matching, shared progress, explicit mismatch resolution and unit/E2E coverage.
+- Rock Paper Scissors Arena: private sequential choices, reveal only after both players submit, best-of match scoring and full nine-combination rule coverage.
+- The remaining eight Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
 
 ## 1. Product goals
 
