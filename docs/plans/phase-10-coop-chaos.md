@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Nine games are playable in `main`; Drawing Duel (PR #90) is the final acceptance candidate. Twin Control merged in PR #89 with a shared-avatar physics loop, independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause. Exact-head CI and device-level acceptance remain open.  
+**Status:** All ten games are playable in `main` after PR #90. A follow-up polish candidate adds the full Drawing Duel toolset (color, brush size, eraser, undo/clear) and alternates artist/guesser roles each round. Exact-head CI for that follow-up and device-level acceptance remain open. Twin Control is integrated with a shared-avatar physics loop, independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -18,8 +18,9 @@
 - Shared Mission merged in PR #85 at `3b77734afc272361fe7f5832c9065e92838e0dae`: four bilingual mission briefs, alternating turns, shared resource budgets, five action types, deterministic weighted events, transparent event logs and success/failure/stop outcomes. Exact-head CI run `51555951329` passed.
 - Random Challenge merged in PR #86 at `d90c3e53bcf98f6d3acff860434464925d4eb67d`: twelve bilingual low-risk cards across six categories, category filtering, configurable countdown, pause/resume, automatic pause when the tab is hidden, skip/complete/stop controls and an accessible alternative for every card. Exact-head CI run `51558704683` passed.
 - Twin Control merged in PR #89: a shared-avatar physics loop with independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic obstacle collisions, health, stage progression, local best score and pause-on-hidden-tab behavior. Unit and desktop/tablet/mobile E2E coverage passed.
-- Drawing Duel is implemented in PR #90: a responsive SVG canvas, private artist/guesser handoff, a text-clue accessibility alternative that rejects the exact answer, a seeded bilingual 12-prompt deck, 60-second timer that pauses while hidden, skip/reveal/scoring and session-only drawings. Unit and desktop/tablet/mobile E2E coverage are included; exact-head CI is pending.
-- All ten Phase 10 game loops now have implementations. The phase remains open until Drawing Duel passes exact-head CI, merges and receives device-level acceptance.
+- Drawing Duel merged in PR #90: responsive SVG canvas, private artist/guesser handoff, accessible text-clue alternative that rejects the exact answer, seeded bilingual 12-prompt deck, 60-second timer that pauses while hidden, skip/reveal/scoring and session-only drawings. Exact-head PR #90 CI passed unit, build and desktop/tablet/mobile E2E.
+- Follow-up polish branch `feat/phase-10-drawing-duel-polish` adds selectable ink colors, brush size, pen/eraser, undo/clear and alternating artist/guesser roles, with unit and browser regression coverage. Its exact-head CI is pending.
+- All ten Phase 10 game loops are integrated into `main`. The phase's implementation work is complete; only the polish candidate's CI and real-device accessibility/UX acceptance remain.
 
 ## 1. Product goals
 
