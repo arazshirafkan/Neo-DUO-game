@@ -52,6 +52,7 @@ export function DrawingDuelPage() {
     clear: fa ? "پاک کردن بوم" : "Clear canvas",
     textLabel: fa ? "یک سرنخ کوتاه بنویس، نه خود جواب را." : "Write a short clue, not the answer itself.",
     textPlaceholder: fa ? "مثلاً: وسیله‌ای برای دیدن ستاره‌ها" : "For example: A tool for looking at stars",
+    textCannotBeAnswer: fa ? "سرنخ نباید خود واژه یا جواب دقیق آن باشد." : "Your clue cannot be the secret word or its exact answer.",
     pass: fa ? "تحویل به بازیکن دوم" : "Pass to player two",
     skip: fa ? "رد کردن دور" : "Skip round",
     handoff: fa ? "نوبت حدس‌زننده" : "Guesser's turn",
