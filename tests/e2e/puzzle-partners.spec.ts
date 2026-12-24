@@ -9,7 +9,7 @@ test("Puzzle Partners hides the clue during handoff and alternates clue-holder r
   });
   await page.goto("/#/play/puzzle-partners");
   await page.getByRole("button", { name: /start mission/i }).click();
-  await expect(page.getByText("🌙 ⭐ 🍃 🎈", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "🌙 ⭐ 🍃 🎈" })).toBeVisible();
   await page.getByRole("button", { name: /pass device/i }).click();
   await expect(page.getByText("🌙 ⭐ 🍃 🎈", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /ready to solve/i }).click();
