@@ -45,7 +45,7 @@ PR #90 integrated the final game loop. PR #91 closed remaining requirements from
 | [PR #91 push CI](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51570073029) | Passed |
 | [PR #91 pull-request CI](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51570080691) | Passed |
 
-The exact PR #91 head passed dependency audit, TypeScript, ESLint, unit tests, production build and Playwright desktop/tablet/mobile browser coverage. The browser suite reported 190 passed tests on the final successful run.
+The exact PR #91 head passed dependency audit, TypeScript, ESLint, unit tests, production build and Playwright desktop/tablet/mobile browser coverage. The browser suite reported 192 passed tests and 3 intentionally skipped tests on the final successful run (3.5 minutes).
 
 ## Remaining acceptance gates
 
