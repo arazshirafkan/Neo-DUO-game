@@ -8,7 +8,7 @@ describe("game catalogue", () => {
     expect(GAME_CATALOG.filter((game) => game.pack === "board-games").map((game) => game.id))
       .toEqual(["backgammon", "ludo", "chess"]);
     expect(GAME_CATALOG.filter((game) => game.status === "playable").map((game) => game.id))
-      .toEqual(["reaction-duel", "speed-click", "color-rush", "memory-flash", "quick-math-duel", "pattern-race", "tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim", "who-knows-who", "truth-or-dare", "word-battle", "guess-the-picture", "two-truths-one-lie", "would-you-rather", "escape-together", "puzzle-partners", "memory-partners", "rock-paper-scissors-arena", "lucky-battle", "crazy-choices", "how-well-do-you-know-me", "our-memories", "couple-quiz", "this-or-that", "deep-questions", "relationship-challenges", "backgammon", "ludo", "chess"]);
+      .toEqual(["reaction-duel", "speed-click", "color-rush", "memory-flash", "quick-math-duel", "pattern-race", "tic-tac-toe-pro", "connect-four", "dots-and-boxes", "reversi", "battleship", "nim", "who-knows-who", "truth-or-dare", "word-battle", "guess-the-picture", "two-truths-one-lie", "would-you-rather", "escape-together", "puzzle-partners", "shared-mission", "memory-partners", "rock-paper-scissors-arena", "lucky-battle", "crazy-choices", "how-well-do-you-know-me", "our-memories", "couple-quiz", "this-or-that", "deep-questions", "relationship-challenges", "backgammon", "ludo", "chess"]);
   });
 
   it("uses unique stable IDs and complete bilingual two-player metadata", () => {

@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Six games are playable in `main`; four game loops remain planned. Crazy Choices PR #84 merged at `b7e577a057745cdfa1896669194978a786fd4ba3`. Exact-head CI run `51554254835` passed dependency audit, TypeScript, ESLint, unit tests, production build and desktop/mobile Playwright; device-level acceptance remains a release gate.  
+**Status:** Six games are playable in `main`; Shared Mission is implemented in pending PR #85; three other game loops remain planned. Crazy Choices PR #84 passed exact-head CI; device-level acceptance remains a release gate.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -15,7 +15,8 @@
 - Puzzle Partners was merged in PR #80 at `08b211d699f2c4e9db566b410deb571e9fa5599e`. It adds five sequence/grid/logic rounds, asymmetric clue-holder/solver roles, a private device handoff, automatic role rotation, retryable answers and score-costed hints. Exact-head CI run `51547518643` passed TypeScript, ESLint, unit tests, production build and Playwright desktop/mobile.
 - Lucky Battle was merged in PR #83 at `28025a5ec07aa1163b6ff054e9224f6bafb0751d`. It adds deterministic weighted event selection, visible event rules/weights, private player handoff, energy-limited responses, round scoring, a five-round match and a round-by-round event log. Unit tests include a deterministic distribution sanity check; exact-head CI run `51552589902` passed TypeScript, ESLint, unit tests, production build and desktop/mobile Playwright.
 - Crazy Choices merged in PR #84 at `b7e577a057745cdfa1896669194978a786fd4ba3`: twelve original bilingual scenarios, seeded shuffle, private two-player choices, matching sync points, playful consequence text, configurable rounds, no-score conversation mode, skip/stop, a round log and unit/E2E coverage. Exact-head CI run `51554254835` passed.
-- The remaining four Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
+- Shared Mission is implemented in PR #85: four bilingual mission briefs, alternating turns, shared resource budgets, five action types, deterministic weighted events, transparent event logs and success/failure/stop outcomes. Unit and desktop/mobile E2E coverage are included; exact-head CI is pending.
+- The remaining three Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
 
 ## 1. Product goals
 
