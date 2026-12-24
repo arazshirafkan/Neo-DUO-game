@@ -1,8 +1,14 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Not started  
+**Status:** Shared deterministic-randomness foundation integrated; game-specific gameplay not started.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
+
+## Progress record
+
+- `src/games/coop-chaos/shared/seeded-random.ts` is integrated into `main` with deterministic seeded random generation, weighted selection with strict weight validation, and non-mutating seeded shuffle.
+- Unit tests cover replayability, distinct seeds, invalid seeds, weighted boundaries, zero weights, source immutability and empty/singleton decks.
+- No Co-op or Chaos game loop is implemented yet. All ten games remain planned and must not be presented as playable until their individual acceptance criteria and E2E tests pass.
 
 ## 1. Product goals
 
