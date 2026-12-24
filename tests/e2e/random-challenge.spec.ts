@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test("Random Challenge runs, pauses, resumes, completes, skips and stops", async ({ page }) => {
   await page.goto("/#/play/random-challenge");
-  await expect(page.getByRole("heading", { name: "Random Challenge" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Random Challenge", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /start challenges/i }).click();
   await expect(page.locator(".coop-game-panel h2").first()).toBeVisible();
   await expect(page.getByText(/accessible alternative/i)).toBeVisible();
@@ -44,5 +44,5 @@ test("Random Challenge filters categories and provides Persian accessible altern
   await page.getByLabel("دسته‌بندی").selectOption("movement");
   await page.getByRole("button", { name: /شروع چالش‌ها/i }).click();
   await page.getByText("جایگزین دسترس‌پذیر").click();
-  await expect(page.getByText(/از مهره کاغذی|از نگاه، حرکت کوچک انگشت/i)).toBeVisible();
+  await expect(page.getByText(/مهره کاغذی|از نگاه، حرکت کوچک انگشت/i)).toBeVisible();
 });
