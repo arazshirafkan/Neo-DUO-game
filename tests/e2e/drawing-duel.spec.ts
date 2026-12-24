@@ -17,14 +17,12 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   const canvas = page.locator(".drawing-duel-canvas").first();
   await canvas.scrollIntoViewIfNeeded();
   if (!(await canvas.boundingBox())) throw new Error("Drawing canvas is not visible.");
-  await canvas.evaluate((element) => {
-    const bounds = element.getBoundingClientRect();
-    const start = { bubbles: true, clientX: bounds.left + 30, clientY: bounds.top + 30 };
-    const end = { bubbles: true, clientX: bounds.left + bounds.width * 0.6, clientY: bounds.top + bounds.height * 0.5 };
-    element.dispatchEvent(new MouseEvent("mousedown", start));
-    element.dispatchEvent(new MouseEvent("mousemove", end));
-    element.dispatchEvent(new MouseEvent("mouseup", end));
-  });
+  const bounds = await canvas.boundingBox();
+  if (!bounds) throw new Error("Drawing canvas is not visible.");
+  await page.mouse.move(bounds.x + 30, bounds.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5, { steps: 5 });
+  await page.mouse.up();
   await expect(canvas.locator("path")).toHaveCount(1);
   await page.getByRole("button", { name: /pass to player two/i }).click();
   await expect(page.getByRole("heading", { name: /guesser's turn/i })).toBeVisible();
