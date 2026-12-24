@@ -38,6 +38,7 @@ export function TwinControlPage() {
   const fa = settings.locale === "fa";
   const game = getGame("twin-control");
   const [state, setState] = useState<TwinControlState | null>(null);
+  const [seed, setSeed] = useState(() => Date.now() >>> 0);
   const bestScore = useRef(readBestScore());
   const inputRef = useRef<TwinInput>(ZERO_INPUT);
   const pressedKeys = useRef(new Set<string>());
@@ -81,14 +82,16 @@ export function TwinControlPage() {
   const start = () => {
     setTwinInput(ZERO_INPUT);
     pressedKeys.current.clear();
-    setState(startTwinControl(createTwinControl(Date.now() >>> 0, 3)));
+    const nextSeed = seed;
+    setSeed((value) => (value + 1) >>> 0);
+    setState(startTwinControl(createTwinControl(nextSeed, 3)));
   };
   const stage = state ? getTwinStage(state) : null;
   const result = state ? getTwinResult(state) : null;
 
   useEffect(() => {
+    const keys = pressedKeys.current;
     const readKeys = () => {
-      const keys = pressedKeys.current;
       const horizontal: TwinAxisInput = keys.has("a") || keys.has("arrowleft") ? -1 : keys.has("d") || keys.has("arrowright") ? 1 : 0;
       const vertical: TwinAxisInput = keys.has("w") || keys.has("arrowup") ? -1 : keys.has("s") || keys.has("arrowdown") ? 1 : 0;
       inputRef.current = { horizontal, vertical };
@@ -97,15 +100,15 @@ export function TwinControlPage() {
       const key = event.key.toLowerCase();
       if (!["a", "d", "w", "s", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(key)) return;
       event.preventDefault();
-      pressedKeys.current.add(key);
+      keys.add(key);
       readKeys();
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      pressedKeys.current.delete(event.key.toLowerCase());
+      keys.delete(event.key.toLowerCase());
       readKeys();
     };
     const onBlur = () => {
-      pressedKeys.current.clear();
+      keys.clear();
       setTwinInput(ZERO_INPUT);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -115,7 +118,7 @@ export function TwinControlPage() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
-      pressedKeys.current.clear();
+      keys.clear();
     };
   }, []);
 
