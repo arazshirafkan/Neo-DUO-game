@@ -70,6 +70,8 @@ describe("Random Challenge session engine", () => {
     let state = startRandomChallenge(createRandomChallengeSession(13, "movement"));
     expect(state.deck).toHaveLength(1);
     state = completeRandomChallenge(state);
+    expect(state.phase).toBe("active");
+    state = completeRandomChallenge(state);
     expect(state.phase).toBe("complete");
     expect(state.currentCard).toBeNull();
     expect(stopRandomChallenge(state)).toBe(state);
