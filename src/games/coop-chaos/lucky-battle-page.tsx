@@ -8,6 +8,7 @@ import {
   getLuckyEvent,
   getLuckyLegalActions,
   getLuckyWinner,
+  LUCKY_EVENTS,
   nextLuckyRound,
   startLuckyBattle,
   submitLuckyAction,
@@ -57,6 +58,7 @@ export function LuckyBattlePage() {
     overallDraw: fa ? "مسابقه مساوی شد!" : "The battle is a draw!",
     rematch: fa ? "نبرد دوباره" : "Play again",
     rules: fa ? "وزن رویدادها شفاف است؛ هیچ امتیاز یا نتیجه‌ای به پرداخت یا خرید وابسته نیست." : "Event weights are transparent. No score or outcome is tied to payment or purchases.",
+    eventLog: fa ? "گزارش رویدادها" : "Event log",
   };
   const actionName = (action: LuckyAction) => action === "brace" ? copy.brace : action === "adapt" ? copy.adapt : copy.boost;
   const playerName = (player: LuckyPlayer) => player === "player-1" ? copy.p1 : copy.p2;
@@ -125,6 +127,19 @@ export function LuckyBattlePage() {
           <p className="coop-round-result" role="status">{state.history[state.history.length - 1]!.roundWinner === "draw" ? copy.draw : state.history[state.history.length - 1]!.roundWinner === "player-1" ? copy.p1Wins : copy.p2Wins}</p>
           <button type="button" className="button button-primary" onClick={() => update(nextLuckyRound)}>{copy.next}</button>
         </>}
+        {state.history.length > 0 && <section className="coop-round-result" aria-label={copy.eventLog}>
+          <h3>{copy.eventLog}</h3>
+          <ol>
+            {state.history.map((entry) => {
+              const loggedEvent = LUCKY_EVENTS.find((item) => item.id === entry.eventId);
+              return <li key={entry.round}>
+                <strong>{copy.round} {entry.round}: {loggedEvent?.title[settings.locale] ?? entry.eventId}</strong>
+                <p>{copy.p1}: {actionName(entry.choices["player-1"])} (+{entry.points["player-1"]}) · {copy.energy}: {entry.energy["player-1"]}</p>
+                <p>{copy.p2}: {actionName(entry.choices["player-2"])} (+{entry.points["player-2"]}) · {copy.energy}: {entry.energy["player-2"]}</p>
+              </li>;
+            })}
+          </ol>
+        </section>}
         {state.phase === "complete" && <>
           <h2>{copy.complete}</h2>
           <p role="status">{winner === "draw" ? copy.overallDraw : winner === "player-1" ? copy.p1Champion : copy.p2Champion}</p>
