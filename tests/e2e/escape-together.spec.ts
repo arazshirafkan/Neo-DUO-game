@@ -24,6 +24,7 @@ test("Escape Together separates clues, supports hints and restores room progress
   await page.getByLabel("Two-digit lock code").fill("34");
   await page.getByRole("button", { name: /^unlock$/i }).click();
   await expect(page.getByRole("heading", { name: /lock opened/i })).toBeVisible();
+  await page.waitForFunction(() => localStorage.getItem("araz-duo:escape-together:v1")?.includes('"phase":"solved"'));
 
   await page.reload();
   await expect(page.getByRole("heading", { name: /lock opened/i })).toBeVisible();
