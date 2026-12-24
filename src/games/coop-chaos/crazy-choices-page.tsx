@@ -110,10 +110,16 @@ export function CrazyChoicesPage() {
             <button type="button" className="button button-secondary" onClick={() => action(finishCrazyChoices)}><Square size={16} />{copy.stop}</button>
           </div>
         </>}
-        {state.phase === "handoff" && <div className="coop-game-handoff" role="status">
-          <h2>{copy.handoff}</h2><p>{copy.handoffBody}</p>
-          <button type="button" className="button button-primary" onClick={() => action(continueCrazyHandoff)}>{copy.continue}</button>
-        </div>}
+        {state.phase === "handoff" && <>
+          <div className="coop-game-handoff" role="status">
+            <h2>{copy.handoff}</h2><p>{copy.handoffBody}</p>
+            <button type="button" className="button button-primary" onClick={() => action(continueCrazyHandoff)}>{copy.continue}</button>
+          </div>
+          <div className="coop-game-actions">
+            <button type="button" className="button button-secondary" onClick={() => action(skipCrazyRound)}><SkipForward size={16} />{copy.skip}</button>
+            <button type="button" className="button button-secondary" onClick={() => action(finishCrazyChoices)}><Square size={16} />{copy.stop}</button>
+          </div>
+        </>}
         {state.phase === "revealed" && outcome && <>
           <h2>{copy.reveal}</h2>
           <div className="coop-choice-reveal">
