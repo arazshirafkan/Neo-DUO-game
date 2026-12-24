@@ -38,6 +38,10 @@ test("Drawing Duel offers a text clue alternative and round skip", async ({ page
   await page.getByLabel("Clue method").selectOption("text");
   await page.getByRole("button", { name: /start duel/i }).click();
   await expect(page.getByLabel(/write a short clue/i)).toBeVisible();
+  const secretAnswer = await page.locator(".coop-round-result strong").innerText();
+  await page.getByLabel(/write a short clue/i).fill(secretAnswer);
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("button", { name: /pass to player two/i })).toBeDisabled();
   await page.getByLabel(/write a short clue/i).fill("It helps you look at distant stars.");
   await page.getByRole("button", { name: /pass to player two/i }).click();
   await page.getByRole("button", { name: /start guessing/i }).click();
