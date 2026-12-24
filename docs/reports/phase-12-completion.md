@@ -1,7 +1,8 @@
 # Phase 12 — Completion report
 
-**Status: Foundation complete.**  
-**Branch:** `feat/phase-12-long-term-platform`  
+**Status: Local-first platform foundation complete and integrated into `main`.**  
+**Implementation branch:** `feat/phase-12-long-term-platform`  
+**Integration PR:** #52, merged 2026-12-24 as `bc1ecbd9b421e8de009b8c144f36493ac962302b`  
 **Scope:** Provider-neutral contracts and a fully testable local simulator, not production online services.
 
 ## Delivered
@@ -14,16 +15,17 @@
 - Deterministic local match stats, streaks and achievements.
 - Bilingual Online Hub at `#/online`.
 - Unit tests, production-preview Playwright journey and architecture/security documentation.
-- Updated README and Phase 12 acceptance plan.
+- Updated README, Phase 12 acceptance plan and project roadmap.
 
-## Verification
+## Verification and integration
 - Phase 11 PR #50 merged into `feat/phase-10-coop-chaos` after CI run [51444611343](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51444611343) passed both quality and browser jobs.
-- Phase 12 initial final-code CI run [51446693209](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51446693209): TypeScript, ESLint, dependency audit, unit tests and production build passed. Its browser job was still running when the documentation closeout commits were added.
-- PR #51 was merged into `feat/phase-11-release-stability` as merge commit `c6a17d9924c756744857e4352ccd2526e640d235`.
-- Final documentation-updated head quality job in run [51447247501](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51447247501) passed TypeScript, ESLint, dependency audit, unit tests and production build. The Playwright desktop/tablet/mobile job remained queued at the last verification and is not claimed as passed.
+- Phase 12 PR #51 merged into `feat/phase-11-release-stability` as `c6a17d9924c756744857e4352ccd2526e640d235`.
+- Integration PR #52 passed the exact-head CI run [51448799420](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51448799420): dependency security audit, TypeScript, ESLint, unit tests, production build and Playwright desktop/mobile jobs all succeeded.
+- PR #52 was squash-merged into `main` as `bc1ecbd9b421e8de009b8c144f36493ac962302b`.
+- Post-merge CI run [51538879123](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51538879123) and GitHub Pages deployment run [51538879087](https://github.com/arazshirafkan/Neo-DUO-game/actions/runs/51538879087) were in progress at the time of this report update. Their completion is not assumed here.
 
 ## Explicit non-deliverables
 No production backend, real identity provider, cross-device multiplayer, actual cloud transfer, authoritative competition/rating system, or payment processing is enabled. Those features need provisioned infrastructure, credentials, legal/privacy decisions, server-side authorization and staging verification. The UI clearly labels the current implementation as a local demo.
 
 ## Acceptance
-The local platform foundation is complete. Production integrations remain a separately scoped project and must not be represented as already shipped.
+The **Phase 12 local-first platform foundation** is implemented, tested and integrated into `main`. The roadmap's six capabilities have working demo flows and clear production boundaries. Real accounts, cross-device multiplayer, actual cloud storage, authoritative tournaments/leaderboards and real payments are **not shipped** and must be treated as a separately provisioned production-integration project.
