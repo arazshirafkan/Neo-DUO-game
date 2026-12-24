@@ -109,7 +109,7 @@ export function TwinControlPage() {
     };
     const onBlur = () => {
       keys.clear();
-      setTwinInput(ZERO_INPUT);
+      inputRef.current = ZERO_INPUT;
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -192,7 +192,7 @@ export function TwinControlPage() {
         </div>
         <div className="twin-arena" role="img" aria-label={fa ? "میدان حرکت آواتار مشترک" : "Shared avatar movement arena"}>
           <div className="twin-goal" style={{ left: `${TWIN_GOAL_X}%`, top: `${stage.goalY}%` }} aria-label={copy.goal}>◎</div>
-          {stage.obstacles.map((obstacle) => <span key={obstacle.id} className="twin-obstacle" style={{ left: `${obstacle.x}%`, top: `${obstacle.y}%`, width: `${obstacle.radius * 2}%`, height: `${obstacle.radius * 2}%` }} aria-hidden="true" />)}
+          {stage.obstacles.map((obstacle) => <span key={obstacle.id} className="twin-obstacle" style={{ left: `${obstacle.x}%`, top: `${obstacle.y}%`, width: `${obstacle.radius * 2}%` }} aria-hidden="true" />)}
           <span className="twin-avatar" style={{ left: `${state.x}%`, top: `${state.y}%` }} aria-label="Shared avatar">◆</span>
         </div>
         <div className="twin-controls-grid">
@@ -220,7 +220,7 @@ export function TwinControlPage() {
         {state.phase === "stage-complete" && <div className="coop-round-result" role="status">
           <h2>{copy.stageComplete}</h2>
           <p>{copy.score}: {state.score} · {copy.ticks}: {state.totalTicks}</p>
-          <button type="button" className="button button-primary" onClick={() => update(nextTwinStage)}>{copy.next}</button>
+          <button type="button" className="button button-primary" onClick={() => { setTwinInput(ZERO_INPUT); pressedKeys.current.clear(); update(nextTwinStage); }}>{copy.next}</button>
         </div>}
         {result === "success" && <div className="coop-round-result" role="status">
           <h2>{copy.success}</h2><p>{copy.score}: {state.score} · {copy.ticks}: {state.totalTicks}</p>
