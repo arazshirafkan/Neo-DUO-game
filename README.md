@@ -31,7 +31,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Lucky Battle: seeded weighted event draws, private response handoffs, energy-limited strategy choices, transparent event weights and five-round scoring.
 - Rock Paper Scissors Arena: private sequential choices, simultaneous reveal, draw handling and configurable best-of match scoring.
 
-**Phase 10 — Co-op & Chaos:** all ten games are playable in `main`. Twin Control has shared-avatar physics, independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic collisions, stage progression, local best score and visibility pause. Drawing Duel has a responsive SVG drawing surface, private artist/guesser handoff, accessible text-clue mode, bilingual seeded prompts, a 60-second hidden-tab-aware timer, skip/reveal/scoring and session-only artwork. A follow-up polish candidate adds selectable colors, brush size, pen/eraser, undo/clear and alternating artist/guesser roles; exact-head CI is pending. Real-device accessibility and UX acceptance remain release gates.
+**Phase 10 — Co-op & Chaos:** all ten games are implemented and playable in `main`. Drawing Duel now includes selectable colors, adjustable brush size, pen/eraser, undo/clear, alternating artist/guesser roles, private handoff, accessible text clues, bilingual seeded prompts and a hidden-tab-aware timer. PR #91 exact-head dependency audit, TypeScript, ESLint, unit tests, production build and desktop/tablet/mobile Playwright all passed. Real-device accessibility and UX acceptance remain release gates.
 
 **In progress:**
 - Phase 11 release acceptance: automated gameplay coverage is being audited across all advertised playable games; manual device checks, license selection and final release gates remain open.
@@ -42,7 +42,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Phase 12 local-first online platform foundation is integrated into `main`: provider-neutral contracts, local demo profiles/rooms/save queue/tournament/theme/stat flows, bilingual `#/online` hub, tests and security/architecture documentation. These are local simulations, not production online services.
 
 **Planned:**
-- Remaining Party, Couples, Co-op and Chaos games. Real online accounts, cross-device multiplayer, cloud sync, authoritative rankings and payments require separately provisioned backend infrastructure and security/legal review.
+- Remaining release acceptance: manual device checks, keyboard/screen-reader review, license selection and final release gates. Real online accounts, cross-device multiplayer, cloud sync, authoritative rankings and payments require separately provisioned backend infrastructure and security/legal review.
 
 A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon supports full match-series scoring, configurable match targets and the Crawford rule. Ludo is merged into `main`; its CI and GitHub Pages deployment workflows passed. An independent live-browser visual smoke test remains part of the final release audit.
 
