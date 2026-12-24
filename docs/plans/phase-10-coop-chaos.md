@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Seven games are playable in `main`; three game loops remain planned. Shared Mission PR #85 merged at `3b77734afc272361fe7f5832c9065e92838e0dae`. Exact-head CI run `51555951329` passed dependency audit, TypeScript, ESLint, unit tests, production build and desktop/mobile Playwright; device-level acceptance remains a release gate.  
+**Status:** Seven games are playable in `main`; Random Challenge (#86), Twin Control (#87) and Drawing Duel (current PR) are implemented in acceptance candidates. All ten game loops now have implementations; exact-head CI, merge and device-level acceptance remain open.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
