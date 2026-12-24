@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Eraser, RefreshCw } from "lucide-react";
+import { ArrowLeft, Eraser, RefreshCw, Undo2 } from "lucide-react";
 import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
 import {
   createDrawingDuel,
   getDrawingPrompt,
+  getDrawingRoles,
   isDrawingGuessCorrect,
   nextDrawingRound,
   passDrawingToGuesser,
@@ -14,15 +15,24 @@ import {
   startDrawingDuel,
   startDrawingGuess,
   type DrawingDuelState,
+  type DrawingPlayer,
 } from "./drawing-duel";
 import "./coop-chaos.css";
 
 interface Point { readonly x: number; readonly y: number }
-interface Stroke { readonly points: readonly Point[] }
+interface Stroke { readonly points: readonly Point[]; readonly color: string; readonly width: number }
 
 type ClueMode = "draw" | "text";
 
 const ROUND_SECONDS = 60;
+const INK_COLORS = [
+  { name: "Black", value: "#111827" },
+  { name: "Red", value: "#dc2626" },
+  { name: "Blue", value: "#2563eb" },
+  { name: "Green", value: "#15803d" },
+  { name: "Orange", value: "#d97706" },
+  { name: "Purple", value: "#7c3aed" },
+] as const;
 
 export function DrawingDuelPage() {
   const { settings } = useAppSettings();
@@ -32,6 +42,9 @@ export function DrawingDuelPage() {
   const [clueMode, setClueMode] = useState<ClueMode>("draw");
   const [strokes, setStrokes] = useState<readonly Stroke[]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [inkColor, setInkColor] = useState<string>(INK_COLORS[0].value);
+  const [brushSize, setBrushSize] = useState(7);
+  const [eraserEnabled, setEraserEnabled] = useState(false);
   const [textClue, setTextClue] = useState("");
   const [guess, setGuess] = useState("");
   const [wrongGuess, setWrongGuess] = useState(false);
@@ -40,25 +53,31 @@ export function DrawingDuelPage() {
   const copy = {
     back: fa ? "بازگشت به بازی‌ها" : "Back to games",
     setup: fa ? "نقاشی کن، حدس بزن، امتیاز بگیر" : "Draw, guess, score",
-    intro: fa ? "بازیکن اول واژه را می‌بیند و آن را نقاشی می‌کند یا با یک سرنخ متنی توصیف می‌کند. سپس بازیکن دوم در ۶۰ ثانیه حدس می‌زند." : "Player one sees a secret word and draws it or writes a short clue. Player two then has 60 seconds to guess.",
+    intro: fa ? "در هر دور نقش‌ها عوض می‌شوند. هنرمند واژه را می‌بیند و آن را نقاشی می‌کند یا با سرنخ متنی توصیف می‌کند. بازیکن دیگر ۶۰ ثانیه برای حدس زدن فرصت دارد." : "Players alternate roles every round. The artist sees a secret word and draws it or writes a short clue. The other player has 60 seconds to guess.",
     mode: fa ? "روش ارائه سرنخ" : "Clue method",
     drawMode: fa ? "نقاشی" : "Draw",
     textMode: fa ? "سرنخ متنی (جایگزین دسترس‌پذیر)" : "Text clue (accessible alternative)",
     start: fa ? "شروع دوئل" : "Start duel",
     round: fa ? "دور" : "Round",
-    score: fa ? "امتیاز" : "Score",
-    artist: fa ? "بازیکن اول · هنرمند" : "Player 1 · Artist",
+    score: fa ? "امتیاز تیم" : "Team score",
+    playerOne: fa ? "بازیکن اول" : "Player 1",
+    playerTwo: fa ? "بازیکن دوم" : "Player 2",
+    artist: fa ? "هنرمند" : "Artist",
     prompt: fa ? "این واژه را نمایش بده، اما آن را ننویس!" : "Draw this word, but don't write it!",
     clear: fa ? "پاک کردن بوم" : "Clear canvas",
+    undo: fa ? "واگرد آخرین خط" : "Undo last stroke",
+    colors: fa ? "رنگ قلم" : "Ink colors",
+    brushSize: fa ? "اندازه قلم" : "Brush size",
+    eraser: fa ? "پاک‌کن" : "Eraser",
+    pen: fa ? "قلم" : "Pen",
     textLabel: fa ? "یک سرنخ کوتاه بنویس، نه خود جواب را." : "Write a short clue, not the answer itself.",
     textPlaceholder: fa ? "مثلاً: وسیله‌ای برای دیدن ستاره‌ها" : "For example: A tool for looking at stars",
     textCannotBeAnswer: fa ? "سرنخ نباید خود واژه یا جواب دقیق آن باشد." : "Your clue cannot be the secret word or its exact answer.",
-    pass: fa ? "تحویل به بازیکن دوم" : "Pass to player two",
     skip: fa ? "رد کردن دور" : "Skip round",
     handoff: fa ? "نوبت حدس‌زننده" : "Guesser's turn",
-    handoffBody: fa ? "واژه پنهان شد. دستگاه را به بازیکن دوم بدهید." : "The secret word is hidden. Pass the device to player two.",
+    handoffBody: fa ? "واژه پنهان شد. دستگاه را به بازیکن بعدی بدهید:" : "The secret word is hidden. Pass the device to:",
     beginGuess: fa ? "شروع حدس زدن" : "Start guessing",
-    guesser: fa ? "بازیکن دوم · حدس‌زننده" : "Player 2 · Guesser",
+    guesser: fa ? "حدس‌زننده" : "Guesser",
     timer: fa ? "زمان باقی‌مانده" : "Time left",
     guess: fa ? "حدس تو" : "Your guess",
     guessPlaceholder: fa ? "چه چیزی کشیده شده؟" : "What was drawn?",
@@ -79,6 +98,10 @@ export function DrawingDuelPage() {
   };
   const update = (transform: (current: DrawingDuelState) => DrawingDuelState) => setState((current) => current ? transform(current) : current);
   const prompt = state ? getDrawingPrompt(state) : null;
+  const roles = state ? getDrawingRoles(state) : null;
+  const playerName = (player: DrawingPlayer) => player === "player-1" ? copy.playerOne : copy.playerTwo;
+  const artistName = roles ? playerName(roles.artist) : copy.playerOne;
+  const guesserName = roles ? playerName(roles.guesser) : copy.playerTwo;
   const lastRound = state?.phase === "revealed" || (state?.phase === "guessing" && timeLeft === 0);
   const start = () => {
     setState(startDrawingDuel(createDrawingDuel(Date.now() >>> 0, 5)));
@@ -87,6 +110,9 @@ export function DrawingDuelPage() {
     setGuess("");
     setWrongGuess(false);
     setTimeLeft(ROUND_SECONDS);
+    setEraserEnabled(false);
+    setBrushSize(7);
+    setInkColor(INK_COLORS[0].value);
   };
 
   useEffect(() => {
@@ -100,26 +126,33 @@ export function DrawingDuelPage() {
   const pointFromCoordinates = (clientX: number, clientY: number, element: HTMLElement): Point => {
     const bounds = element.getBoundingClientRect();
     return {
-      x: Math.max(0, Math.min(600, ((clientX - bounds.left) / bounds.width) * 600)),
-      y: Math.max(0, Math.min(360, ((clientY - bounds.top) / bounds.height) * 360)),
+      x: Math.max(0, Math.min(600, ((clientX - bounds.left) / Math.max(bounds.width, 1)) * 600)),
+      y: Math.max(0, Math.min(360, ((clientY - bounds.top) / Math.max(bounds.height, 1)) * 360)),
     };
   };
-  const appendPoint = (point: Point) => setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { points: [...stroke.points, point] } : stroke));
+  const appendPoint = (point: Point) => setStrokes((current) => current.map((stroke, index) => index === current.length - 1 ? { ...stroke, points: [...stroke.points, point] } : stroke));
+  const beginNewStroke = (point: Point) => {
+    setIsDrawing(true);
+    setStrokes((current) => [...current, {
+      points: [point],
+      color: eraserEnabled ? "var(--surface-raised)" : inkColor,
+      width: eraserEnabled ? Math.max(18, brushSize * 2.5) : brushSize,
+    }]);
+  };
   const beginStroke = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" || state?.phase !== "drawing" || clueMode !== "draw") return;
+    event.preventDefault();
     const point = pointFromCoordinates(event.clientX, event.clientY, event.currentTarget);
-    setIsDrawing(true);
-    setStrokes((current) => [...current, { points: [point] }]);
+    beginNewStroke(point);
   };
   const continueStroke = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" || !isDrawing || state?.phase !== "drawing") return;
     appendPoint(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
   };
   const beginMouseStroke = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (state?.phase !== "drawing" || clueMode !== "draw") return;
+    if (event.button !== 0 || state?.phase !== "drawing" || clueMode !== "draw") return;
     const point = pointFromCoordinates(event.clientX, event.clientY, event.currentTarget);
-    setIsDrawing(true);
-    setStrokes((current) => [...current, { points: [point] }]);
+    beginNewStroke(point);
   };
   const continueMouseStroke = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (!isDrawing || state?.phase !== "drawing") return;
@@ -128,7 +161,8 @@ export function DrawingDuelPage() {
   const finishStroke = () => setIsDrawing(false);
   const addTapPoint = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (state?.phase !== "drawing" || clueMode !== "draw" || strokes.length > 0) return;
-    setStrokes([{ points: [pointFromCoordinates(event.clientX, event.clientY, event.currentTarget)] }]);
+    beginNewStroke(pointFromCoordinates(event.clientX, event.clientY, event.currentTarget));
+    setIsDrawing(false);
   };
   const pathFor = (stroke: Stroke) => stroke.points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
   const pass = () => {
@@ -158,6 +192,7 @@ export function DrawingDuelPage() {
     setGuess("");
     setWrongGuess(false);
     setTimeLeft(ROUND_SECONDS);
+    setEraserEnabled(false);
   };
 
   if (!game) return null;
@@ -186,29 +221,40 @@ export function DrawingDuelPage() {
           <span>{copy.score}: {state.score}</span>
         </div>
         {state.phase === "drawing" && <>
-          <h2>{copy.artist}</h2>
+          <h2>{artistName} · {copy.artist}</h2>
           <div className="coop-round-result"><span className="eyebrow">{copy.prompt}</span><strong>{prompt.text[settings.locale]}</strong></div>
           {clueMode === "draw" ? <>
-            <button type="button" className="drawing-duel-canvas" aria-label={fa ? "بوم نقاشی بازیکن اول" : "Player one's drawing canvas"} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke} onMouseDown={beginMouseStroke} onMouseMove={continueMouseStroke} onMouseUp={finishStroke} onMouseLeave={finishStroke} onClick={addTapPoint}>
+            <div className="drawing-duel-tools">
+              <div className="drawing-duel-colors" role="group" aria-label={copy.colors}>
+                {INK_COLORS.map((color) => <button key={color.value} type="button" className="drawing-duel-color" aria-label={`${fa ? "رنگ قلم" : "Ink color"} ${color.name}`} aria-pressed={!eraserEnabled && inkColor === color.value} style={{ backgroundColor: color.value }} onClick={() => { setInkColor(color.value); setEraserEnabled(false); }} />)}
+              </div>
+              <label className="drawing-duel-size">{copy.brushSize}
+                <input aria-label={copy.brushSize} type="range" min="2" max="18" step="1" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} />
+                <output>{brushSize}px</output>
+              </label>
+              <button type="button" className="button button-secondary" aria-pressed={eraserEnabled} onClick={() => setEraserEnabled((current) => !current)}><Eraser size={16} />{eraserEnabled ? copy.pen : copy.eraser}</button>
+              <button type="button" className="button button-secondary" disabled={strokes.length === 0} onClick={() => setStrokes((current) => current.slice(0, -1))}><Undo2 size={16} />{copy.undo}</button>
+              <button type="button" className="button button-secondary" disabled={strokes.length === 0} onClick={() => setStrokes([])}><Eraser size={16} />{copy.clear}</button>
+            </div>
+            <button type="button" className="drawing-duel-canvas" aria-label={fa ? `بوم نقاشی ${artistName}` : `${artistName}'s drawing canvas`} onPointerDown={beginStroke} onPointerMove={continueStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke} onMouseDown={beginMouseStroke} onMouseMove={continueMouseStroke} onMouseUp={finishStroke} onMouseLeave={finishStroke} onClick={addTapPoint}>
               <svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />
-              {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg>
+              {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" stroke={stroke.color} strokeWidth={stroke.width} />)}</svg>
             </button>
-            <button type="button" className="button button-secondary" onClick={() => setStrokes([])}><Eraser size={16} />{copy.clear}</button>
           </> : <><label>{copy.textLabel}<textarea rows={3} maxLength={160} value={textClue} onChange={(event) => setTextClue(event.target.value)} placeholder={copy.textPlaceholder} /></label>
             {isDrawingGuessCorrect(prompt, textClue) && <p role="alert">{copy.textCannotBeAnswer}</p>}</>}
           <div className="coop-game-actions">
-            <button type="button" className="button button-primary" disabled={clueMode === "text" && (textClue.trim().length < 3 || isDrawingGuessCorrect(prompt, textClue))} onClick={pass}>{copy.pass}</button>
+            <button type="button" className="button button-primary" disabled={clueMode === "text" && (textClue.trim().length < 3 || isDrawingGuessCorrect(prompt, textClue))} onClick={pass}>{fa ? `تحویل به ${guesserName}` : `Pass to ${guesserName}`}</button>
             <button type="button" className="button button-secondary" onClick={() => update(skipDrawingRound)}>{copy.skip}</button>
           </div>
         </>}
         {state.phase === "handoff" && <div className="coop-game-handoff" role="status">
-          <h2>{copy.handoff}</h2><p>{copy.handoffBody}</p>
+          <h2>{copy.handoff}</h2><p>{copy.handoffBody} <strong>{guesserName}</strong></p>
           <button type="button" className="button button-primary" onClick={beginGuess}>{copy.beginGuess}</button>
         </div>}
         {state.phase === "guessing" && timeLeft > 0 && <>
-          <h2>{copy.guesser}</h2>
+          <h2>{guesserName} · {copy.guesser}</h2>
           <div className="drawing-duel-timer" role="timer" aria-label={copy.timer}>{Math.floor(timeLeft / 60).toString().padStart(2, "0")}:{(timeLeft % 60).toString().padStart(2, "0")}</div>
-          {clueMode === "draw" ? <div className="drawing-duel-canvas drawing-duel-readonly" role="img" aria-label={fa ? "نقاشی بازیکن اول" : "Player one's drawing"}><svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />{strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg></div> : <div className="coop-round-result">{textClue}</div>}
+          {clueMode === "draw" ? <div className="drawing-duel-canvas drawing-duel-readonly" role="img" aria-label={fa ? `نقاشی ${artistName}` : `${artistName}'s drawing`}><svg viewBox="0 0 600 360" aria-hidden="true"><rect x="0" y="0" width="600" height="360" rx="14" className="drawing-duel-paper" />{strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" stroke={stroke.color} strokeWidth={stroke.width} />)}</svg></div> : <div className="coop-round-result">{textClue}</div>}
           <label>{copy.guess}
             <input value={guess} onChange={(event) => setGuess(event.target.value)} placeholder={copy.guessPlaceholder} maxLength={80} onKeyDown={(event) => { if (event.key === "Enter") submitGuess(); }} />
           </label>
