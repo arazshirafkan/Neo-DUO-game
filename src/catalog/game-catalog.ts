@@ -63,6 +63,7 @@ const PLAYABLE_GAME_IDS: ReadonlySet<string> = new Set([
   "puzzle-partners",
   "memory-partners",
   "rock-paper-scissors-arena",
+  "lucky-battle",
 ]);
 const game = (
   id: string,
@@ -113,7 +114,7 @@ export const GAME_CATALOG: readonly CatalogGame[] = [
   game("memory-partners", "coop", { en: "Memory Partners", fa: "حافظه مشترک" }, { en: "Combine what each player remembers to win.", fa: "حافظه دو بازیکن را برای رسیدن به پیروزی ترکیب کنید." }, "brain-circuit", 6, ["memory"]),
   game("drawing-duel", "chaos", { en: "Drawing Duel", fa: "دوئل نقاشی" }, { en: "Sketch, guess, and enjoy the glorious mess.", fa: "بکشید، حدس بزنید و از نتیجه‌های عجیب لذت ببرید." }, "pencil-ruler", 8, ["creative"]),
   game("rock-paper-scissors-arena", "chaos", { en: "Rock Paper Scissors Arena", fa: "میدان سنگ کاغذ قیچی" }, { en: "The tiny classic, upgraded into a full arena.", fa: "نسخه‌ای کامل‌تر از رقابت کلاسیک سنگ کاغذ قیچی." }, "hand", 3, ["classic"]),
-  game("lucky-battle", "chaos", { en: "Lucky Battle", fa: "نبرد شانس" }, { en: "Take calculated risks and see where luck lands.", fa: "ریسک کن و ببین شانس طرف کدام بازیکن می‌ایستد." }, "clover", 5, ["luck"]),
+  game("lucky-battle", "chaos", { en: "Lucky Battle", fa: "نبرد شانس" }, { en: "Read the changing conditions, manage your energy and outscore your rival.", fa: "شرایط متغیر را بخوان، انرژی‌ات را مدیریت کن و از رقیبت امتیاز بیشتری بگیر." }, "clover", 5, ["strategy", "luck"]),
   game("crazy-choices", "chaos", { en: "Crazy Choices", fa: "انتخاب‌های عجیب" }, { en: "Pick between unexpected options and own the outcome.", fa: "از میان گزینه‌های غیرمنتظره انتخاب کن و پای نتیجه بایست." }, "shuffle", 5, ["choices"]),
   game("random-challenge", "chaos", { en: "Random Challenge", fa: "چالش تصادفی" }, { en: "A fresh surprise every round.", fa: "در هر دور منتظر یک غافلگیری تازه باش." }, "dices", 5, ["random"]),
   game("how-well-do-you-know-me", "couples", { en: "How Well Do You Know Me?", fa: "چقدر منو می‌شناسی؟" }, { en: "Compare answers and discover the details you missed.", fa: "جواب‌ها را مقایسه کنید و جزئیاتی را کشف کنید که از قلم افتاده‌اند." }, "heart-handshake", 10, ["couples"]),
