@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Five games are playable in `main`; five game loops remain planned. Lucky Battle PR #83 merged at `28025a5ec07aa1163b6ff054e9224f6bafb0751d`. Exact-head CI run `51552589902` passed TypeScript, ESLint, unit tests, production build and desktop/mobile Playwright; device-level acceptance is still required.  
+**Status:** Five games are playable in `main`; Crazy Choices is implemented in pending PR #84; four other game loops remain planned. Lucky Battle PR #83 passed exact-head CI and device-level acceptance remains a release gate.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -14,7 +14,8 @@
 - Escape Together was merged in PR #78 at `7d8c8f7ab1184da70f59590bc3514562f148e614`. It adds five themed rooms, quick/full difficulty, private sequential clues, retryable locks, one-use score-penalty hints and validated local progress persistence. Exact-head CI run `51546102972` passed.
 - Puzzle Partners was merged in PR #80 at `08b211d699f2c4e9db566b410deb571e9fa5599e`. It adds five sequence/grid/logic rounds, asymmetric clue-holder/solver roles, a private device handoff, automatic role rotation, retryable answers and score-costed hints. Exact-head CI run `51547518643` passed TypeScript, ESLint, unit tests, production build and Playwright desktop/mobile.
 - Lucky Battle was merged in PR #83 at `28025a5ec07aa1163b6ff054e9224f6bafb0751d`. It adds deterministic weighted event selection, visible event rules/weights, private player handoff, energy-limited responses, round scoring, a five-round match and a round-by-round event log. Unit tests include a deterministic distribution sanity check; exact-head CI run `51552589902` passed TypeScript, ESLint, unit tests, production build and desktop/mobile Playwright.
-- The remaining five Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
+- Crazy Choices is implemented in PR #84: twelve original bilingual scenarios, seeded shuffle, private two-player choices, matching sync points, playful consequence text, configurable rounds, no-score conversation mode, skip/stop, a round log and unit/E2E coverage. Exact-head CI is pending.
+- The remaining four Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
 
 ## 1. Product goals
 
