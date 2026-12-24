@@ -30,7 +30,7 @@ jobs:
       - name: Dependency security audit
         run: npm audit --omit=dev --audit-level=high --fetch-timeout=30000 --fetch-retries=1
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Build static site
         run: npm run build
         env:
