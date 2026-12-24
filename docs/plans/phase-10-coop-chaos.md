@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Eight games are playable in `main`; Twin Control (PR #89) and Drawing Duel (PR #88) are the two remaining acceptance candidates. Twin Control implements the shared-avatar physics loop with independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause. Exact-head CI and device-level acceptance remain open.  
+**Status:** Nine games are playable in `main`; Drawing Duel (PR #90) is the final acceptance candidate. Twin Control merged in PR #89 with a shared-avatar physics loop, independent horizontal/vertical controls, simultaneous input, deterministic collisions, touch/keyboard support, stage progression, local best score and visibility pause. Exact-head CI and device-level acceptance remain open.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
