@@ -30,6 +30,7 @@ const shippedGameIds = [
   "memory-partners",
   "rock-paper-scissors-arena",
   "lucky-battle",
+  "crazy-choices",
   "backgammon",
   "ludo",
   "chess",
