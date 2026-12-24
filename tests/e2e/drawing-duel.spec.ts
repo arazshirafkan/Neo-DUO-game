@@ -31,7 +31,7 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   await expect(canvas.locator("path")).toHaveCount(1);
   await expect(canvas.locator("path").first()).toHaveAttribute("stroke", "#dc2626");
   await expect(canvas.locator("path").first()).toHaveAttribute("stroke-width", "8");
-  await page.getByRole("button", { name: /pass to player two/i }).click();
+  await page.getByRole("button", { name: /pass to player (two|2)/i }).click();
   await expect(page.getByRole("heading", { name: /guesser's turn/i })).toBeVisible();
   await expect(page.getByText(answer, { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /start guessing/i }).click();
@@ -100,9 +100,9 @@ test("Drawing Duel offers a text clue alternative and round skip", async ({ page
   const secretAnswer = await page.locator(".coop-round-result strong").innerText();
   await page.getByLabel(/write a short clue/i).fill(secretAnswer);
   await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.getByRole("button", { name: /pass to player two/i })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /pass to player (two|2)/i })).toBeDisabled();
   await page.getByLabel(/write a short clue/i).fill("It helps you look at distant stars.");
-  await page.getByRole("button", { name: /pass to player two/i }).click();
+  await page.getByRole("button", { name: /pass to player (two|2)/i }).click();
   await page.getByRole("button", { name: /start guessing/i }).click();
   await expect(page.getByText("It helps you look at distant stars.")).toBeVisible();
   await page.getByRole("button", { name: /skip round/i }).click();
