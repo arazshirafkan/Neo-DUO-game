@@ -41,11 +41,7 @@ describe("Puzzle Partners asymmetric co-op rounds", () => {
   });
 
   it("requires the exact grid cells and supports toggling a selection off", () => {
-    let solver = nextPuzzleRound(submitPuzzleAnswer({
-      ...startSolver(),
-      selectedSymbols: ["🌙", "⭐", "🍃", "🎈"],
-    }));
-    solver = startSolver("quick");
+    let solver = startSolver("quick");
     solver = nextPuzzleRound(submitPuzzleAnswer({
       ...solver,
       selectedSymbols: ["🌙", "⭐", "🍃", "🎈"],
