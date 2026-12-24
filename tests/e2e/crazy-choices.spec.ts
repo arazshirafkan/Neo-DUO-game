@@ -24,7 +24,7 @@ test("Crazy Choices keeps the first choice private and reveals a bilingual conse
   await page.getByRole("button", { name: /^Player 2:/ }).first().click();
   await expect(page.getByRole("heading", { name: /choice reveal/i })).toBeVisible();
   await expect(page.getByRole("region", { name: /round log/i })).toBeVisible();
-  await expect(page.getByText(/matching outcome|different-choice outcome/i)).toBeVisible();
+  await expect(page.getByText(/You matched|Different choices/i)).toBeVisible();
 });
 
 test("Crazy Choices supports no-score conversation mode and Persian RTL", async ({ page }) => {
