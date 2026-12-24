@@ -1,6 +1,6 @@
 # Phase 10 — Co-op & Chaos
 
-**Status:** Two games are playable in `main`; eight game loops remain planned. Exact-head CI passed; device-level acceptance is still required.  
+**Status:** Three games are playable in `main`; seven game loops remain planned. Exact-head CI passed; device-level acceptance is still required.  
 **Target:** Five cooperative games + five chaos/fun games.  
 **Primary mode:** Two players sharing one device; no backend or account required.
 
@@ -11,7 +11,8 @@
 - Memory Partners: cooperative seeded card-pair matching, four board sizes/difficulty levels, shared or alternating-pair-turn coordination, accessible card labels, optional 60-second mode (pauses while the tab is hidden), explicit mismatch resolution and unit/E2E coverage.
 - Rock Paper Scissors Arena: private sequential choices, reveal only after both players submit, best-of match scoring and full nine-combination rule coverage.
 - PR #69 merged the first two games into `main` at `5f95e21471d7bd5c0d11fde0083bb87c08338b11`. Exact-head CI run `51543468568` passed typecheck, lint, unit tests, production build and Playwright desktop/tablet/mobile.
-- The remaining eight Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
+- Escape Together was merged in PR #78 at `7d8c8f7ab1184da70f59590bc3514562f148e614`. It adds five themed rooms, quick/full difficulty, private sequential clues, retryable locks, one-use score-penalty hints and validated local progress persistence. Exact-head CI run `51546102972` passed.
+- The remaining seven Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
 
 ## 1. Product goals
 
