@@ -16,10 +16,8 @@ test("Shared Mission alternates players, logs events and completes a cooperative
 
   for (const action of ["Build", "Coordinate", "Build", "Coordinate"]) {
     await page.getByRole("button", { name: action, exact: true }).click();
-    if (action !== "Coordinate" || action === "Coordinate") {
-      const continueButton = page.getByRole("button", { name: /continue mission/i });
-      if (await continueButton.count()) await continueButton.click();
-    }
+    const continueButton = page.getByRole("button", { name: /continue mission/i });
+    if (await continueButton.count()) await continueButton.click();
   }
 
   await expect(page.getByRole("heading", { name: /mission accomplished/i })).toBeVisible();
