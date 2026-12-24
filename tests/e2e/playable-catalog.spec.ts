@@ -30,6 +30,7 @@ const shippedGameIds = [
   "twin-control",
   "shared-mission",
   "memory-partners",
+  "drawing-duel",
   "rock-paper-scissors-arena",
   "lucky-battle",
   "crazy-choices",
