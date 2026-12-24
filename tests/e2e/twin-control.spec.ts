@@ -26,7 +26,9 @@ test("Twin Control applies simultaneous keyboard input and touch controls", asyn
   expect(moved.top).toBeLessThan(initial.top);
 
   const right = page.getByRole("button", { name: "Right" });
-  await right.hover();
+  const rightBounds = await right.boundingBox();
+  if (!rightBounds) throw new Error("Right touch control is not visible.");
+  await page.mouse.move(rightBounds.x + rightBounds.width / 2, rightBounds.y + rightBounds.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(250);
   await page.mouse.up();
