@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Pause, Play, RefreshCw, SkipForward, Square } from "lucide-react";
 import { getGame } from "../../catalog/game-catalog";
 import { useAppSettings } from "../../app/providers/use-app-settings";
@@ -27,6 +27,7 @@ export function RandomChallengePage() {
   const [filter, setFilter] = useState<ChallengeFilter>("all");
   const [duration, setDuration] = useState(45);
   const [remaining, setRemaining] = useState(45);
+  const remainingRef = useRef(45);
   const [timerRunning, setTimerRunning] = useState(false);
   const [seed, setSeed] = useState(() => Date.now() >>> 0);
   const copy = {
@@ -60,24 +61,28 @@ export function RandomChallengePage() {
   };
   const categoryName = (category: ChallengeCategory) => copy[category];
   const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+  const setRemainingValue = (value: number) => {
+    remainingRef.current = value;
+    setRemaining(value);
+  };
   const start = () => {
     setTimerRunning(false);
-    setRemaining(duration);
+    setRemainingValue(duration);
     setSession(startRandomChallenge(createRandomChallengeSession(seed, filter)));
   };
   const runTimer = () => {
-    if (remaining <= 0) setRemaining(duration);
+    if (remainingRef.current <= 0) setRemainingValue(duration);
     setSession((current) => current ? resumeRandomChallenge(current) : current);
     setTimerRunning(true);
   };
   const complete = () => {
     setTimerRunning(false);
-    setRemaining(duration);
+    setRemainingValue(duration);
     setSession((current) => current ? completeRandomChallenge(resumeRandomChallenge(current)) : current);
   };
   const skip = () => {
     setTimerRunning(false);
-    setRemaining(duration);
+    setRemainingValue(duration);
     setSession((current) => current ? skipRandomChallenge(current) : current);
   };
   const stop = () => {
@@ -88,18 +93,19 @@ export function RandomChallengePage() {
     setSeed((value) => (value + 1) >>> 0);
     setSession(null);
     setTimerRunning(false);
-    setRemaining(duration);
+    setRemainingValue(duration);
   };
 
   useEffect(() => {
     if (!timerRunning) return;
-    if (remaining <= 0) {
-      setTimerRunning(false);
-      return;
-    }
-    const timeout = window.setTimeout(() => setRemaining((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearTimeout(timeout);
-  }, [timerRunning, remaining]);
+    const interval = window.setInterval(() => {
+      const next = Math.max(0, remainingRef.current - 1);
+      remainingRef.current = next;
+      setRemaining(next);
+      if (next === 0) setTimerRunning(false);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [timerRunning]);
 
   useEffect(() => {
     const handleVisibility = () => {
@@ -130,7 +136,7 @@ export function RandomChallengePage() {
           </select>
         </label>
         <label>{copy.duration}
-          <select value={duration} onChange={(event) => { const value = Number(event.target.value); setDuration(value); setRemaining(value); }}>
+          <select value={duration} onChange={(event) => { const value = Number(event.target.value); setDuration(value); setRemainingValue(value); }}>
             <option value={30}>30 {fa ? "ثانیه" : "seconds"}</option>
             <option value={45}>45 {fa ? "ثانیه" : "seconds"}</option>
             <option value={60}>60 {fa ? "ثانیه" : "seconds"}</option>
