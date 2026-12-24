@@ -139,6 +139,8 @@ test("Memory Flash completes all three sequence levels for both players", async 
       if (!label) throw new Error(`Unknown memory symbol: ${symbol}`);
       await page.getByRole("button", { name: label, exact: true }).click();
     }
+    const playerAttempts = page.locator(".game-player-card").nth(round % 2).locator(".game-player-stats strong").nth(1);
+    await expect(playerAttempts).toHaveText(`${Math.floor(round / 2) + 1}/3`);
     if (round < sequenceLengths.length - 1) await expect(startRound).toBeVisible();
   }
 
