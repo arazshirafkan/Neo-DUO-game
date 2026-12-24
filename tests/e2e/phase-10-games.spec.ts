@@ -58,7 +58,7 @@ test("Phase 10 games render localized Persian controls with RTL direction", asyn
   });
   await page.goto("/#/play/memory-partners");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: "حافظه مشترک" })).toBeVisible();
+  await expect(page.locator(".coop-game-header h1")).toHaveText("حافظه مشترک");
   await page.getByRole("button", { name: /شروع بازی/i }).click();
   await expect(page.locator(".memory-card")).toHaveCount(12);
 });
