@@ -1,95 +1,126 @@
 import { createSeededRandom, seededShuffle } from "./shared/seeded-random";
 
-export type TwinLane = "left" | "center" | "right";
-export type TwinSystem = "shield" | "scan" | "boost";
-export type TwinPhase = "ready" | "navigator-selecting" | "handoff" | "engineer-selecting" | "resolved" | "complete" | "failed";
-
-export interface TwinHazard {
+export type TwinAxisInput = -1 | 0 | 1;
+export interface TwinInput {
+  readonly horizontal: TwinAxisInput;
+  readonly vertical: TwinAxisInput;
+}
+export interface TwinObstacle {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+export interface TwinStage {
   readonly id: string;
   readonly title: Readonly<Record<"en" | "fa", string>>;
-  readonly description: Readonly<Record<"en" | "fa", string>>;
-  readonly lane: TwinLane;
-  readonly counter: TwinSystem;
+  readonly goalY: number;
+  readonly obstacles: readonly TwinObstacle[];
 }
-
-export interface TwinSectorResult {
-  readonly sector: number;
-  readonly hazardId: string;
-  readonly lane: TwinLane;
-  readonly system: TwinSystem;
-  readonly outcome: "avoided" | "overcome" | "hit";
-  readonly points: number;
-  readonly health: number;
-}
+export type TwinPhase = "ready" | "playing" | "paused" | "stage-complete" | "complete" | "failed";
 
 export interface TwinControlState {
   readonly seed: number;
-  readonly sectors: readonly TwinHazard[];
+  readonly stages: readonly TwinStage[];
   readonly phase: TwinPhase;
-  readonly sector: number;
-  readonly laneChoice: TwinLane | null;
-  readonly systemChoice: TwinSystem | null;
-  readonly score: number;
+  readonly stageIndex: number;
+  readonly x: number;
+  readonly y: number;
   readonly health: number;
-  readonly history: readonly TwinSectorResult[];
+  readonly score: number;
+  readonly collisions: number;
+  readonly stageTicks: number;
+  readonly totalTicks: number;
 }
 
-export const TWIN_HAZARDS: readonly TwinHazard[] = [
-  { id: "falling-rocks", title: { en: "Falling rocks", fa: "ریزش سنگ" }, description: { en: "A rockslide blocks one lane. Shield systems can absorb the impact.", fa: "ریزش سنگ یک مسیر را بسته است؛ سپر می‌تواند ضربه را مهار کند." }, lane: "left", counter: "shield" },
-  { id: "signal-jam", title: { en: "Signal interference", fa: "اختلال سیگنال" }, description: { en: "A confusing signal hides the safe route. Scan before committing.", fa: "سیگنال‌های گمراه‌کننده مسیر امن را پنهان کرده‌اند؛ اسکن کن." }, lane: "center", counter: "scan" },
-  { id: "energy-gate", title: { en: "Energy gate", fa: "دروازه انرژی" }, description: { en: "A power gate rewards a timed boost through its opening.", fa: "دروازه انرژی با یک شتاب به‌موقع قابل عبور است." }, lane: "right", counter: "boost" },
-  { id: "broken-bridge", title: { en: "Broken bridge", fa: "پل شکسته" }, description: { en: "A damaged bridge needs a shield to stabilize the crossing.", fa: "پل آسیب‌دیده برای عبور به سپر نیاز دارد." }, lane: "center", counter: "shield" },
-  { id: "moving-lasers", title: { en: "Moving lasers", fa: "پرتوهای متحرک" }, description: { en: "A shifting laser grid is easiest to read with a scan.", fa: "خواندن الگوی لیزرهای متحرک با اسکن دقیق‌تر است." }, lane: "left", counter: "scan" },
-  { id: "wind-tunnel", title: { en: "Wind tunnel", fa: "تونل باد" }, description: { en: "A sudden gust calls for a controlled boost.", fa: "تندباد ناگهانی به یک شتاب کنترل‌شده نیاز دارد." }, lane: "right", counter: "boost" },
+export const TWIN_AVATAR_RADIUS = 4;
+export const TWIN_MOVE_STEP = 2.5;
+export const TWIN_START = { x: 10, y: 50 } as const;
+export const TWIN_GOAL_X = 90;
+
+export const TWIN_STAGES: readonly TwinStage[] = [
+  {
+    id: "rock-garden", title: { en: "Rock garden", fa: "باغ سنگی" }, goalY: 50,
+    obstacles: [{ id: "rock-a", x: 38, y: 50, radius: 9 }, { id: "rock-b", x: 62, y: 30, radius: 8 }],
+  },
+  {
+    id: "wind-corridor", title: { en: "Wind corridor", fa: "راهروی باد" }, goalY: 50,
+    obstacles: [{ id: "gust-a", x: 32, y: 34, radius: 8 }, { id: "gust-b", x: 54, y: 66, radius: 9 }, { id: "gust-c", x: 74, y: 35, radius: 7 }],
+  },
+  {
+    id: "laser-field", title: { en: "Laser field", fa: "میدان لیزر" }, goalY: 30,
+    obstacles: [{ id: "laser-a", x: 30, y: 50, radius: 8 }, { id: "laser-b", x: 52, y: 25, radius: 8 }, { id: "laser-c", x: 70, y: 58, radius: 8 }],
+  },
+  {
+    id: "crystal-pass", title: { en: "Crystal pass", fa: "گذرگاه بلور" }, goalY: 68,
+    obstacles: [{ id: "crystal-a", x: 35, y: 70, radius: 8 }, { id: "crystal-b", x: 55, y: 35, radius: 9 }, { id: "crystal-c", x: 76, y: 70, radius: 8 }],
+  },
 ];
 
-export function createTwinControl(seed: number): TwinControlState {
+export function createTwinControl(seed: number, stageCount = 3): TwinControlState {
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError("Seed must be an unsigned 32-bit integer.");
-  const sectors = seededShuffle(TWIN_HAZARDS, createSeededRandom(seed)).slice(0, 5);
-  return { seed, sectors, phase: "ready", sector: 0, laneChoice: null, systemChoice: null, score: 0, health: 3, history: [] };
-}
-
-export function startTwinControl(state: TwinControlState): TwinControlState {
-  return state.phase === "ready" ? { ...state, phase: "navigator-selecting", sector: 1 } : state;
-}
-
-export function getTwinHazard(state: TwinControlState): TwinHazard | null {
-  return state.sectors[state.sector - 1] ?? null;
-}
-
-export function chooseTwinLane(state: TwinControlState, lane: TwinLane): TwinControlState {
-  if (state.phase !== "navigator-selecting") return state;
-  return { ...state, phase: "handoff", laneChoice: lane };
-}
-
-export function passTwinControl(state: TwinControlState): TwinControlState {
-  return state.phase === "handoff" ? { ...state, phase: "engineer-selecting" } : state;
-}
-
-export function chooseTwinSystem(state: TwinControlState, system: TwinSystem): TwinControlState {
-  if (state.phase !== "engineer-selecting" || !state.laneChoice) return state;
-  const hazard = getTwinHazard(state);
-  if (!hazard) return state;
-  const safeLane = state.laneChoice !== hazard.lane;
-  const outcome = safeLane ? "avoided" : system === hazard.counter ? "overcome" : "hit";
-  const points = outcome === "avoided" ? 1 : outcome === "overcome" ? 3 : 0;
-  const health = Math.max(0, state.health - (outcome === "hit" ? 1 : 0));
-  const result: TwinSectorResult = { sector: state.sector, hazardId: hazard.id, lane: state.laneChoice, system, outcome, points, health };
-  const failed = health === 0;
-  const complete = !failed && state.sector >= state.sectors.length;
+  if (!Number.isInteger(stageCount) || stageCount < 1 || stageCount > TWIN_STAGES.length) throw new RangeError("Stage count must be between 1 and 4.");
   return {
-    ...state,
-    phase: failed ? "failed" : complete ? "complete" : "resolved",
-    systemChoice: system,
-    score: state.score + points,
-    health,
-    history: [...state.history, result],
+    seed, stages: seededShuffle(TWIN_STAGES, createSeededRandom(seed)).slice(0, stageCount),
+    phase: "ready", stageIndex: 0, x: TWIN_START.x, y: TWIN_START.y,
+    health: 3, score: 0, collisions: 0, stageTicks: 0, totalTicks: 0,
   };
 }
 
-export function nextTwinSector(state: TwinControlState): TwinControlState {
-  if (state.phase !== "resolved") return state;
-  return { ...state, phase: "navigator-selecting", sector: state.sector + 1, laneChoice: null, systemChoice: null };
+export function startTwinControl(state: TwinControlState): TwinControlState {
+  return state.phase === "ready" ? { ...state, phase: "playing" } : state;
+}
+
+export function getTwinStage(state: TwinControlState): TwinStage | null {
+  return state.stages[state.stageIndex] ?? null;
+}
+
+export function stepTwinControl(state: TwinControlState, input: TwinInput): TwinControlState {
+  if (state.phase !== "playing" || (input.horizontal === 0 && input.vertical === 0)) return state;
+  const x = Math.max(TWIN_AVATAR_RADIUS, Math.min(100 - TWIN_AVATAR_RADIUS, state.x + input.horizontal * TWIN_MOVE_STEP));
+  const y = Math.max(TWIN_AVATAR_RADIUS, Math.min(100 - TWIN_AVATAR_RADIUS, state.y + input.vertical * TWIN_MOVE_STEP));
+  const stage = getTwinStage(state);
+  if (!stage) return state;
+  const collision = stage.obstacles.some((obstacle) => {
+    const dx = x - obstacle.x;
+    const dy = y - obstacle.y;
+    const radius = TWIN_AVATAR_RADIUS + obstacle.radius;
+    return dx * dx + dy * dy < radius * radius;
+  });
+  const stageTicks = state.stageTicks + 1;
+  const totalTicks = state.totalTicks + 1;
+  if (collision) {
+    const health = state.health - 1;
+    return {
+      ...state, phase: health <= 0 ? "failed" : "playing", x: TWIN_START.x, y: TWIN_START.y,
+      health: Math.max(0, health), collisions: state.collisions + 1, stageTicks: 0, totalTicks,
+    };
+  }
+  const reachedGoal = x >= TWIN_GOAL_X - TWIN_AVATAR_RADIUS && Math.abs(y - stage.goalY) <= 12;
+  if (reachedGoal) {
+    const stageScore = Math.max(10, 100 - stageTicks * 2);
+    return {
+      ...state, phase: state.stageIndex === state.stages.length - 1 ? "complete" : "stage-complete",
+      x, y, score: state.score + stageScore, stageTicks, totalTicks,
+    };
+  }
+  return { ...state, x, y, stageTicks, totalTicks };
+}
+
+export function nextTwinStage(state: TwinControlState): TwinControlState {
+  if (state.phase !== "stage-complete") return state;
+  return {
+    ...state, phase: "playing", stageIndex: state.stageIndex + 1,
+    x: TWIN_START.x, y: TWIN_START.y, stageTicks: 0,
+  };
+}
+
+export function pauseTwinControl(state: TwinControlState): TwinControlState {
+  return state.phase === "playing" ? { ...state, phase: "paused" } : state;
+}
+
+export function resumeTwinControl(state: TwinControlState): TwinControlState {
+  return state.phase === "paused" ? { ...state, phase: "playing" } : state;
 }
 
 export function getTwinResult(state: TwinControlState): "success" | "needs-retry" | null {
