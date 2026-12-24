@@ -30,10 +30,13 @@ export function EscapeTogetherPage() {
   const [difficulty, setDifficulty] = useState<EscapeDifficulty>("quick");
   const [session, setSession] = useState<EscapeSessionState | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [restored, setRestored] = useState(false);
 
   useEffect(() => {
     try {
-      setSession(restoreEscapeSession(localStorage.getItem(STORAGE_KEY)));
+      const saved = restoreEscapeSession(localStorage.getItem(STORAGE_KEY));
+      setSession(saved);
+      setRestored(Boolean(saved));
     } catch {
       setSession(null);
     }
@@ -108,6 +111,7 @@ export function EscapeTogetherPage() {
           <span>{copy.room} {session.roomIndex + 1} / {rooms.length}</span>
           <span>{copy.score}: {score}</span>
         </div>
+        {session.phase === "ready" && <button type="button" className="button button-primary" onClick={() => update(startEscapeSession)}>{copy.start}</button>}
         {session.phase === "player-1-clue" && <>
           <h2>{room.title[settings.locale]}</h2>
           <p>{copy.player1}</p>
@@ -142,7 +146,7 @@ export function EscapeTogetherPage() {
           <button type="button" className="button button-primary" onClick={() => setSession(null)}><RefreshCw size={16} />{copy.restart}</button>
         </>}
       </div>}
-      {loaded && session && <p className="caption">{copy.progress}</p>}
+      {loaded && restored && session && <p className="caption">{copy.progress}</p>}
     </section>
   );
 }
