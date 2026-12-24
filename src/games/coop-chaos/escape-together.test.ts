@@ -66,7 +66,7 @@ describe("Escape Together cooperative room flow", () => {
     const restored = restoreEscapeSession(serializeEscapeSession(state));
     expect(restored).toEqual(state);
     expect(restoreEscapeSession("{broken")).toBeNull();
-    expect(restoreEscapeSession(JSON.stringify({ version: 2, state })).toBeNull();
+    expect(restoreEscapeSession(JSON.stringify({ version: 2, state }))).toBeNull();
     expect(restoreEscapeSession(JSON.stringify({ version: 1, state: { ...state, roomIndex: 99 } }))).toBeNull();
   });
 
