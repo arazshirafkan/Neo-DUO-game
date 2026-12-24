@@ -125,7 +125,7 @@ test("Memory Flash completes all three sequence levels for both players", async 
   };
 
   for (let round = 0; round < sequenceLengths.length; round += 1) {
-    await expect(page.locator(".current-turn strong")).toHaveText(round % 2 === 0 ? "Player 1" : "Player 2");
+    await expect(page.locator(".current-turn strong")).toHaveText(round % 2 === 0 ? "Player one" : "Player two");
     await startRound.click();
     const sequence: string[] = [];
     const shownSymbol = page.locator(".memory-symbol-stage .memory-symbol");
