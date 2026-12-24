@@ -110,14 +110,14 @@ export function RockPaperScissorsArenaPage() {
           <h2>{copy.firstTurn}</h2>
           <div className="coop-choice-grid">{CHOICES.map((choice) => <button key={choice.id} type="button" className="coop-choice" aria-label={"Player 1: " + choiceName(choice.id)} onClick={() => choose(choice.id)}><span aria-hidden="true">{choice.emoji}</span><span>{choiceName(choice.id)}</span></button>)}</div>
         </>}
-        {round.phase === "handoff" && <div className="social-handoff" role="status"><h2>{copy.handoff}</h2><p>{copy.handoffBody}</p><button type="button" className="button button-primary" onClick={() => setRound(startRpsPlayerTwo(round))}>{copy.continue}</button></div>}
+        {round.phase === "handoff" && <div className="coop-game-handoff" role="status"><h2>{copy.handoff}</h2><p>{copy.handoffBody}</p><button type="button" className="button button-primary" onClick={() => setRound(startRpsPlayerTwo(round))}>{copy.continue}</button></div>}
         {round.phase === "player-2-selecting" && <>
           <h2>{copy.secondTurn}</h2>
           <div className="coop-choice-grid">{CHOICES.map((choice) => <button key={choice.id} type="button" className="coop-choice" aria-label={"Player 2: " + choiceName(choice.id)} onClick={() => choose(choice.id)}><span aria-hidden="true">{choice.emoji}</span><span>{choiceName(choice.id)}</span></button>)}</div>
         </>}
         {round.phase === "revealed" && <>
           <h2>{fa ? "نتیجه دور" : "Round reveal"}</h2>
-          <div className="social-answer-reveal">
+          <div className="coop-choice-reveal">
             <div><small>{playerName("player-1")}</small><strong>{CHOICES.find((item) => item.id === round.choices["player-1"])?.emoji} {choiceName(round.choices["player-1"]!)}</strong></div>
             <div><small>{playerName("player-2")}</small><strong>{CHOICES.find((item) => item.id === round.choices["player-2"])?.emoji} {choiceName(round.choices["player-2"]!)}</strong></div>
           </div>
