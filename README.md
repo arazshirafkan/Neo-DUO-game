@@ -24,6 +24,10 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 **Playable in main (Phase 7):**
 - Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
 
+**Playable in main (Phase 10, first delivery):**
+- Memory Partners: cooperative local matching board with seeded shuffle, pair validation, explicit mismatch resolution and accessible card controls.
+- Rock Paper Scissors Arena: private sequential choices, simultaneous reveal, draw handling and configurable best-of-three/five/seven match scoring.
+
 **In progress:**
 - Party & Couples Phase 9: shared bilingual content/session infrastructure and the first complete local two-player game, Who Knows Who, are integrated into `main`. The other 11 social games remain planned in the catalogue until their full acceptance gates pass.
 - Co-op & Chaos Phase 10: the deterministic seeded-randomness foundation is integrated into `main`; all ten game loops remain unimplemented and are not represented as playable.
