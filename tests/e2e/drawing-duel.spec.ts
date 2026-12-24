@@ -16,8 +16,7 @@ test("Drawing Duel hides the prompt during handoff and accepts a correct guess",
   const answer = await page.locator(".coop-round-result strong").innerText();
   const canvas = page.locator(".drawing-duel-canvas").first();
   await canvas.scrollIntoViewIfNeeded();
-  const bounds = await canvas.boundingBox();
-  if (!bounds) throw new Error("Drawing canvas is not visible.");
+  if (!(await canvas.boundingBox())) throw new Error("Drawing canvas is not visible.");
   await canvas.evaluate((element) => {
     const bounds = element.getBoundingClientRect();
     const start = { bubbles: true, clientX: bounds.left + 30, clientY: bounds.top + 30 };
