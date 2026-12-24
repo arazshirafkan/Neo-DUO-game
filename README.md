@@ -26,7 +26,7 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 
 **In progress:**
 - Party & Couples Phase 9: shared bilingual content/session infrastructure and the first complete local two-player game, Who Knows Who, are integrated into `main`. The other 11 social games remain planned in the catalogue until their full acceptance gates pass.
-- Co-op & Chaos Phase 10: implementation status is tracked in its dedicated branch/PR and is not promoted to playable until its full acceptance gates pass.
+- Co-op & Chaos Phase 10: the deterministic seeded-randomness foundation is integrated into `main`; all ten game loops remain unimplemented and are not represented as playable.
 
 **Platform foundation delivered:**
 - Phase 11 quality/PWA hardening is integrated into `main`; the current main-branch CI and GitHub Pages deployment both passed after the final roadmap updates.
