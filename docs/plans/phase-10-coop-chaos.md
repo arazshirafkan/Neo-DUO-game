@@ -17,7 +17,9 @@
 - Crazy Choices merged in PR #84 at `b7e577a057745cdfa1896669194978a786fd4ba3`: twelve original bilingual scenarios, seeded shuffle, private two-player choices, matching sync points, playful consequence text, configurable rounds, no-score conversation mode, skip/stop, a round log and unit/E2E coverage. Exact-head CI run `51554254835` passed.
 - Shared Mission merged in PR #85 at `3b77734afc272361fe7f5832c9065e92838e0dae`: four bilingual mission briefs, alternating turns, shared resource budgets, five action types, deterministic weighted events, transparent event logs and success/failure/stop outcomes. Exact-head CI run `51555951329` passed.
 - Random Challenge merged in PR #86 at `d90c3e53bcf98f6d3acff860434464925d4eb67d`: twelve bilingual low-risk cards across six categories, category filtering, configurable countdown, pause/resume, automatic pause when the tab is hidden, skip/complete/stop controls and an accessible alternative for every card. Exact-head CI run `51558704683` passed.
-- The remaining two Co-op/Chaos games remain planned. The phase stays open until all ten loops and their acceptance gates are complete.
+- Twin Control is implemented in PR #89: a shared-avatar physics loop with independent horizontal/vertical controls, simultaneous keyboard/touch input, deterministic obstacle collisions, health, stage progression, local best score and pause-on-hidden-tab behavior. Unit and desktop/tablet/mobile E2E coverage are included; exact-head CI is pending.
+- Drawing Duel is implemented in PR #88: a responsive SVG canvas, private artist/guesser handoff, a text-clue accessibility alternative that rejects the exact answer, a seeded bilingual 12-prompt deck, 60-second timer that pauses while hidden, skip/reveal/scoring and session-only drawings. Unit and desktop/tablet/mobile E2E coverage are included; exact-head CI is pending.
+- All ten Phase 10 game loops now have implementations. The phase remains open until both candidates pass exact-head CI, merge and device-level acceptance.
 
 ## 1. Product goals
 
