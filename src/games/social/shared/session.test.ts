@@ -49,6 +49,16 @@ describe("social session lifecycle", () => {
     expect(finished.answers).toEqual({});
   });
 
+  it("finishes when the final configured round is skipped", () => {
+    const started = reduceSocialSession(createSocialSession("who-knows-who", 2), { type: "start", cards, random: () => 0 });
+    const second = reduceSocialSession(started, { type: "skip", cards, random: () => 0 });
+    expect(second.round).toBe(2);
+    const finished = reduceSocialSession(second, { type: "skip", cards, random: () => 0 });
+    expect(finished.phase).toBe("finished");
+    expect(finished.currentCard).toBeNull();
+    expect(finished.skipped).toBe(2);
+  });
+
   it("alternates the first player on every round", () => {
     const started = reduceSocialSession(createSocialSession("who-knows-who", 2), { type: "start", cards, random: () => 0 });
     const first = reduceSocialSession(started, { type: "submit", player: "player-1", answer: "guess" });
