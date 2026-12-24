@@ -178,8 +178,8 @@ export function DrawingDuelPage() {
               {strokes.map((stroke, index) => <path key={index} d={pathFor(stroke)} className="drawing-duel-stroke" />)}</svg>
             </div>
             <button type="button" className="button button-secondary" onClick={() => setStrokes([])}><Eraser size={16} />{copy.clear}</button>
-          </> : <label>{copy.textLabel}<textarea rows={3} maxLength={160} value={textClue} onChange={(event) => setTextClue(event.target.value)} placeholder={copy.textPlaceholder} /></label>
-            {isDrawingGuessCorrect(prompt, textClue) && <p role="alert">{copy.textCannotBeAnswer}</p>}}
+          </> : <><label>{copy.textLabel}<textarea rows={3} maxLength={160} value={textClue} onChange={(event) => setTextClue(event.target.value)} placeholder={copy.textPlaceholder} /></label>
+            {isDrawingGuessCorrect(prompt, textClue) && <p role="alert">{copy.textCannotBeAnswer}</p>}</>}
           <div className="coop-game-actions">
             <button type="button" className="button button-primary" disabled={clueMode === "text" && (textClue.trim().length < 3 || isDrawingGuessCorrect(prompt, textClue))} onClick={pass}>{copy.pass}</button>
             <button type="button" className="button button-secondary" onClick={() => update(skipDrawingRound)}>{copy.skip}</button>
