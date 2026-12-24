@@ -1,8 +1,15 @@
 # Phase 9 — Party & Couples
 
-**Status:** Foundation in progress; game-specific implementation has not started  
+**Status:** In progress; shared foundation merged. Dedicated gameplay now exists for Who Knows Who, Truth or Dare, Word Battle, Guess the Picture, Two Truths and a Lie, How Well Do You Know Me, Couple Quiz, Our Memories, and Relationship Challenges. Would You Rather, This or That, and Deep Questions use the shared private-answer engine with game-specific choice comparison or intensity filtering. The phase remains open until exact-head CI, browser coverage, accessibility, privacy, and remaining acceptance checks pass.  
 **Target:** Six Party games + six Couples games, all local-first and bilingual.  
 **Delivery rule:** No game is marked playable until its full round loop, content, persistence policy, accessibility and tests pass.
+
+## Progress record
+
+- Shared bilingual content contracts and private reveal primitives: merged in PR #34.
+- Shared social session lifecycle, validation and tests: merged in PR #35.
+- Who Knows Who: first complete game implementation in PR #36, including ten reviewed bilingual prompts, alternating predictor/answer-owner roles, private handoff, scoring, skip, stop and rematch. It is not considered shipped until its exact-head CI and browser checks pass.
+- Shared gameplay UI and bilingual prompt packs remain the common foundation. Dedicated implementations now cover Who Knows Who private prediction, edit-before-reveal, scoring and rematch; Truth or Dare separate decks, light/medium/deep intensity filtering, active-player turns and safe skip/stop; Word Battle bilingual offline dictionaries, easy/hard difficulty, configurable 10/15/30-second timers, normalization, duplicate validation and scoring; Guess the Picture original emoji-rebus cards with accessible descriptions, localized aliases, staged hints, timer and hint-aware scoring; Two Truths and a Lie private authoring, shuffle, hidden handoff, optional explanation revealed only after the guess, lie scoring and confirmation before clearing statements; How Well Do You Know Me and Couple Quiz private prediction/scoring with themed categories, plus a no-score conversation mode for Couple Quiz; Our Memories local-only CRUD, JSON export and private memory-detail guessing rounds; Relationship Challenges measurable completion criteria and timed cooperative rounds. Would You Rather and This or That compare private choices neutrally with category and intensity filters; This or That includes daily-life, travel, food, hobbies and future-planning categories. Deep Questions has topic and light/medium/deep intensity filters. Shared session snapshots redact all free-text answers. All entries except Who Knows Who remain marked planned until exact-head CI, full E2E, accessibility, and device-level privacy checks are green.
 
 ## 1. Product and UX goals
 

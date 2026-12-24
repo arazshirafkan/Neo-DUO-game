@@ -25,10 +25,15 @@ ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with
 - Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
 
 **In progress:**
-- Party & Couples Phase 9 foundation: bilingual content validation, no-repeat deck selection and private-answer/reveal primitives are being added; the 12 game loops are not yet shipped.
+- Party & Couples Phase 9: shared bilingual content/session infrastructure is merged. Who Knows Who has a playable local two-player loop in PR #36 (pending CI/merge); the other 11 social games remain planned and are not represented as playable.
+- Co-op & Chaos Phase 10: implementation status is tracked in its dedicated branch/PR and is not promoted to playable until its full acceptance gates pass.
+
+**Platform foundation delivered:**
+- Phase 11 quality/PWA hardening is merged into the Phase 10 integration branch (PR #50); exact PR CI passed dependency audit, TypeScript, ESLint, unit tests, production build and desktop/tablet/mobile Playwright.
+- Phase 12 local-first online platform foundation is implemented on `feat/phase-12-long-term-platform`: provider-neutral contracts, local demo profiles/rooms/save queue/tournament/theme/stat flows, bilingual `#/online` hub, tests and security/architecture documentation. Its CI is being verified on the final documentation-updated head.
 
 **Planned:**
-- Party, Couples, Co-op and Chaos games.
+- Remaining Party, Couples, Co-op and Chaos games. Real online accounts, cross-device multiplayer, cloud sync, authoritative rankings and payments require separately provisioned backend infrastructure and security/legal review.
 
 A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon supports full match-series scoring, configurable match targets and the Crawford rule. Ludo is merged into `main`; its CI and GitHub Pages deployment workflows passed. An independent live-browser visual smoke test remains part of the final release audit.
 
@@ -56,19 +61,28 @@ npm test
 npm run build
 ```
 
-Run browser tests after installing the Playwright browser:
+Run browser tests after installing the Playwright browser. The command builds the production app, starts Vite preview and tests the actual production output:
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
+The production build also generates the service-worker precache and fails if JavaScript/CSS bundle budgets are exceeded. Run `npm audit --audit-level=high` to reproduce the CI dependency security gate locally.
+
+## PWA and offline play
+The production build includes an installable web app manifest, app icons, a scoped service worker, and a generated precache for the complete static build. After a successful online load and precache, the app shell and shipped game chunks can be reopened offline. The offline guarantee does not cover first-time visits or assets that were not part of the production build. See [PWA and GitHub Pages release verification](docs/deployment/github-pages.md).
+
 ## Continuous integration
-GitHub Actions runs TypeScript, ESLint, Vitest, production build, and Playwright desktop/mobile smoke tests for pull requests into `main`; push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
+GitHub Actions runs dependency auditing, TypeScript, ESLint, Vitest, production build and bundle budgets, then Playwright against the production preview on desktop, tablet-sized Chromium and mobile Chromium. Push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
 
 ## Hosting
 The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page. The `Deploy GitHub Pages` workflow builds and publishes `dist/` on pushes to `main`; other static hosts can consume the same build artifact. See [GitHub Pages setup](docs/deployment/github-pages.md) for the one-time repository source setting and release verification.
 
 No backend is required for the initial local two-player experience. Future online services must be added behind provider-independent adapters.
+
+## Phase 12 — Long-term platform
+
+The online hub preview is available at `#/online`. It demonstrates local-only account profiles, room lifecycle, a simulated cloud-save queue, sample tournaments and rankings, demo-credit theme unlocks, and local stats/achievements. This is a development simulator, not a live online service. Real identity, cross-device multiplayer, cloud sync, authoritative tournaments, payments and server-trusted progression remain gated on backend provisioning and security review. See [Phase 12 plan](./docs/plans/phase-12-long-term-platform.md) and [online architecture](./docs/architecture/online-platform.md).
 
 ## Project documentation
 - [Full phase plan](./فاز.md)

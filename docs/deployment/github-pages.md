@@ -36,3 +36,18 @@ After a deployment:
 5. Refresh a nested hash route and verify it returns to the application.
 
 A successful artifact deployment is not, by itself, a substitute for the browser smoke check.
+
+## PWA and offline verification
+
+The production build generates a versioned precache manifest from the exact files in `dist`. The service worker precaches the application shell, all generated JavaScript/CSS chunks, the web manifest, icon, and offline fallback. This makes the shipped local-first games available after a successful first online load, including after a later network loss.
+
+The service worker is registered only in production and is scoped to the Vite base path, so GitHub project pages do not claim the entire origin. Each build derives a cache version from the precache file list and removes obsolete ARAZ DUO caches after activation.
+
+Release smoke checks must verify:
+- `manifest.webmanifest` is served with valid JSON and the expected app scope.
+- The service worker activates under the deployed project-page path.
+- A cold online load succeeds, then a reload with the browser offline still renders the application and its game assets.
+- The offline fallback page appears only when the application shell is unavailable.
+- The new build replaces the previous cache without leaving stale chunks.
+
+The automated Playwright suite runs against the production preview build, not Vite's development server, and covers desktop, tablet-sized Chromium, and mobile Chromium. This is a useful release gate, but it does not replace checking the actual GitHub Pages deployment URL.

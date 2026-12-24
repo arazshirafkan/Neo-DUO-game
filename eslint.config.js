@@ -8,5 +8,6 @@ export default tseslint.config(
  js.configs.recommended,
  ...tseslint.configs.recommended,
  {files:["**/*.{ts,tsx}"],languageOptions:{globals:globals.browser},plugins:{"react-hooks":reactHooks,"react-refresh":reactRefresh},rules:{...reactHooks.configs.recommended.rules,"react-refresh/only-export-components":["warn",{allowConstantExport:true}]}},
- {files:["*.config.js","*.config.cjs","*.config.ts","eslint.config.js"],languageOptions:{globals:globals.node}}
+ {files:["*.config.js","*.config.cjs","*.config.ts","eslint.config.js","scripts/**/*.mjs"],languageOptions:{globals:globals.node}},
+ {files:["public/sw.js"],languageOptions:{globals:globals.serviceworker}}
 );
