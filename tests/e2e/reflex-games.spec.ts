@@ -133,6 +133,9 @@ test("Memory Flash completes all three sequence levels for both players", async 
       await expect(shownSymbol).toBeVisible();
       sequence.push((await shownSymbol.innerText()).trim());
       await page.clock.fastForward(660);
+      if (index < sequenceLengths[round]! - 1) {
+        await expect(page.locator(".memory-sequence-stage strong")).toHaveText(`${sequenceLengths[round]} / ${index + 2}`);
+      }
     }
     await expect(page.locator(".memory-choice-grid")).toBeVisible();
     for (const symbol of sequence) {
