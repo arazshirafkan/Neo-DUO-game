@@ -137,7 +137,7 @@ export function createMemoryFlashEngine(random: RandomSource = Math.random): Gam
           (challengeIndex as number) < 0 || (challengeIndex as number) > 3 ||
           !Array.isArray(sequence) ||
           !sequence.every((symbol) => typeof symbol === "string" && MEMORY_SYMBOL_IDS.includes(symbol as MemorySymbolId)) ||
-          sequence.length !== 3 + (challengeIndex as number) || !hasTwoPlayerMaps(value)) return false;
+          sequence.length !== Math.min(3 + (challengeIndex as number), 5) || !hasTwoPlayerMaps(value)) return false;
       const rounds = value["rounds"] as Record<string, number>;
       return challengeIndex === Math.min(...Object.values(rounds));
     },

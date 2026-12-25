@@ -73,6 +73,24 @@ describe("Memory Flash engine", () => {
     expect(engine.getResult(state)).toEqual({ type: "win", winnerId: "p1", reason: "highest-memory-score" });
   });
 
+  it("finishes the final paired round with a valid five-symbol state", () => {
+    const session = new GameSession(memoryFlashModule, players);
+    session.start();
+    for (const length of [3, 4, 5]) {
+      const firstSequence = session.snapshot().state!.sequence;
+      expect(firstSequence).toHaveLength(length);
+      expect(session.applyAction("p1", complete(firstSequence)).ok).toBe(true);
+      const secondSequence = session.snapshot().state!.sequence;
+      expect(secondSequence).toHaveLength(length);
+      expect(session.applyAction("p2", complete(secondSequence)).ok).toBe(true);
+    }
+    const finished = session.snapshot();
+    expect(finished.status).toBe("finished");
+    expect(finished.state?.challengeIndex).toBe(3);
+    expect(finished.state?.sequence).toHaveLength(5);
+    expect(finished.result).toEqual({ type: "draw", reason: "equal-memory-score" });
+  });
+
   it("uses shared GameSession turn ownership", () => {
     const session = new GameSession(memoryFlashModule, players);
     session.start();
