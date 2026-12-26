@@ -1,52 +1,44 @@
-# ARAZ DUO
+# Wanger Neo Game
 
-**A premium collection of two-player browser games. Made for two. Built for the rematch.**
+**A bilingual, local-first collection of browser games. Built for quick matches, thoughtful strategy, and shared play.**
 
-ARAZ DUO is being built as a long-lived, carefully crafted bilingual arcade with six game packs and three classic board games. The first release targets two people sharing one device, with local-first play and no account requirement. The roadmap is the full product scope; the status below distinguishes shipped games from work still in progress.
+Wanger Neo Game is a React and TypeScript game collection designed primarily for two people sharing one device. It combines independent game engines, responsive interfaces, Persian RTL and English UI, and an offline-capable static web app.
 
 ## Product scope
-- Reflex & Speed
-- Strategy & Mind
-- Party
-- Co-op
-- Chaos & Fun
-- Couples
-- Board games: Backgammon, Ludo, and Chess
+
+The repository includes several game categories:
+- Reflex and speed games
+- Strategy and board games
+- Party and social games
+- Cooperative games
+- Casual and chaos-oriented games
+
+The scope is broader than any single release: the status below distinguishes implemented gameplay from planned online services and remaining acceptance work.
 
 ## Current implementation status
 
 **Playable in `main`:**
-- All six Reflex & Speed games.
-- All six Strategy & Mind games.
-- Backgammon complete match play, including match target, cumulative scoring, Crawford rule, doubling-cube handling, history, legacy-save migration, bilingual UI, layered themes and validated persistence.
-- Chess: full local two-player rules engine and responsive bilingual board, legal move validation, castling, en passant, promotion, draw handling, undo, FEN/PGN import/export, save/restore, keyboard/touch controls and layered themes. PR #32 is merged; PR-head CI passed TypeScript, ESLint, 210 unit tests, production build and desktop/mobile Playwright.
+- Six Reflex & Speed games.
+- Six Strategy & Mind games.
+- Backgammon match play with match targets, cumulative scoring, Crawford rule, doubling-cube handling, history, legacy-save migration, bilingual UI, themes, and validated persistence.
+- Chess with local two-player rules, legal move validation, castling, en passant, promotion, draw handling, undo, FEN/PGN import/export, save/restore, keyboard/touch controls, and themes.
+- Ludo with a two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, themes, Persian RTL, and English UI.
+- Cooperative, party, and social games including Memory Partners, Escape Together, Puzzle Partners, Lucky Battle, Rock Paper Scissors Arena, and Drawing Duel.
 
-**Playable in main (Phase 7):**
-- Ludo is fully playable with a hardened two-player rules engine, responsive SVG board, legal-move highlighting, bonus-turn and three-sixes rules, undo/rematch, local save/restore, independent board/field/piece/environment themes, custom colors, Persian RTL and English UI. PR #31 is merged. CI run `51331531669` passed all quality gates and 38 desktop/mobile Playwright tests.
+**Platform foundation:**
+- Installable PWA with a generated static precache for offline reopening after a successful initial load.
+- Automated checks for dependency security, TypeScript, ESLint, unit tests, production build and bundle budgets, and Playwright browser coverage.
+- A local-only online hub demonstration for profiles, rooms, save queues, tournaments, themes, and stats. These are simulations, not production online services.
 
-**Phase 10 — first gameplay batch:**
-- Memory Partners: cooperative local matching with seeded shuffle, four board sizes, shared/relay coordination, optional fair timer, explicit mismatch resolution and accessible card controls.
-- Escape Together: five themed rooms, split sequential clues, retryable two-digit locks, score-costed hints and validated local progress persistence.
-- Puzzle Partners: asymmetric clue-holder/solver roles, private device handoff, five sequence/grid/logic puzzles, automatic role rotation, retryable answers and score-costed hints.
-- Lucky Battle: seeded weighted event draws, private response handoffs, energy-limited strategy choices, transparent event weights and five-round scoring.
-- Rock Paper Scissors Arena: private sequential choices, simultaneous reveal, draw handling and configurable best-of match scoring.
+**Still open:**
+- Final manual device, accessibility, and visual acceptance.
+- License selection and release checklist completion.
+- Real online accounts, cross-device multiplayer, cloud sync, authoritative rankings, and payments. These require separately provisioned backend infrastructure and security/legal review.
 
-**Phase 10 — Co-op & Chaos:** all ten games are implemented and playable in `main`. Drawing Duel now includes selectable colors, adjustable brush size, pen/eraser, undo/clear, alternating artist/guesser roles, private handoff, accessible text clues, bilingual seeded prompts and a hidden-tab-aware timer. PR #91 exact-head dependency audit, TypeScript, ESLint, unit tests, production build and desktop/tablet/mobile Playwright all passed. Real-device accessibility and UX acceptance remain release gates.
-
-**In progress:**
-- Phase 11 release acceptance: automated gameplay coverage is being audited across all advertised playable games; manual device checks, license selection and final release gates remain open.
-- Party & Couples Phase 9: all 12 local two-player games are integrated into `main` with bilingual content and automated unit/browser coverage. Manual device-level privacy and visual acceptance remain release checks.
-
-**Platform foundation delivered:**
-- Phase 11 quality/PWA hardening is integrated into `main`; the current main-branch CI and GitHub Pages deployment both passed after the final roadmap updates.
-- Phase 12 local-first online platform foundation is integrated into `main`: provider-neutral contracts, local demo profiles/rooms/save queue/tournament/theme/stat flows, bilingual `#/online` hub, tests and security/architecture documentation. These are local simulations, not production online services.
-
-**Planned:**
-- Remaining release acceptance: manual device checks, keyboard/screen-reader review, license selection and final release gates. Real online accounts, cross-device multiplayer, cloud sync, authoritative rankings and payments require separately provisioned backend infrastructure and security/legal review.
-
-A game is considered shipped only after its rules, UI, bilingual behavior, responsive layouts and automated quality gates pass. The product-scope list above is not a claim that every planned game is already available. Backgammon supports full match-series scoring, configurable match targets and the Crawford rule. Ludo is merged into `main`; its CI and GitHub Pages deployment workflows passed. An independent live-browser visual smoke test remains part of the final release audit.
+A feature is considered shipped only when its rules, UI, bilingual behavior, responsive layouts, and automated quality gates pass. Automated browser coverage does not replace real-device acceptance.
 
 ## Technology
+
 - React + TypeScript (strict mode)
 - Vite
 - Tailwind CSS and a custom design system
@@ -55,6 +47,7 @@ A game is considered shipped only after its rules, UI, bilingual behavior, respo
 - Static, host-portable production output
 
 ## Development
+
 Requirements: Node.js 22.22+ and npm 10.9+.
 
 ```bash
@@ -63,6 +56,7 @@ npm run dev
 ```
 
 Quality checks:
+
 ```bash
 npm run typecheck
 npm run lint
@@ -70,38 +64,40 @@ npm test
 npm run build
 ```
 
-Run browser tests after installing the Playwright browser. The command builds the production app, starts Vite preview and tests the actual production output:
+Run browser tests after installing the Playwright browser. The command builds the production app, starts Vite preview, and tests the actual production output:
+
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-The production build also generates the service-worker precache and fails if JavaScript/CSS bundle budgets are exceeded. Run `npm audit --audit-level=high` to reproduce the CI dependency security gate locally.
+The production build generates the service-worker precache and fails if JavaScript/CSS bundle budgets are exceeded. Run `npm audit --audit-level=high` to reproduce the CI dependency security gate locally.
 
 ## PWA and offline play
-The production build includes an installable web app manifest, app icons, a scoped service worker, and a generated precache for the complete static build. After a successful online load and precache, the app shell and shipped game chunks can be reopened offline. The offline guarantee does not cover first-time visits or assets that were not part of the production build. See [PWA and GitHub Pages release verification](docs/deployment/github-pages.md).
 
-## Continuous integration
-GitHub Actions runs dependency auditing, TypeScript, ESLint, Vitest, production build and bundle budgets, then Playwright against the production preview on desktop, tablet-sized Chromium and mobile Chromium. Push validation also runs on `main`, `foundation/**`, `feat/**`, and `fix/**`.
+The production build includes an installable web app manifest, app icons, a scoped service worker, and a generated precache for the static build. After a successful online load and precache, the app shell and shipped game chunks can be reopened offline. This does not cover first-time visits or assets absent from the production build.
+
+See [PWA and GitHub Pages release verification](docs/deployment/github-pages.md).
 
 ## Hosting
-The app builds to `dist/` and can be deployed to any static hosting provider. Configure `VITE_BASE_PATH` to match the host path. Use `/` for a root domain or custom domain, and a repository subpath for a GitHub project page. The `Deploy GitHub Pages` workflow builds and publishes `dist/` on pushes to `main`; other static hosts can consume the same build artifact. See [GitHub Pages setup](docs/deployment/github-pages.md) for the one-time repository source setting and release verification.
 
-No backend is required for the initial local two-player experience. Future online services must be added behind provider-independent adapters.
+The app builds to `dist/` and can be deployed to static hosting. Configure `VITE_BASE_PATH` to match the host path. The GitHub Pages workflow builds and publishes `dist/` on pushes to `main`; other static hosts can use the same build artifact.
 
-## Phase 12 — Long-term platform
-
-The online hub preview is available at `#/online`. It demonstrates local-only account profiles, room lifecycle, a simulated cloud-save queue, sample tournaments and rankings, demo-credit theme unlocks, and local stats/achievements. This is a development simulator, not a live online service. Real identity, cross-device multiplayer, cloud sync, authoritative tournaments, payments and server-trusted progression remain gated on backend provisioning and security review. See [Phase 12 plan](./docs/plans/phase-12-long-term-platform.md) and [online architecture](./docs/architecture/online-platform.md).
+No backend is required for the local two-player experience. Future online services must be added behind provider-independent adapters.
 
 ## Project documentation
+
 - [Full phase plan](./فاز.md)
 - [Architecture overview](./docs/architecture/overview.md)
-- [Platform architecture decision (ADR-0001)](./docs/architecture/decisions/0001-frontend-platform.md)
+- [Frontend platform decision](./docs/architecture/decisions/0001-frontend-platform.md)
 - [Engineering quality gates](./docs/quality/quality-gates.md)
 - [Design system](./docs/design-system/README.md)
+- [Online platform architecture](./docs/architecture/online-platform.md)
 
 ## Product principles
+
 Quality over quantity. Complete games over placeholder cards. Accessible, responsive, bilingual UX. Independent and testable game engines. No provider lock-in.
 
 ---
-Made for two. Built to play.
+
+Wanger ecosystem.
